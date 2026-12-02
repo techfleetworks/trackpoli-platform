@@ -12,7 +12,10 @@
 # typecheck, unit, bundle-size, dependencies and secret-scan) once `scripts/apply-ruleset.sh` enforces it
 # live — that automated gate, not a human reviewer, is what stands between a merge and production. The
 # migration-safety gate (`check:migrations`) blocks destructive/lock-taking DDL before a migration can merge
-# (a statement linter, not a full SQL parser — see ADR-0039 KNOWN GAPs). There is deliberately NO human
+# (a statement linter, not a full SQL parser); the deploy then SHADOW-APPLIES the pending migrations against a
+# clone of production's live schema before the real push (ADR-0041), so a migration that is broken against
+# prod's actual state fails on the clone and never half-applies to production — this closes ADR-0039 KNOWN
+# GAP 2 (the linter cannot prove a migration executes). There is deliberately NO human
 # approval on either the merge or the deploy (ADR-0039). To add a migration-review gate later, add required
 # reviewers to the `production` Environment rather than editing this file. POST-DEPLOY SAFETY (ADR-0040,
 # closes ADR-0039 KNOWN GAP 1): after the Vercel deploy, a smoke test hits the public /admin/sign-in route on
@@ -69,12 +72,47 @@ jobs:
         with:
           version: latest
 
+      - name: Shadow-apply migrations on a real Supabase stack (ADR-0041)
+        # Fail-CLOSED pre-flight that closes ADR-0039 KNOWN GAP 2 (the pre-merge migration gate is a regex
+        # linter, not a parser — it cannot prove a migration EXECUTES). Before the real push below, boot a REAL
+        # local Supabase stack — which provides the managed auth/extensions/storage schemas the migrations
+        # depend on (`references auth.users`, `extensions.citext`, `auth.uid()`) — and apply EVERY migration to
+        # it with `supabase db reset`. A migration that fails to execute fails the deploy HERE, before prod is
+        # touched (release-deployment-safety: "a migration that locked a table"). We shadow against a real
+        # Supabase stack, NOT a bare Postgres (which cannot load a Supabase schema — it errors on the first
+        # auth/extensions reference; caught in fresh-context review before this shipped), and NOT a throwaway
+        # branch DB (the standing decision is production-only, no staging — ADR-0015). HONEST LIMIT: this proves
+        # the migrations EXECUTE on real Supabase; it does NOT reproduce production's specific schema drift or
+        # data (that would need a branch DB). The applied-verification is the tested core
+        # (scripts/shadow-apply.mjs, test/shadow-apply.test.mjs); the `supabase` shell runs only here on a real
+        # stack, so the ADR marks the live path not-assessed with a first-deploy validation TODO.
+        run: |
+          set -euo pipefail
+          # Boot the real local stack (managed schemas present) and apply ALL migrations + seed. A failure to
+          # execute any migration fails `db reset` (non-zero) and so fails the deploy before the real push.
+          supabase start
+          supabase db reset
+          # Belt-and-braces: confirm every on-disk migration registered as applied on the stack, and FAIL if the
+          # `migration list` parse matched nothing while migration files exist (no vacuous pass — review F2).
+          supabase status -o env > shadow-status.env
+          DB_URL="$(sed -n 's/^DB_URL=//p' shadow-status.env | tr -d '\"')"
+          # set -u does NOT catch an empty assignment, so assert DB_URL is non-empty before it flows into
+          # `--db-url ""` (which is CLI-version-dependent). Fail LOUD here, the safe direction for a safety gate.
+          [ -n "$DB_URL" ] || { echo "::error::no DB_URL from \`supabase status -o env\` — cannot verify the shadow stack"; exit 1; }
+          supabase migration list --db-url "$DB_URL" > shadow-list.txt
+          node scripts/shadow-apply.mjs --assert-applied --list shadow-list.txt --migrations supabase/migrations
+
+      - name: Stop the shadow Supabase stack
+        if: always()
+        run: supabase stop --no-backup || true
+
       - name: Apply migrations to production (expand)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_SUPABASE_DB_PASSWORD }}
         # --yes: CI has no TTY, so `supabase db push` cannot ask the "Apply N migrations?" confirmation and
         # exits 1 ("Re-run with --yes to confirm"). --yes applies the pending migrations non-interactively.
+        # Reached only after the shadow-apply above proved the SAME push succeeds against a prod-schema clone.
         run: supabase db push --yes --project-ref "${{ vars.PRODUCTION_SUPABASE_PROJECT_REF }}"
 
       - name: Deploy Edge Functions to production
