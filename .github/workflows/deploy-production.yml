@@ -1,15 +1,34 @@
-# Production deploy (TP1-02). Manual, and gated by the GitHub "production" Environment, where the required
-# reviewers are configured — including the SECOND migration reviewer the ticket calls for (Settings ->
-# Environments -> production -> Required reviewers). Same expand-then-contract ordering as staging, plus a
-# one-click rollback that re-promotes the last known-good Vercel deployment. A migration's contract phase
-# (dropping old columns) is always a separate, later change, so a rollback never meets a missing column.
+# Production deploy (TP1-02). Runs automatically on merge to `main` (ADR-0039) AND on manual dispatch:
+# migrate the production database expand-only, deploy the Edge Functions, then deploy the app to Vercel
+# production. Expand-then-contract ordering (same as staging) means the running app never meets a schema it
+# does not understand; the contract phase (dropping anything old) is always a separate, later change, so a
+# rollback never meets a missing column. A one-click `rollback` dispatch re-promotes the last known-good
+# Vercel deployment.
 #
-# INERT UNTIL CONFIGURED: the production Environment + its required reviewers, the secrets
-# (SUPABASE_ACCESS_TOKEN, PRODUCTION_SUPABASE_DB_PASSWORD, VERCEL_*), and the variable
-# PRODUCTION_SUPABASE_PROJECT_REF. Consider a CODEOWNERS entry on supabase/migrations for migration review.
+# WHO CAN SHIP: any developer, from any computer. A merge to `main` (self-service — 0 required approvals;
+# ADR-0039 reconciled the committed `main-protection` ruleset to 0 to match the live state) auto-ships to
+# production; the deploy runs in CI from repo-held secrets, so no developer needs local credentials. The
+# merge is gated by the full committed status-check set (the skill/arch/routing/receipt gates PLUS lint,
+# typecheck, unit, bundle-size, dependencies and secret-scan) once `scripts/apply-ruleset.sh` enforces it
+# live — that automated gate, not a human reviewer, is what stands between a merge and production. The
+# migration-safety gate (`check:migrations`) blocks destructive/lock-taking DDL before a migration can merge
+# (a statement linter, not a full SQL parser — see ADR-0039 KNOWN GAPs). There is deliberately NO human
+# approval on either the merge or the deploy (ADR-0039). To add a migration-review gate later, add required
+# reviewers to the `production` Environment rather than editing this file. KNOWN GAP (ADR-0039): there is no
+# post-deploy smoke test yet, so a bad merge ships to prod with only the manual `rollback` dispatch to
+# recover — tracked in docs/TODO.md.
+#
+# INERT UNTIL CONFIGURED: the deploy job SELF-SKIPS (its `if:` guard) until the variable
+# PRODUCTION_SUPABASE_PROJECT_REF is set, so before production is wired an auto-run on every merge stays
+# neutral/green instead of failing on `supabase db push --project-ref ""` (ADR-0015 posture, now applied to
+# production too). To enable: set the secrets (SUPABASE_ACCESS_TOKEN, PRODUCTION_SUPABASE_DB_PASSWORD,
+# VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) and the variable PRODUCTION_SUPABASE_PROJECT_REF in the repo
+# (Settings -> Secrets and variables -> Actions). Consider a CODEOWNERS entry on supabase/migrations.
 name: deploy-production
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       action:
@@ -27,10 +46,14 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ inputs.action == 'deploy' }}
+    # Auto-deploy on merge to main (github.event_name == 'push'), or a manual 'deploy' dispatch. Self-skips
+    # (neutral) until PRODUCTION_SUPABASE_PROJECT_REF is set, so an unconfigured repo does not red every merge
+    # (ADR-0015 posture; ADR-0039). `vars` is readable in a job-level `if`; `secrets` is not, which is why the
+    # guard keys on the variable, not a secret.
+    if: ${{ vars.PRODUCTION_SUPABASE_PROJECT_REF != '' && (github.event_name == 'push' || inputs.action == 'deploy') }}
     name: deploy (production)
     runs-on: ubuntu-latest
-    environment: production # required reviewers (incl. the second migration reviewer) gate this job
+    environment: production # no required reviewers by decision (ADR-0039); add them here to gate the deploy on approval
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,7 +92,8 @@ jobs:
           npx --yes vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
 
   rollback:
-    if: ${{ inputs.action == 'rollback' }}
+    # Manual-only: there is no auto-rollback. A merge never triggers this; only a 'rollback' dispatch does.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.action == 'rollback' }}
     name: rollback (production)
     runs-on: ubuntu-latest
     environment: production
