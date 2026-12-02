@@ -128,6 +128,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/deploy-safety.feature | A failure before the Vercel deploy does not trigger a rollback | ops | maintainer | deploy-rollback-scoped | edge | release-safety | medium | covered |
 | ops/deploy-safety.feature | A healthy production deploy passes its smoke test and stays live | ops | maintainer | deploy-smoke-passes | happy | release-safety | high | covered |
 | ops/deploy-safety.feature | A production deploy that fails its smoke test is automatically rolled back | ops | maintainer | deploy-smoke-auto-rollback | adverse | release-safety | high | covered |
+| ops/migration-shadow-apply.feature | A migration that fails to execute fails before production is touched | ops | maintainer | shadow-apply-blocks-broken | adverse | release-safety | high | covered |
+| ops/migration-shadow-apply.feature | A migration-list format drift is caught instead of passing vacuously | ops | maintainer | shadow-apply-detects-noop | edge | release-safety | medium | covered |
+| ops/migration-shadow-apply.feature | Migrations that execute cleanly on the real stack proceed to the real push | ops | maintainer | shadow-apply-passes | happy | release-safety | high | covered |
+| ops/migration-shadow-apply.feature | The shadow stack is a fresh local Supabase, never a production clone | ops | maintainer | shadow-apply-no-prod-data | boundary | security | high | covered |
 | ops/observability.feature | A server failure is recorded in both the operational log and Sentry | ops | maintainer | observability-dual-sink | happy | reliability | medium | covered |
 | ops/observability.feature | Errors reach Sentry scrubbed, with a request id and user id but never an email | ops | maintainer | observability-scrubbed-reports | happy | compliance | high | covered |
 | ops/observability.feature | Ten failed sign-ins in five minutes raise an alert | ops | administrator-manager | observability-failed-sign-ins-alert | adverse | security | high | covered |

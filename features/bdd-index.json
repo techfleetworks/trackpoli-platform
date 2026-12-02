@@ -1364,6 +1364,50 @@
     "status": "covered"
   },
   {
+    "feature": "ops/migration-shadow-apply.feature",
+    "scenario": "A migration that fails to execute fails before production is touched",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "shadow-apply-blocks-broken",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/migration-shadow-apply.feature",
+    "scenario": "A migration-list format drift is caught instead of passing vacuously",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "shadow-apply-detects-noop",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/migration-shadow-apply.feature",
+    "scenario": "Migrations that execute cleanly on the real stack proceed to the real push",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "shadow-apply-passes",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/migration-shadow-apply.feature",
+    "scenario": "The shadow stack is a fresh local Supabase, never a production clone",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "shadow-apply-no-prod-data",
+    "category": "boundary",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "ops/observability.feature",
     "scenario": "A server failure is recorded in both the operational log and Sentry",
     "domain": "ops",

@@ -486,6 +486,20 @@ Merging to `main` now auto-deploys to Vercel production and migrates Supabase (A
       `VERCEL_AUTOMATION_BYPASS_SECRET` to Vercel's "Protection Bypass for Automation" value (the smoke CLI
       sends it as `x-vercel-protection-bypass`). The failure is loud, not silent, so this is a go-live
       precondition rather than a latent bug. **Needs:** a repo admin to check the Vercel project setting.
+- [x] **Close KNOWN GAP 2 (migration linter is not a parser) with a deploy-time shadow-apply.** Done —
+      ADR-0041 (guard 2). Before the real `supabase db push`, the deploy boots a REAL local Supabase stack
+      (`supabase start`) — which has the managed auth/extensions/storage schemas the migrations reference —
+      and applies EVERY migration to it with `supabase db reset`, failing the deploy before prod if any
+      migration errors. Then `scripts/shadow-apply.mjs --assert-applied` confirms every on-disk migration
+      registered as applied and refuses to pass if the `migration list` parse matched nothing (F2). We shadow
+      on a real Supabase stack, NOT a bare Postgres (it cannot load a Supabase schema — rejected in review)
+      and NOT a branch DB (ADR-0015: no staging). Parse/assert logic proven by `test/shadow-apply.test.mjs`.
+      HONEST LIMIT: proves the migrations EXECUTE on real Supabase; does not reproduce prod-specific drift/data.
+- [ ] **Validate the shadow-apply live path on the first real production deploy (ADR-0041).** The `supabase
+      start` / `db reset` / `migration list --db-url` shell runs only against a real Supabase stack on the
+      deploy critical path and is `not-assessed` until then. It fails **loud** (blocks the deploy) if wrong,
+      not silent, so this is a validation step, not a latent prod risk. **Needs:** the first real deploy, then
+      confirm the shadow step goes green and actually applied every migration on the stack.
 - [ ] **Set the production secrets + variable so the auto-deploy is not inert.** The `deploy` job self-skips
       until `PRODUCTION_SUPABASE_PROJECT_REF` (repo **variable**) is set, and needs the secrets
       `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_SUPABASE_DB_PASSWORD`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
