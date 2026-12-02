@@ -457,3 +457,38 @@ section). The rest are **work-in-progress on the harness branch**, not yet merge
       prove without SMTP (guard, recipient-from-id, best-effort inert). Asserting a notice is actually DELIVERED
       needs the Porkbun SMTP secrets + a proven nodemailer-under-Deno path — the same provisioning as the TP1-03
       recovery and TP1-09 invite items above.
+
+## From the auto-deploy-on-merge change (ADR-0039)
+
+Merging to `main` now auto-deploys to Vercel production and migrates Supabase (ADR-0039). These are the
+**operational follow-up and the non-code enablers** that make "any developer, any computer" fully real.
+
+- [ ] **Apply the reconciled `main-protection` ruleset live (0 approvals + the full check set).** This change
+      sets the committed `.github/rulesets/main-protection.json` to `required_approving_review_count: 0` (to
+      match the live state) AND relies on the full committed required-status-check set being enforced live. The
+      live ruleset was drifted: it was missing `check (lint)`, `check (typecheck)`, `check (unit)`,
+      `check (bundle-size)`, `check (dependencies)` and `check (secrets)` (verify:
+      `gh api repos/<owner>/<repo>/rulesets/<id>` vs the committed file). Run `bash scripts/apply-ruleset.sh`
+      (needs repo **admin**) so those six checks gate every merge — without them, 0-approval self-merge has no
+      unit-test / typecheck / secret-scan gate. **Caution:** this assumes those six jobs currently pass on
+      `main`; if any is red, requiring it will block merges until it is fixed — watch the first PR after
+      applying. Supersedes the stale TP1-02 "Apply the branch-protection ruleset" item (which assumed 1
+      approval). **Needs:** a repo admin to run it.
+- [ ] **Add a post-deploy smoke test to `deploy-production.yml`.** ADR-0039 ships auto-deploy with **no**
+      smoke test (release-deployment-safety Step 6). A merge that builds green but is broken at runtime
+      reaches production with only the manual `rollback` dispatch to recover. Add a step after the Vercel
+      deploy that hits a real production health route (e.g. `/admin/sign-in`) and one real transaction, and
+      fail the deploy (and consider auto-rollback) if it fails. **Needs:** a stable production health check +
+      the deploy to be live. Recommended next hardening.
+- [ ] **Set the production secrets + variable so the auto-deploy is not inert.** The `deploy` job self-skips
+      until `PRODUCTION_SUPABASE_PROJECT_REF` (repo **variable**) is set, and needs the secrets
+      `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_SUPABASE_DB_PASSWORD`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
+      `VERCEL_PROJECT_ID` (Settings → Secrets and variables → Actions). **Needs:** a repo admin; secret values
+      never go through an agent or into git.
+- [ ] **Grant each developer repo write access.** "Any developer can push + merge" requires each person to be
+      a collaborator with write (GitHub/org setting). The `main-protection` ruleset already allows self-merge
+      (0 approvals) once the status checks pass. **Needs:** org/repo admin.
+- [ ] **Turn OFF Vercel's own Git auto-deploy for production (if the project is linked to GitHub).** The
+      Actions workflow is the single deploy path (it also runs the Supabase migration + Edge Function deploy);
+      Vercel's built-in Git production deploy would double-deploy and would skip the schema half. **Needs:**
+      confirm in the Vercel project's Git settings.
