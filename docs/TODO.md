@@ -474,12 +474,18 @@ Merging to `main` now auto-deploys to Vercel production and migrates Supabase (A
       `main`; if any is red, requiring it will block merges until it is fixed — watch the first PR after
       applying. Supersedes the stale TP1-02 "Apply the branch-protection ruleset" item (which assumed 1
       approval). **Needs:** a repo admin to run it.
-- [ ] **Add a post-deploy smoke test to `deploy-production.yml`.** ADR-0039 ships auto-deploy with **no**
-      smoke test (release-deployment-safety Step 6). A merge that builds green but is broken at runtime
-      reaches production with only the manual `rollback` dispatch to recover. Add a step after the Vercel
-      deploy that hits a real production health route (e.g. `/admin/sign-in`) and one real transaction, and
-      fail the deploy (and consider auto-rollback) if it fails. **Needs:** a stable production health check +
-      the deploy to be live. Recommended next hardening.
+- [x] **Add a post-deploy smoke test to `deploy-production.yml`.** Done — ADR-0040 (guard 1). After the
+      Vercel deploy, a step runs `scripts/smoke-production.mjs` against the immutable deployment URL
+      (`GET /admin/sign-in`, assert 200 + the sign-in-specific marker `Sign in`, with retries); on failure a
+      scoped `if: always() && steps.smoke.outcome == 'failure'` step runs `vercel rollback` and the run stays
+      red. Detection is proven by `test/smoke-production.test.mjs`.
+- [ ] **Confirm Vercel Deployment Protection is OFF for production, or set `VERCEL_AUTOMATION_BYPASS_SECRET`
+      (ADR-0040 precondition).** The smoke hits the immutable `*.vercel.app` URL. If Deployment Protection is
+      on and that secret is unset, the URL returns 401 and the smoke fails **every** deploy → auto-rollback on
+      every green build. Either leave production deployments unprotected, or set the repo secret
+      `VERCEL_AUTOMATION_BYPASS_SECRET` to Vercel's "Protection Bypass for Automation" value (the smoke CLI
+      sends it as `x-vercel-protection-bypass`). The failure is loud, not silent, so this is a go-live
+      precondition rather than a latent bug. **Needs:** a repo admin to check the Vercel project setting.
 - [ ] **Set the production secrets + variable so the auto-deploy is not inert.** The `deploy` job self-skips
       until `PRODUCTION_SUPABASE_PROJECT_REF` (repo **variable**) is set, and needs the secrets
       `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_SUPABASE_DB_PASSWORD`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`,

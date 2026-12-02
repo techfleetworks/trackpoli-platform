@@ -1331,6 +1331,39 @@
     "status": "covered"
   },
   {
+    "feature": "ops/deploy-safety.feature",
+    "scenario": "A failure before the Vercel deploy does not trigger a rollback",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "deploy-rollback-scoped",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/deploy-safety.feature",
+    "scenario": "A healthy production deploy passes its smoke test and stays live",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "deploy-smoke-passes",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/deploy-safety.feature",
+    "scenario": "A production deploy that fails its smoke test is automatically rolled back",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "deploy-smoke-auto-rollback",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "ops/observability.feature",
     "scenario": "A server failure is recorded in both the operational log and Sentry",
     "domain": "ops",

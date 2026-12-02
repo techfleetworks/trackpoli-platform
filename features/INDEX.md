@@ -125,6 +125,9 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | design-system/theme.feature | Brand colour text pairs meet WCAG AAA contrast | design-system | assistive-tech | brand-contrast | happy | accessibility | high | covered |
 | design-system/theme.feature | Dark mode flips the semantic roles without changing components | design-system | administrator | brand-theme-dark | happy | functional | low | covered |
 | design-system/theme.feature | The application uses the Bold Pines brand colours in light mode | design-system | administrator | brand-theme | happy | functional | medium | covered |
+| ops/deploy-safety.feature | A failure before the Vercel deploy does not trigger a rollback | ops | maintainer | deploy-rollback-scoped | edge | release-safety | medium | covered |
+| ops/deploy-safety.feature | A healthy production deploy passes its smoke test and stays live | ops | maintainer | deploy-smoke-passes | happy | release-safety | high | covered |
+| ops/deploy-safety.feature | A production deploy that fails its smoke test is automatically rolled back | ops | maintainer | deploy-smoke-auto-rollback | adverse | release-safety | high | covered |
 | ops/observability.feature | A server failure is recorded in both the operational log and Sentry | ops | maintainer | observability-dual-sink | happy | reliability | medium | covered |
 | ops/observability.feature | Errors reach Sentry scrubbed, with a request id and user id but never an email | ops | maintainer | observability-scrubbed-reports | happy | compliance | high | covered |
 | ops/observability.feature | Ten failed sign-ins in five minutes raise an alert | ops | administrator-manager | observability-failed-sign-ins-alert | adverse | security | high | covered |

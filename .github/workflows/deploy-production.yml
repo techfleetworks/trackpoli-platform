@@ -14,9 +14,11 @@
 # migration-safety gate (`check:migrations`) blocks destructive/lock-taking DDL before a migration can merge
 # (a statement linter, not a full SQL parser — see ADR-0039 KNOWN GAPs). There is deliberately NO human
 # approval on either the merge or the deploy (ADR-0039). To add a migration-review gate later, add required
-# reviewers to the `production` Environment rather than editing this file. KNOWN GAP (ADR-0039): there is no
-# post-deploy smoke test yet, so a bad merge ships to prod with only the manual `rollback` dispatch to
-# recover — tracked in docs/TODO.md.
+# reviewers to the `production` Environment rather than editing this file. POST-DEPLOY SAFETY (ADR-0040,
+# closes ADR-0039 KNOWN GAP 1): after the Vercel deploy, a smoke test hits the public /admin/sign-in route on
+# the new deployment and asserts HTTP 200 + a stable marker; if it fails, the deploy auto-rolls back to the
+# last known-good deployment and the run is left red (never silently green). Residual: the DB (expand-only,
+# so the previous app tolerates it) and the Edge Functions are not auto-reverted — see ADR-0040.
 #
 # INERT UNTIL CONFIGURED: the deploy job SELF-SKIPS (its `if:` guard) until the variable
 # PRODUCTION_SUPABASE_PROJECT_REF is set, so before production is wired an auto-run on every merge stays
@@ -82,6 +84,7 @@ jobs:
         run: supabase functions deploy --yes --project-ref "${{ vars.PRODUCTION_SUPABASE_PROJECT_REF }}"
 
       - name: Deploy app to Vercel (production)
+        id: deploy_app
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -89,7 +92,45 @@ jobs:
         run: |
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel build --prod --token="$VERCEL_TOKEN"
-          npx --yes vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          # `vercel deploy` prints the deployment URL as its final stdout line. Capture it so the smoke test
+          # below hits the EXACT artifact just shipped (its immutable *.vercel.app URL), bypassing Cloudflare
+          # and DNS propagation — a smoke failure then means the build is broken, not that a CDN record is
+          # still warming. pipefail (GitHub's default bash flags) fails this step if the deploy itself errors.
+          deployment_url="$(npx --yes vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n1)"
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke-test the new production deployment
+        # Fail-LOUD post-deploy check (ADR-0040; closes ADR-0039 KNOWN GAP 1). Requests the public
+        # /admin/sign-in route on the immutable deployment URL and asserts HTTP 200 + a SIGN-IN-SPECIFIC
+        # marker ("Sign in", in the sign-in <title> but NOT the root-layout default title), retrying for cold
+        # start — so it proves the sign-in route rendered, not merely that the layout booted. A non-zero exit
+        # reds this run; the next step auto-rolls back. The smoke logic and its detection test live in
+        # scripts/smoke-production.mjs / test/smoke-production.test.mjs (run in the `test` gate), so this step
+        # is a thin, proven call — not untested inline shell. If the project has Vercel Deployment Protection
+        # on, set VERCEL_AUTOMATION_BYPASS_SECRET (below) so the immutable URL is reachable; without it a
+        # protected deploy returns 401 and the smoke fails loud (ADR-0040 precondition).
+        id: smoke
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node scripts/smoke-production.mjs "${{ steps.deploy_app.outputs.url }}/admin/sign-in" --expect "Sign in"
+
+      - name: Roll back on smoke failure
+        # Runs ONLY when the smoke step ran and failed: always() forces the guard to be evaluated despite the
+        # failed step, and `steps.smoke.outcome == 'failure'` keeps a migrate/build failure — where nothing
+        # reached Vercel, so the smoke step was skipped, not failed — from rolling back an unrelated prior
+        # deploy. Re-promotes the last known-good Vercel deployment (same command as the manual rollback job).
+        # Safe because migrations are expand-only (ADR-0009/0039): the previous app meets the new schema
+        # without error. The failed smoke step still reds the run, so a rolled-back deploy is never silently
+        # green. Edge Functions are NOT auto-reverted here (expand-contract keeps them backward-compatible);
+        # see ADR-0040 for that residual.
+        if: ${{ always() && steps.smoke.outcome == 'failure' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          echo "::error::Smoke test failed on the new production deployment — rolling back to the previous deployment."
+          npx --yes vercel rollback --yes --token="$VERCEL_TOKEN"
 
   rollback:
     # Manual-only: there is no auto-rollback. A merge never triggers this; only a 'rollback' dispatch does.
