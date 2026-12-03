@@ -19,8 +19,7 @@ committed to GitHub so the team can align on the data model before more of it is
   Requirements" — 16 functional (SFR) and 16 non-functional (SNFR) requirements.
 - **Repository standing rules**: `decisions.md` (Supabase owns facts, Sanity owns prose; published projection;
   one writer per fact) and `data-map.json` (PII classes).
-- **Existing schema**: migrations `001`–`012` on `origin/main` (this branch holds `001`–`011` in-tree;
-  `012` adds no table or column), read as-built from their SQL.
+- **Existing schema**: migrations `001`–`012`, read as-built from their SQL.
 - **Week 4 (Technical Architecture) lecture + challenge** (AIDR): Fowler's *Patterns of Enterprise Application
   Architecture*, the architecture-pattern catalogue, the ADR recipe card, and the four enterprise-ready promises.
 - **Not readable**: the Vision/Scope + EFT board (pasted as images), so MVP-vs-MMP scope is inferred from the
@@ -76,12 +75,12 @@ publish rule are built and tested.
 
 ## Status & honest limitations (as of 2026-12-03)
 
-- The **foundation half is as-built** through migrations `001`–`012` on `origin/main` (`observed`); this
-  branch holds `001`–`011` in-tree (13 behind `main`), and `012` adds no table or column.
+- The **foundation half is as-built** through migrations `001`–`012` (`observed`).
 - The **accountability half is a proposal to validate** (`documented`): no such tables exist; columns, keys and
   cardinalities are to be confirmed.
-- **PR #75 is currently behind `main` and `CONFLICTING`** (`observed`, checked 2026-12-03): `main` has advanced
-  ~13 commits since the branch, so the branch needs a rebase/merge and conflict resolution before it can merge.
+- **PR #75 brought up to date with `main`** (`observed`, 2026-12-03): `main` had advanced ~13 commits, so `main`
+  was merged into the branch and the append-only `*.jsonl` log conflicts were resolved (union of both sides),
+  clearing the earlier `CONFLICTING` state.
 - **ADR renumbered `0037` → `0043`**: `0037` was taken on `main` by the E2E-11 two-factor ADR, and `0038`–`0042`
   are also in use; `0043` is the next free number.
 - **PII classes for the proposed tables are not yet tagged** in `data-map.json`; the untagged-PII gate will

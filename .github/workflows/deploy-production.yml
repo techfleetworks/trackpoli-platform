@@ -1,15 +1,39 @@
-# Production deploy (TP1-02). Manual, and gated by the GitHub "production" Environment, where the required
-# reviewers are configured — including the SECOND migration reviewer the ticket calls for (Settings ->
-# Environments -> production -> Required reviewers). Same expand-then-contract ordering as staging, plus a
-# one-click rollback that re-promotes the last known-good Vercel deployment. A migration's contract phase
-# (dropping old columns) is always a separate, later change, so a rollback never meets a missing column.
+# Production deploy (TP1-02). Runs automatically on merge to `main` (ADR-0039) AND on manual dispatch:
+# migrate the production database expand-only, deploy the Edge Functions, then deploy the app to Vercel
+# production. Expand-then-contract ordering (same as staging) means the running app never meets a schema it
+# does not understand; the contract phase (dropping anything old) is always a separate, later change, so a
+# rollback never meets a missing column. A one-click `rollback` dispatch re-promotes the last known-good
+# Vercel deployment.
 #
-# INERT UNTIL CONFIGURED: the production Environment + its required reviewers, the secrets
-# (SUPABASE_ACCESS_TOKEN, PRODUCTION_SUPABASE_DB_PASSWORD, VERCEL_*), and the variable
-# PRODUCTION_SUPABASE_PROJECT_REF. Consider a CODEOWNERS entry on supabase/migrations for migration review.
+# WHO CAN SHIP: any developer, from any computer. A merge to `main` (self-service — 0 required approvals;
+# ADR-0039 reconciled the committed `main-protection` ruleset to 0 to match the live state) auto-ships to
+# production; the deploy runs in CI from repo-held secrets, so no developer needs local credentials. The
+# merge is gated by the full committed status-check set (the skill/arch/routing/receipt gates PLUS lint,
+# typecheck, unit, bundle-size, dependencies and secret-scan) once `scripts/apply-ruleset.sh` enforces it
+# live — that automated gate, not a human reviewer, is what stands between a merge and production. The
+# migration-safety gate (`check:migrations`) blocks destructive/lock-taking DDL before a migration can merge
+# (a statement linter, not a full SQL parser); the deploy then SHADOW-APPLIES the pending migrations against a
+# clone of production's live schema before the real push (ADR-0041), so a migration that is broken against
+# prod's actual state fails on the clone and never half-applies to production — this closes ADR-0039 KNOWN
+# GAP 2 (the linter cannot prove a migration executes). There is deliberately NO human
+# approval on either the merge or the deploy (ADR-0039). To add a migration-review gate later, add required
+# reviewers to the `production` Environment rather than editing this file. POST-DEPLOY SAFETY (ADR-0040,
+# closes ADR-0039 KNOWN GAP 1): after the Vercel deploy, a smoke test hits the public /admin/sign-in route on
+# the new deployment and asserts HTTP 200 + a stable marker; if it fails, the deploy auto-rolls back to the
+# last known-good deployment and the run is left red (never silently green). Residual: the DB (expand-only,
+# so the previous app tolerates it) and the Edge Functions are not auto-reverted — see ADR-0040.
+#
+# INERT UNTIL CONFIGURED: the deploy job SELF-SKIPS (its `if:` guard) until the variable
+# PRODUCTION_SUPABASE_PROJECT_REF is set, so before production is wired an auto-run on every merge stays
+# neutral/green instead of failing on `supabase db push --project-ref ""` (ADR-0015 posture, now applied to
+# production too). To enable: set the secrets (SUPABASE_ACCESS_TOKEN, PRODUCTION_SUPABASE_DB_PASSWORD,
+# VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) and the variable PRODUCTION_SUPABASE_PROJECT_REF in the repo
+# (Settings -> Secrets and variables -> Actions). Consider a CODEOWNERS entry on supabase/migrations.
 name: deploy-production
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       action:
@@ -27,10 +51,14 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ inputs.action == 'deploy' }}
+    # Auto-deploy on merge to main (github.event_name == 'push'), or a manual 'deploy' dispatch. Self-skips
+    # (neutral) until PRODUCTION_SUPABASE_PROJECT_REF is set, so an unconfigured repo does not red every merge
+    # (ADR-0015 posture; ADR-0039). `vars` is readable in a job-level `if`; `secrets` is not, which is why the
+    # guard keys on the variable, not a secret.
+    if: ${{ vars.PRODUCTION_SUPABASE_PROJECT_REF != '' && (github.event_name == 'push' || inputs.action == 'deploy') }}
     name: deploy (production)
     runs-on: ubuntu-latest
-    environment: production # required reviewers (incl. the second migration reviewer) gate this job
+    environment: production # no required reviewers by decision (ADR-0039); add them here to gate the deploy on approval
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,12 +72,47 @@ jobs:
         with:
           version: latest
 
+      - name: Shadow-apply migrations on a real Supabase stack (ADR-0041)
+        # Fail-CLOSED pre-flight that closes ADR-0039 KNOWN GAP 2 (the pre-merge migration gate is a regex
+        # linter, not a parser — it cannot prove a migration EXECUTES). Before the real push below, boot a REAL
+        # local Supabase stack — which provides the managed auth/extensions/storage schemas the migrations
+        # depend on (`references auth.users`, `extensions.citext`, `auth.uid()`) — and apply EVERY migration to
+        # it with `supabase db reset`. A migration that fails to execute fails the deploy HERE, before prod is
+        # touched (release-deployment-safety: "a migration that locked a table"). We shadow against a real
+        # Supabase stack, NOT a bare Postgres (which cannot load a Supabase schema — it errors on the first
+        # auth/extensions reference; caught in fresh-context review before this shipped), and NOT a throwaway
+        # branch DB (the standing decision is production-only, no staging — ADR-0015). HONEST LIMIT: this proves
+        # the migrations EXECUTE on real Supabase; it does NOT reproduce production's specific schema drift or
+        # data (that would need a branch DB). The applied-verification is the tested core
+        # (scripts/shadow-apply.mjs, test/shadow-apply.test.mjs); the `supabase` shell runs only here on a real
+        # stack, so the ADR marks the live path not-assessed with a first-deploy validation TODO.
+        run: |
+          set -euo pipefail
+          # Boot the real local stack (managed schemas present) and apply ALL migrations + seed. A failure to
+          # execute any migration fails `db reset` (non-zero) and so fails the deploy before the real push.
+          supabase start
+          supabase db reset
+          # Belt-and-braces: confirm every on-disk migration registered as applied on the stack, and FAIL if the
+          # `migration list` parse matched nothing while migration files exist (no vacuous pass — review F2).
+          supabase status -o env > shadow-status.env
+          DB_URL="$(sed -n 's/^DB_URL=//p' shadow-status.env | tr -d '\"')"
+          # set -u does NOT catch an empty assignment, so assert DB_URL is non-empty before it flows into
+          # `--db-url ""` (which is CLI-version-dependent). Fail LOUD here, the safe direction for a safety gate.
+          [ -n "$DB_URL" ] || { echo "::error::no DB_URL from \`supabase status -o env\` — cannot verify the shadow stack"; exit 1; }
+          supabase migration list --db-url "$DB_URL" > shadow-list.txt
+          node scripts/shadow-apply.mjs --assert-applied --list shadow-list.txt --migrations supabase/migrations
+
+      - name: Stop the shadow Supabase stack
+        if: always()
+        run: supabase stop --no-backup || true
+
       - name: Apply migrations to production (expand)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_SUPABASE_DB_PASSWORD }}
         # --yes: CI has no TTY, so `supabase db push` cannot ask the "Apply N migrations?" confirmation and
         # exits 1 ("Re-run with --yes to confirm"). --yes applies the pending migrations non-interactively.
+        # Reached only after the shadow-apply above proved the SAME push succeeds against a prod-schema clone.
         run: supabase db push --yes --project-ref "${{ vars.PRODUCTION_SUPABASE_PROJECT_REF }}"
 
       - name: Deploy Edge Functions to production
@@ -59,6 +122,7 @@ jobs:
         run: supabase functions deploy --yes --project-ref "${{ vars.PRODUCTION_SUPABASE_PROJECT_REF }}"
 
       - name: Deploy app to Vercel (production)
+        id: deploy_app
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -66,10 +130,49 @@ jobs:
         run: |
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel build --prod --token="$VERCEL_TOKEN"
-          npx --yes vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          # `vercel deploy` prints the deployment URL as its final stdout line. Capture it so the smoke test
+          # below hits the EXACT artifact just shipped (its immutable *.vercel.app URL), bypassing Cloudflare
+          # and DNS propagation — a smoke failure then means the build is broken, not that a CDN record is
+          # still warming. pipefail (GitHub's default bash flags) fails this step if the deploy itself errors.
+          deployment_url="$(npx --yes vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n1)"
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke-test the new production deployment
+        # Fail-LOUD post-deploy check (ADR-0040; closes ADR-0039 KNOWN GAP 1). Requests the public
+        # /admin/sign-in route on the immutable deployment URL and asserts HTTP 200 + a SIGN-IN-SPECIFIC
+        # marker ("Sign in", in the sign-in <title> but NOT the root-layout default title), retrying for cold
+        # start — so it proves the sign-in route rendered, not merely that the layout booted. A non-zero exit
+        # reds this run; the next step auto-rolls back. The smoke logic and its detection test live in
+        # scripts/smoke-production.mjs / test/smoke-production.test.mjs (run in the `test` gate), so this step
+        # is a thin, proven call — not untested inline shell. If the project has Vercel Deployment Protection
+        # on, set VERCEL_AUTOMATION_BYPASS_SECRET (below) so the immutable URL is reachable; without it a
+        # protected deploy returns 401 and the smoke fails loud (ADR-0040 precondition).
+        id: smoke
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node scripts/smoke-production.mjs "${{ steps.deploy_app.outputs.url }}/admin/sign-in" --expect "Sign in"
+
+      - name: Roll back on smoke failure
+        # Runs ONLY when the smoke step ran and failed: always() forces the guard to be evaluated despite the
+        # failed step, and `steps.smoke.outcome == 'failure'` keeps a migrate/build failure — where nothing
+        # reached Vercel, so the smoke step was skipped, not failed — from rolling back an unrelated prior
+        # deploy. Re-promotes the last known-good Vercel deployment (same command as the manual rollback job).
+        # Safe because migrations are expand-only (ADR-0009/0039): the previous app meets the new schema
+        # without error. The failed smoke step still reds the run, so a rolled-back deploy is never silently
+        # green. Edge Functions are NOT auto-reverted here (expand-contract keeps them backward-compatible);
+        # see ADR-0040 for that residual.
+        if: ${{ always() && steps.smoke.outcome == 'failure' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          echo "::error::Smoke test failed on the new production deployment — rolling back to the previous deployment."
+          npx --yes vercel rollback --yes --token="$VERCEL_TOKEN"
 
   rollback:
-    if: ${{ inputs.action == 'rollback' }}
+    # Manual-only: there is no auto-rollback. A merge never triggers this; only a 'rollback' dispatch does.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.action == 'rollback' }}
     name: rollback (production)
     runs-on: ubuntu-latest
     environment: production

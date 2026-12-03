@@ -3,12 +3,11 @@
 Entity-relationship diagram of the whole TrackPoli database. GitHub renders the Mermaid block below
 as a picture. The database has **two layers**, both shown here:
 
-- **Built foundation / auth layer** — as-built, rendered from the real migrations (`observed`): `001`–`012`
-  on `origin/main`, of which this branch holds `001`–`011` in-tree (it is 13 commits behind `main`). These
-  tables exist today: admin identity, audit and ops logging, rate limits, sign-in lockouts, and
-  terms/privacy acceptance. Migration `012` hardens the access-token hook with a signed
-  `session_started_at` claim — a function-only change that adds no table or column, so the diagrammed
-  tables are unchanged whichever tree you read.
+- **Built foundation / auth layer** — as-built, rendered from the real migrations `001`–`012`
+  (`observed`). These tables exist today: admin identity, audit and ops logging, rate limits,
+  sign-in lockouts, and terms/privacy acceptance. (Migration `012` hardens the access-token hook
+  with a signed `session_started_at` claim — a function-only change that adds no table or column,
+  so the diagrammed tables are unchanged and complete through `012`.)
 - **Proposed accountability domain** — the political-record tables (`inferred` / `documented`). These
   are **not built yet** (`observed`: no such tables in `supabase/migrations/`); every column, key and
   cardinality is a proposal to validate, derived from the requirements document and `decisions.md`.
@@ -326,11 +325,11 @@ RLS and the publish rule are built and tested.
 
 ## Evidence & limitations
 
-- **Foundation layer: `observed` (as-built).** Source (re-runnable): `supabase/migrations/` — `001`–`012`
-  on `origin/main`; this branch is 13 commits behind `main` and holds `001`–`011` in-tree. Migration `012`
-  is a `create or replace function` hardening of the access-token hook that adds **no table and no column**,
-  so the diagrammed entities are identical in either tree and complete through `012`. Limitation: the branch
-  tree holds only `001`–`011`, so `012` is verifiable on `origin/main`, not in-branch.
+- **Foundation layer: `observed` (as-built).** Source (re-runnable): `supabase/migrations/001`–`012`.
+  The foundation tables, columns, keys and the deliberate no-FK logical links are rendered from that
+  real DDL; migration `012` is a `create or replace function` hardening of the access-token hook that
+  adds **no table and no column**, so the diagrammed entities are unchanged and complete through `012`.
+  Limitation: reflects the migrations at this commit; a column could change in a later migration.
 - **Accountability domain: `inferred` / `documented` (proposed, unbuilt).** Sources: the requirements
   document (SFR-1…16, SNFR-1…16) and `decisions.md`. `observed`: no politician/party/bill/vote/source
   table exists in `supabase/migrations/`, so its columns and keys are a proposal to validate.

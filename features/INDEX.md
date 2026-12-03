@@ -36,21 +36,24 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | auth/password-recovery.feature | The generic reset notice is announced within the named reset form | auth | assistive-tech | named-notice-region | negative | security | high | covered |
 | auth/password-recovery.feature | The one-time token is exchanged only on an explicit continue, not on a page fetch | auth | anonymous | scanner-safe-link | adverse | security | high | covered |
 | auth/password-recovery.feature | The reset-request endpoint rejects a non-server caller | auth | anonymous | internal-only-endpoint | permission | security | high | covered |
+| auth/role-based-access.feature | A deactivated administrator is shown the account-deactivated screen and their session is ended | auth | administrator | deactivated-account | adverse | security | high | covered |
 | auth/role-based-access.feature | A guard redirect for a visitor without a session resolves to a single-basePath sign-in URL | auth | anonymous | guard-redirect-basepath | permission | functional | critical | covered |
 | auth/role-based-access.feature | A missing route shows the not-found screen inside the shell | auth | administrator | not-found | negative | security | low | covered |
 | auth/role-based-access.feature | A session whose role cannot be confirmed is treated as not a manager | auth | administrator | unreadable-role-fail-closed | adverse | security | high | covered |
 | auth/role-based-access.feature | A signed-in administrator is bounced off the public-only sign-in screen | auth | anonymous | public-only | happy | security | medium | covered |
 | auth/role-based-access.feature | An Administrator is denied a manager route in the page and the API | auth | administrator | E2E-08 | permission | security | critical | covered |
 | auth/role-based-access.feature | An Administrator manager may open the manager route and read the manager data | auth | administrator-manager | manager-allowed | happy | security | high | covered |
+| auth/role-based-access.feature | The forbidden screen offers a working "Request access" recovery action | auth | administrator | forbidden-request-access | happy | functional | low | covered |
 | auth/role-based-access.feature | The manager navigation is hidden for an Administrator but never relied on for security | auth | administrator | manager-nav-hidden | permission | security | medium | covered |
 | auth/role-based-access.feature | The manager navigation is shown to an Administrator manager | auth | administrator-manager | manager-nav-shown | happy | security | low | covered |
-| auth/safe-sessions.feature | A deleted activity cookie fails open to the session's other controls, never a lockout | auth | administrator | timeout-fail-open | adverse | security | medium | covered |
+| auth/safe-sessions.feature | A deleted activity cookie leaves the idle cap fail-open, never a lockout | auth | administrator | idle-cap-fail-open | adverse | security | medium | covered |
 | auth/safe-sessions.feature | A normal sign-out does not revoke the administrator's other devices | auth | administrator | local-sign-out-scope | negative | security | medium | covered |
 | auth/safe-sessions.feature | A tampered last-activity cookie is never accepted to extend a session | auth | administrator | forged-activity-cookie | adverse | security | high | covered |
 | auth/safe-sessions.feature | An expired session calling an API is sent to the session-expired screen | auth | anonymous | expired-api-401 | adverse | security | medium | covered |
 | auth/safe-sessions.feature | An idle session warns, then lands on the session-expired screen keeping the return path | auth | administrator | E2E-06 | happy | security | high | covered |
 | auth/safe-sessions.feature | An over-idle session is rejected server-side, not just in the browser | auth | administrator | middleware-enforced | adverse | security | high | covered |
 | auth/safe-sessions.feature | Choosing Stay signed in extends the session | auth | administrator | stay-signed-in | happy | security | medium | covered |
+| auth/safe-sessions.feature | Deleting the activity cookie no longer bypasses the four-hour absolute cap | auth | administrator | absolute-cap-cookie-delete | adverse | security | high | covered |
 | auth/safe-sessions.feature | Signing out in one tab signs out the other within two seconds | auth | administrator | E2E-07 | happy | security | high | covered |
 | auth/safe-sessions.feature | Signing out other sessions leaves this session signed in | auth | administrator | sign-out-others | happy | security | high | covered |
 | auth/safe-sessions.feature | The session ends at the 4-hour absolute limit even while active | auth | administrator | absolute-limit | adverse | security | high | covered |
@@ -122,10 +125,21 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | design-system/theme.feature | Brand colour text pairs meet WCAG AAA contrast | design-system | assistive-tech | brand-contrast | happy | accessibility | high | covered |
 | design-system/theme.feature | Dark mode flips the semantic roles without changing components | design-system | administrator | brand-theme-dark | happy | functional | low | covered |
 | design-system/theme.feature | The application uses the Bold Pines brand colours in light mode | design-system | administrator | brand-theme | happy | functional | medium | covered |
+| ops/deploy-safety.feature | A failure before the Vercel deploy does not trigger a rollback | ops | maintainer | deploy-rollback-scoped | edge | release-safety | medium | covered |
+| ops/deploy-safety.feature | A healthy production deploy passes its smoke test and stays live | ops | maintainer | deploy-smoke-passes | happy | release-safety | high | covered |
+| ops/deploy-safety.feature | A production deploy that fails its smoke test is automatically rolled back | ops | maintainer | deploy-smoke-auto-rollback | adverse | release-safety | high | covered |
+| ops/migration-shadow-apply.feature | A migration that fails to execute fails before production is touched | ops | maintainer | shadow-apply-blocks-broken | adverse | release-safety | high | covered |
+| ops/migration-shadow-apply.feature | A migration-list format drift is caught instead of passing vacuously | ops | maintainer | shadow-apply-detects-noop | edge | release-safety | medium | covered |
+| ops/migration-shadow-apply.feature | Migrations that execute cleanly on the real stack proceed to the real push | ops | maintainer | shadow-apply-passes | happy | release-safety | high | covered |
+| ops/migration-shadow-apply.feature | The shadow stack is a fresh local Supabase, never a production clone | ops | maintainer | shadow-apply-no-prod-data | boundary | security | high | covered |
 | ops/observability.feature | A server failure is recorded in both the operational log and Sentry | ops | maintainer | observability-dual-sink | happy | reliability | medium | covered |
 | ops/observability.feature | Errors reach Sentry scrubbed, with a request id and user id but never an email | ops | maintainer | observability-scrubbed-reports | happy | compliance | high | covered |
 | ops/observability.feature | Ten failed sign-ins in five minutes raise an alert | ops | administrator-manager | observability-failed-sign-ins-alert | adverse | security | high | covered |
 | ops/observability.feature | With no DSN configured nothing is sent and the app is unaffected | ops | maintainer | observability-inert-until-configured | edge | reliability | low | covered |
+| ops/renovate-auto-patching.feature | A major update is never auto-merged | ops | maintainer | renovate-holds-major | adverse | release-safety | high | covered |
+| ops/renovate-auto-patching.feature | A patch update auto-merges once required CI is green | ops | maintainer | renovate-automerges-safe | happy | release-safety | high | covered |
+| ops/renovate-auto-patching.feature | A security advisory is fast-tracked ahead of the weekly schedule | ops | maintainer | renovate-security-fastpath | edge | release-safety | high | covered |
+| ops/renovate-auto-patching.feature | The committed config cannot drift into an unsafe shape | ops | maintainer | renovate-config-safety | boundary | release-safety | high | covered |
 | ops/security-headers.feature | Every response carries the browser security headers | ops | anonymous | security-headers-present | happy | security | high | covered |
 | ops/security-headers.feature | Only the origins the app actually calls are allowed | ops | anonymous | csp-allowlist | boundary | security | medium | covered |
 | ops/security-headers.feature | Scripts are governed by a per-request nonce, not an inline escape hatch | ops | anonymous | csp-nonce | happy | security | high | covered |

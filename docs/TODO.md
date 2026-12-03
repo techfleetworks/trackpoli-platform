@@ -118,11 +118,22 @@ finished in this ticket's code.
 - [ ] **Make the idle/absolute timeout fail-closed after a grace period (harden the fail-open).** Today a
       deleted/corrupted `tp-activity` cookie reads as absent and the middleware fails open (allows the
       request), so the timeout is bypassable by deleting the cookie at an already-authenticated workstation
-      (judge-arch MED-1; documented in ADR-0010 and covered by a @security fail-open scenario). To close it,
-      stamp `tp-activity` at sign-in / MFA-completion so "authenticated + aal2 + no activity cookie" can be
-      told apart from a legitimate first request, then fail *closed* after a short grace. **Needs:** the
-      server-side session registry (same dependency as the per-device list) to distinguish the two states
-      safely without risking a lockout.
+      (judge-arch MED-1; documented in ADR-0010 and covered by a @security fail-open scenario). Reviewed
+      2026-11-23: **split the two caps — they have different blockers, and the earlier "stamp `tp-activity`
+      at sign-in" plan does not actually close the hole** (a cookie-written baseline is deleted by the same
+      attacker who deletes the activity cookie, so it cannot be told apart from a first request, and failing
+      closed on an absent cookie would lock out every legitimate first request). The baseline must come from
+      somewhere the attacker cannot strip while keeping the `sb-` session cookies.
+    - **Absolute cap — closable *now*, no registry.** Add a signed `session_started_at` **JWT custom claim**
+      via the Supabase access-token auth hook (same mechanism as migration 006's `app_role`/`app_status`).
+      It is tamper-proof, survives a cookie delete, and is always present for an authenticated session (no
+      lockout risk). The middleware enforces the absolute cap from the claim even when `tp-activity` is
+      absent. **Needs:** the Supabase project (Q-1-21) to add the hook + verify; no new table.
+    - **Idle cap — genuinely blocked on server-side activity state.** "Last activity" lives only in the
+      deleted cookie; a tamper-proof idle cap needs a server-side activity store (a session registry), the
+      **same dependency as the per-device Active sessions list** above. Build both correctly in the
+      session-registry ticket when the stack is up. **Needs:** the server-side session registry + the stack
+      (Q-1-21).
 
 - [ ] **Confirm the idle/absolute limits behave with a real Cloudflare + Vercel edge.** The middleware
       enforcement and cookie clearing are unit/e2e-tested against the dev server; verify the signed activity
@@ -150,22 +161,53 @@ finished in this ticket's code.
       session, so they have not been seen running. Once the stack is up, check the shell against the designs
       and run a keyboard + screen-reader pass (part of the P1-16 a11y audit). **Needs:** the full-stack stack.
 
-- [ ] **Surface the profile `display_name` in the shell.** The side nav and top bar currently show the
-      administrator's email as the display name; the real name lives in `profiles.display_name`. Read it
-      (own-row RLS allows it) and pass it to the shell. **Needs:** a small session/profile read; no infra.
+- [x] **Surface the profile `display_name` in the shell.** Already shipped in TP1-06/07 — the item's premise
+      was stale. `readOwnDisplayName` (`src/lib/supabase/server.ts`) reads `profiles.display_name` by own id
+      (own-row RLS, fail-closed to null with a logged warning); `getSessionUser` (`src/features/auth/session.ts`)
+      carries it on `AuthUser.display_name`; the `(app)` layout passes `shellDisplayName(user)` — which prefers
+      the real name and falls back to the email — into the shell, and `SideNav`/`TopBar` render it
+      (`src/features/shell/displayName.ts` + `displayName.test.ts`). Proven by code-reading + unit tests, not a
+      live-session E2E (no running stack in CI).
 
-- [ ] **Wire the "Request access" action on the forbidden screen.** It currently links to Settings as a
-      placeholder. Decide and build the real request-access flow (e.g. notify an Administrator manager).
-      **Needs:** its own small ticket.
+- [x] **Wire the "Request access" action on the forbidden screen.** Done — the action now composes an email in
+      the administrator's **own** mail client to the support/manager address (`NEXT_PUBLIC_SUPPORT_EMAIL`, default
+      `support@trackpoli.com`), prefilled with the requester and the page they hit
+      (`src/features/shell/requestAccess.ts`, wired in `ForbiddenPage.tsx`; `ErrorScreen` now renders a scheme
+      href as a plain `<a>`). A deliberately minimal **client-only mailto** — no backend, no stored request, no
+      SMTP dependency — chosen in `pattern-selector` over an `access_requests` table for a bounded administrator
+      cast. The richer in-app request flow (stored request + manager inbox + audit) is deferred as its own ticket
+      (see "Build the in-app access-request flow" below).
 
-- [ ] **Finish the RequireTerms guard when the terms screen lands.** The guard slot is inert (option A); the
-      restrictive RLS enforces terms at the data layer meanwhile. When the terms-acceptance screen + API are
-      built, wire RequireTerms to redirect an un-accepted session there and surface acceptance to the client.
-      **Needs:** the terms/onboarding ticket.
+- [ ] **Build the in-app access-request flow (deferred from the forbidden-screen mailto).** The 403 "Request
+      access" ships as a client-only mailto (above). A fuller flow — a stored `access_requests` record, a
+      manager-side inbox to approve/deny, and an audit trail — was deliberately **not** built now: `pattern-selector`
+      judged it speculative structure for a bounded, manager-granted administrator cast (no imminent scale or
+      second-consumer force), and it would incur a new API trust boundary (`owasp-secure-coding-bdd`) and
+      personal-data retention/audit duties (`compliance-data-lifecycle`). Revisit if request volume ever justifies
+      it. **Needs:** its own ticket (migration + RLS + API + manager UI + ADR + `@security` BDD).
 
-- [ ] **Handle the `invited` (onboarding) and `deactivated` states properly.** TP1-06 redirects a deactivated
-      session to sign-in and lets an invited one through; the real onboarding/invite flow and a deactivated
-      screen are their own ticket. **Needs:** the invite/onboarding ticket.
+- [x] **Finish the RequireTerms guard when the terms screen lands.** Done differently — superseded by
+      **TP1-08 / [ADR-0019](adr/0019-terms-acceptance-gate-in-middleware-before-two-factor.md)**. Rather than
+      wiring a client-side guard, terms enforcement was re-homed to a **middleware** stage (`decideTermsGate`,
+      `src/features/auth/termsGate.ts`), between the sign-in guard and RequireMfa, with the restrictive RLS
+      (migration 009) as the authorization boundary. The client-side `decideRequireTerms` decision was
+      **retired** in TP1-08 (see `src/features/auth/guards/decisions.test.ts`); ADR-0019 deliberately rejected
+      the `(app)`-layout-only option and deferred the token-claim optimisation, so no client guard is added.
+      The sign-in → `/admin/terms` → acceptance flow is proven end-to-end by E2E-15
+      (`e2e/accept-terms.full-stack.spec.ts`).
+
+- [x] **Handle the `invited` (onboarding) and `deactivated` states properly.** Done across two tickets.
+      **Invited** shipped in **TP1-09** (ADR-0020): the middleware invite gate (`decideInviteGate`,
+      `src/features/auth/inviteGate.ts`) funnels an invited session to `/accept-invite` on live status (after
+      terms, before two-factor), and the accept-invite screen activates the account. **Deactivated** shipped in
+      this TP1-09 follow-up: instead of the old silent bounce to `/sign-in`, a deactivated session is shown a
+      dedicated account-deactivated screen (`src/app/deactivated`, `src/features/auth/AccountDeactivatedPage.tsx`)
+      that explains a manager removed their access and destroys the session on mount (best-effort sign-out,
+      which also closes the ADR-0021 best-effort-session-kill gap). It reuses the session-expired pattern and is
+      a public, standalone pre-app route; the `(app)` layout and the `RequireActive` guard both route deactivated
+      there. Routing/UX only — RLS (migration 005) is the boundary (ADR-0012). Proven by unit/component tests
+      (`AccountDeactivatedPage.test.tsx`, `wrappers.test.tsx`, `requireMfa.test.ts`), not a live-session E2E
+      (no running stack in CI); a live visual + keyboard pass is part of the pending P1-16 audit.
 
 ## From TP1-07 (branch `feat/tp1-07-admin-workspace-shell`)
 
@@ -251,19 +293,24 @@ invite email, and the live-status middleware invite gate — all verified by uni
 judge-arch reviews. These are **acceptance / verification / infra items** that cannot be finished in code alone;
 all are harness- or domain-blocked (Q-1-21). TP1-09 cannot be marked closed until E2E-03/04 are green.
 
-- [ ] **Make E2E-03 and E2E-04 pass and promote them off the gate.** **Update (harness merged, PR #67,
-      2026-11-18):** `e2e/accept-invite.full-stack.spec.ts` now runs on every PR; **E2E-04 is active and green**,
-      but **E2E-03 (the happy path) is still a `test.fixme` stub** — it needs a way to create an invite in setup
-      (a manager-session/aal2 harness helper, or the TP1-13 manager invite UI) and the `latestInviteLink`
-      Mailpit reader wired. Remaining before this closes: finish that helper + the invite-link reader, un-fixme
-      E2E-03, get it green. Historical detail follows. The full-stack spec
+- [x] **Make E2E-03 and E2E-04 pass and promote them off the gate.** Done — **PR #71** (merged 2026-11-18)
+      un-fixmed E2E-03: a real invite-creation path in setup + a Mailpit `latestInviteLink` reader + a
+      `seed-e2e.sql` overlay (dedicated E2E people, applied only in the full-stack job so the base 7-person
+      cast and the pgTAP count invariants stay intact; **ADR-0034**). E2E-03 and E2E-04 are now real and
+      blocking in the `e2e (full stack)` job — the TP1-09 acceptance criterion ("E2E-03/04 pass") is met.
+      Historical detail follows. The full-stack spec
       (`e2e/accept-invite.full-stack.spec.ts`) is written but skipped — gated on `E2E_FULL_STACK`. It needs the
       full-stack harness (local Supabase stack + the 7-person seed + the Inbucket/Mailpit mail-catcher + Turnstile
       TEST keys), the `latestInviteLink` mail-catcher helper wired (the likely first-run adjustment, per CLI
       version), and a way to call `invite-admin` in setup (a harness helper, or the TP1-13 manager invite UI).
       "E2E-03/04 pass" is the ticket's acceptance criterion. **Needs:** the full-stack harness.
-- [ ] **Write the stack-dependent edge-function tests (duplicate email, rollback, rate limit, stale terms).**
-      The ticket calls for Deno function tests against the local stack. The repo has **no Deno test harness** yet
+- [x] **Write the stack-dependent edge-function tests (duplicate email, rollback, rate limit, stale terms).**
+      Done — **PR #73** (merged 2026-11-19, ADR-0035) built the Deno edge-function test tier
+      (`supabase/tests/functions/invite-admins.test.ts`) and a `function-tests` CI job that runs them against the
+      served edge runtime + local stack. All four cases are covered: duplicate email, rollback, the resend
+      fixed-window rate limit, and the record-terms stale-version 409 conflict. Detection was mutation-proven
+      (a planted no-op failed the invite-rollback test). Historical detail follows. The ticket calls for Deno
+      function tests against the local stack. The repo has **no Deno test harness** yet
       (the functions are proven via BDD + the harness-gated e2e); these specific cases need the local Supabase
       stack + the edge runtime served. The behaviour is enumerated in `features/admins/invite-admins.feature`.
       **Needs:** a Deno-test harness + the local stack (part of the same deferred full-stack work).
@@ -295,18 +342,24 @@ verification / forward-dependency items** that cannot be finished in code alone 
       `change-email` now sends the email-changed notice to the **old and new** address via
       `functions/_shared/noticeTemplates.ts` + `notices.ts`, best-effort and reported. Live delivery is still
       domain-blocked — see the TP1-12 section below.
-- [ ] **Make E2E-09, E2E-10 and E2E-17 pass and promote them off the gate.** **Update (harness merged, PR #67,
-      2026-11-18):** the full-stack harness now exists on every PR to build these on, but the manage-admins
-      happy-path specs are still stubbed/absent — they need a manager-session (aal2) harness helper to drive the
-      manager actions, the Mailpit invite-link reader, and seed expansion (the 7-person seed is fully allocated).
-      This is the next real code push after the harness. Remaining: build the helper + reader + seed, write/finish
-      the specs, get them green. The behaviour is enumerated in
+- [x] **Make E2E-09, E2E-10 and E2E-17 pass and promote them off the gate.** Done — **PR #71** (merged
+      2026-11-18): E2E-09 (deactivate ends access), E2E-10 (self-target refusal) and E2E-17 (recreate keeps the
+      audit trail + reissues an invite) now drive the real `/admin/admins` list and dialogs as a seeded aal2
+      manager, backed by the `seed-e2e.sql` overlay (**ADR-0034**). **E2E-10 is narrowed to the self-target
+      refusal (`cannot_target_self`)**: the global last-manager demotion guard can't fire in the shared seed
+      (mia/max/tom are all active managers), so it is cited to its data-layer proof — the migration-002 pgTAP
+      (`supabase/tests/database/*`) — rather than reproduced flakily in the UI. All three are real and blocking in
+      the `e2e (full stack)` job; the TP1-10 acceptance criterion is met. Historical detail follows. The behaviour is enumerated in
       `features/admins/manage-admins.feature`; the full-stack specs need the same harness as TP1-09 (local
       Supabase + seed + edge runtime + mail-catcher), plus a way to drive the manager actions (a harness helper
       or the TP1-10 dialogs). "E2E-09/10/17 pass" is the ticket's acceptance criterion. **Needs:** the full-stack
       harness.
-- [ ] **Write the stack-dependent function tests (last-manager race, deactivate session-kill, recreate
-      snapshot, change-email rollback/unlink).** These need the local Supabase stack + edge runtime; the repo
+- [x] **Write the stack-dependent function tests (last-manager race, deactivate session-kill, recreate
+      snapshot, change-email rollback/unlink).** Done — **PR #73** (merged 2026-11-19, ADR-0035):
+      `supabase/tests/functions/manage-admins.test.ts` covers all four against the served edge runtime + local
+      stack (last-manager guard, deactivate session-kill, recreate snapshot/audit-trail, change-email
+      rollback + Google-identity unlink), run by the `function-tests` CI job. Historical detail follows. These
+      need the local Supabase stack + edge runtime; the repo
       still has no Deno test harness. **Needs:** the Deno-test harness + the local stack.
 - [ ] **Verify the Google-identity unlink on change-email against a live linked account (Q-1-24).** The unlink
       goes through the GoTrue admin REST (`_shared/identities.ts`) and is unverified because Google OAuth is
@@ -404,3 +457,72 @@ section). The rest are **work-in-progress on the harness branch**, not yet merge
       prove without SMTP (guard, recipient-from-id, best-effort inert). Asserting a notice is actually DELIVERED
       needs the Porkbun SMTP secrets + a proven nodemailer-under-Deno path — the same provisioning as the TP1-03
       recovery and TP1-09 invite items above.
+
+## From the auto-deploy-on-merge change (ADR-0039)
+
+Merging to `main` now auto-deploys to Vercel production and migrates Supabase (ADR-0039). These are the
+**operational follow-up and the non-code enablers** that make "any developer, any computer" fully real.
+
+- [ ] **Apply the reconciled `main-protection` ruleset live (0 approvals + the full check set).** This change
+      sets the committed `.github/rulesets/main-protection.json` to `required_approving_review_count: 0` (to
+      match the live state) AND relies on the full committed required-status-check set being enforced live. The
+      live ruleset was drifted: it was missing `check (lint)`, `check (typecheck)`, `check (unit)`,
+      `check (bundle-size)`, `check (dependencies)` and `check (secrets)` (verify:
+      `gh api repos/<owner>/<repo>/rulesets/<id>` vs the committed file). Run `bash scripts/apply-ruleset.sh`
+      (needs repo **admin**) so those six checks gate every merge — without them, 0-approval self-merge has no
+      unit-test / typecheck / secret-scan gate. **Caution:** this assumes those six jobs currently pass on
+      `main`; if any is red, requiring it will block merges until it is fixed — watch the first PR after
+      applying. Supersedes the stale TP1-02 "Apply the branch-protection ruleset" item (which assumed 1
+      approval). **Needs:** a repo admin to run it.
+- [x] **Add a post-deploy smoke test to `deploy-production.yml`.** Done — ADR-0040 (guard 1). After the
+      Vercel deploy, a step runs `scripts/smoke-production.mjs` against the immutable deployment URL
+      (`GET /admin/sign-in`, assert 200 + the sign-in-specific marker `Sign in`, with retries); on failure a
+      scoped `if: always() && steps.smoke.outcome == 'failure'` step runs `vercel rollback` and the run stays
+      red. Detection is proven by `test/smoke-production.test.mjs`.
+- [ ] **Confirm Vercel Deployment Protection is OFF for production, or set `VERCEL_AUTOMATION_BYPASS_SECRET`
+      (ADR-0040 precondition).** The smoke hits the immutable `*.vercel.app` URL. If Deployment Protection is
+      on and that secret is unset, the URL returns 401 and the smoke fails **every** deploy → auto-rollback on
+      every green build. Either leave production deployments unprotected, or set the repo secret
+      `VERCEL_AUTOMATION_BYPASS_SECRET` to Vercel's "Protection Bypass for Automation" value (the smoke CLI
+      sends it as `x-vercel-protection-bypass`). The failure is loud, not silent, so this is a go-live
+      precondition rather than a latent bug. **Needs:** a repo admin to check the Vercel project setting.
+- [x] **Close KNOWN GAP 2 (migration linter is not a parser) with a deploy-time shadow-apply.** Done —
+      ADR-0041 (guard 2). Before the real `supabase db push`, the deploy boots a REAL local Supabase stack
+      (`supabase start`) — which has the managed auth/extensions/storage schemas the migrations reference —
+      and applies EVERY migration to it with `supabase db reset`, failing the deploy before prod if any
+      migration errors. Then `scripts/shadow-apply.mjs --assert-applied` confirms every on-disk migration
+      registered as applied and refuses to pass if the `migration list` parse matched nothing (F2). We shadow
+      on a real Supabase stack, NOT a bare Postgres (it cannot load a Supabase schema — rejected in review)
+      and NOT a branch DB (ADR-0015: no staging). Parse/assert logic proven by `test/shadow-apply.test.mjs`.
+      HONEST LIMIT: proves the migrations EXECUTE on real Supabase; does not reproduce prod-specific drift/data.
+- [ ] **Validate the shadow-apply live path on the first real production deploy (ADR-0041).** The `supabase
+      start` / `db reset` / `migration list --db-url` shell runs only against a real Supabase stack on the
+      deploy critical path and is `not-assessed` until then. It fails **loud** (blocks the deploy) if wrong,
+      not silent, so this is a validation step, not a latent prod risk. **Needs:** the first real deploy, then
+      confirm the shadow step goes green and actually applied every migration on the stack.
+- [x] **Add auto dependency patching (ADR-0042, guard 3).** Done — a committed `renovate.json` drives Renovate
+      to open patch PRs and auto-merge the safe classes (patch/pin/digest any dep, devDep minor, lockfile
+      maintenance, and security fixes) via GitHub-native auto-merge, which waits for the required CI; majors
+      and shipped-dep minors are held for a human (dependency dashboard). Security advisories bypass the weekly
+      schedule and the 3-day maturity delay — the direct fix for the `check (dependencies)` npm-audit wall that
+      blocks merges but never patches. `scripts/check-renovate-safety.mjs` (wired into
+      `skill (release-deployment-safety)`) proves the config can never drift unsafe; detection proven by
+      `test/renovate-safety.test.mjs`.
+- [ ] **Install the Renovate GitHub App to make guard 3 live (ADR-0042 enabler).** `renovate.json` is **inert
+      until the Renovate app is installed** on the repo/org (same inert-until-configured posture as the deploy
+      workflow). Install the **Mend Renovate** app from the GitHub Marketplace on `techfleetworks/trackpoli-platform`
+      (or the org), then confirm the onboarding "Dependency Dashboard" issue appears and the first patch PR
+      raises + auto-merges once CI is green. Until then the safety gate still protects the config, but no PRs are
+      raised. **Needs:** a repo/org admin to install the app; no secret goes through an agent or into git.
+- [ ] **Set the production secrets + variable so the auto-deploy is not inert.** The `deploy` job self-skips
+      until `PRODUCTION_SUPABASE_PROJECT_REF` (repo **variable**) is set, and needs the secrets
+      `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_SUPABASE_DB_PASSWORD`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
+      `VERCEL_PROJECT_ID` (Settings → Secrets and variables → Actions). **Needs:** a repo admin; secret values
+      never go through an agent or into git.
+- [ ] **Grant each developer repo write access.** "Any developer can push + merge" requires each person to be
+      a collaborator with write (GitHub/org setting). The `main-protection` ruleset already allows self-merge
+      (0 approvals) once the status checks pass. **Needs:** org/repo admin.
+- [ ] **Turn OFF Vercel's own Git auto-deploy for production (if the project is linked to GitHub).** The
+      Actions workflow is the single deploy path (it also runs the Supabase migration + Edge Function deploy);
+      Vercel's built-in Git production deploy would double-deploy and would skip the schema half. **Needs:**
+      confirm in the Vercel project's Git settings.
