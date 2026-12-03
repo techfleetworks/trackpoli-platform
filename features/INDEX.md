@@ -136,6 +136,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/observability.feature | Errors reach Sentry scrubbed, with a request id and user id but never an email | ops | maintainer | observability-scrubbed-reports | happy | compliance | high | covered |
 | ops/observability.feature | Ten failed sign-ins in five minutes raise an alert | ops | administrator-manager | observability-failed-sign-ins-alert | adverse | security | high | covered |
 | ops/observability.feature | With no DSN configured nothing is sent and the app is unaffected | ops | maintainer | observability-inert-until-configured | edge | reliability | low | covered |
+| ops/renovate-auto-patching.feature | A major update is never auto-merged | ops | maintainer | renovate-holds-major | adverse | release-safety | high | covered |
+| ops/renovate-auto-patching.feature | A patch update auto-merges once required CI is green | ops | maintainer | renovate-automerges-safe | happy | release-safety | high | covered |
+| ops/renovate-auto-patching.feature | A security advisory is fast-tracked ahead of the weekly schedule | ops | maintainer | renovate-security-fastpath | edge | release-safety | high | covered |
+| ops/renovate-auto-patching.feature | The committed config cannot drift into an unsafe shape | ops | maintainer | renovate-config-safety | boundary | release-safety | high | covered |
 | ops/security-headers.feature | Every response carries the browser security headers | ops | anonymous | security-headers-present | happy | security | high | covered |
 | ops/security-headers.feature | Only the origins the app actually calls are allowed | ops | anonymous | csp-allowlist | boundary | security | medium | covered |
 | ops/security-headers.feature | Scripts are governed by a per-request nonce, not an inline escape hatch | ops | anonymous | csp-nonce | happy | security | high | covered |

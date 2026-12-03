@@ -500,6 +500,20 @@ Merging to `main` now auto-deploys to Vercel production and migrates Supabase (A
       deploy critical path and is `not-assessed` until then. It fails **loud** (blocks the deploy) if wrong,
       not silent, so this is a validation step, not a latent prod risk. **Needs:** the first real deploy, then
       confirm the shadow step goes green and actually applied every migration on the stack.
+- [x] **Add auto dependency patching (ADR-0042, guard 3).** Done — a committed `renovate.json` drives Renovate
+      to open patch PRs and auto-merge the safe classes (patch/pin/digest any dep, devDep minor, lockfile
+      maintenance, and security fixes) via GitHub-native auto-merge, which waits for the required CI; majors
+      and shipped-dep minors are held for a human (dependency dashboard). Security advisories bypass the weekly
+      schedule and the 3-day maturity delay — the direct fix for the `check (dependencies)` npm-audit wall that
+      blocks merges but never patches. `scripts/check-renovate-safety.mjs` (wired into
+      `skill (release-deployment-safety)`) proves the config can never drift unsafe; detection proven by
+      `test/renovate-safety.test.mjs`.
+- [ ] **Install the Renovate GitHub App to make guard 3 live (ADR-0042 enabler).** `renovate.json` is **inert
+      until the Renovate app is installed** on the repo/org (same inert-until-configured posture as the deploy
+      workflow). Install the **Mend Renovate** app from the GitHub Marketplace on `techfleetworks/trackpoli-platform`
+      (or the org), then confirm the onboarding "Dependency Dashboard" issue appears and the first patch PR
+      raises + auto-merges once CI is green. Until then the safety gate still protects the config, but no PRs are
+      raised. **Needs:** a repo/org admin to install the app; no secret goes through an agent or into git.
 - [ ] **Set the production secrets + variable so the auto-deploy is not inert.** The `deploy` job self-skips
       until `PRODUCTION_SUPABASE_PROJECT_REF` (repo **variable**) is set, and needs the secrets
       `SUPABASE_ACCESS_TOKEN`, `PRODUCTION_SUPABASE_DB_PASSWORD`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`,

@@ -1452,6 +1452,50 @@
     "status": "covered"
   },
   {
+    "feature": "ops/renovate-auto-patching.feature",
+    "scenario": "A major update is never auto-merged",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "renovate-holds-major",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/renovate-auto-patching.feature",
+    "scenario": "A patch update auto-merges once required CI is green",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "renovate-automerges-safe",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/renovate-auto-patching.feature",
+    "scenario": "A security advisory is fast-tracked ahead of the weekly schedule",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "renovate-security-fastpath",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/renovate-auto-patching.feature",
+    "scenario": "The committed config cannot drift into an unsafe shape",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "renovate-config-safety",
+    "category": "boundary",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "ops/security-headers.feature",
     "scenario": "Every response carries the browser security headers",
     "domain": "ops",
