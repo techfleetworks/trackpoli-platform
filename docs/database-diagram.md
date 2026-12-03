@@ -3,9 +3,12 @@
 Entity-relationship diagram of the whole TrackPoli database. GitHub renders the Mermaid block below
 as a picture. The database has **two layers**, both shown here:
 
-- **Built foundation / auth layer** — as-built, rendered from the real migrations `001`–`011`
-  (`observed`). These tables exist today: admin identity, audit and ops logging, rate limits,
-  sign-in lockouts, and terms/privacy acceptance.
+- **Built foundation / auth layer** — as-built, rendered from the real migrations (`observed`): `001`–`012`
+  on `origin/main`, of which this branch holds `001`–`011` in-tree (it is 13 commits behind `main`). These
+  tables exist today: admin identity, audit and ops logging, rate limits, sign-in lockouts, and
+  terms/privacy acceptance. Migration `012` hardens the access-token hook with a signed
+  `session_started_at` claim — a function-only change that adds no table or column, so the diagrammed
+  tables are unchanged whichever tree you read.
 - **Proposed accountability domain** — the political-record tables (`inferred` / `documented`). These
   are **not built yet** (`observed`: no such tables in `supabase/migrations/`); every column, key and
   cardinality is a proposal to validate, derived from the requirements document and `decisions.md`.
@@ -18,7 +21,7 @@ here — columns ending `_ref` are references to a Sanity document id, never a c
 
 ```mermaid
 erDiagram
-    %% ---------- BUILT foundation / auth (migrations 001-011, as-built) ----------
+    %% ---------- BUILT foundation / auth (migrations 001-012, as-built) ----------
     USERS ||--|| PROFILES : "is"
     PROFILES ||--o{ NOTIFICATION_PREFERENCES : "has"
     PROFILES ||..o{ ACTIVITY_EVENTS : "actor (logical, no FK)"
@@ -239,7 +242,7 @@ erDiagram
 
 ## Legend — built vs. proposed
 
-- **Built (as-built, migrations 001–011):** `USERS` (auth), `PROFILES`, `NOTIFICATION_PREFERENCES`,
+- **Built (as-built, migrations 001–012):** `USERS` (auth), `PROFILES`, `NOTIFICATION_PREFERENCES`,
   `ACTIVITY_EVENTS`, `OPERATIONAL_EVENTS`, `RATE_LIMITS`, `POLICY_VERSIONS`, `POLICY_ACCEPTANCES`,
   `SIGN_IN_LOCKOUTS`. Dotted lines (`..`) are deliberate **logical** links with **no database foreign
   key** — the audit and acceptance logs must outlive a deleted admin profile.
@@ -256,15 +259,52 @@ erDiagram
    evidence through the **one shared `SOURCE_LINKS` table** (`source_id` + polymorphic `subject_type`
    / `subject_id`). No free-text "source" column; the publish rule (`SNFR-12`, no claim published
    without ≥1 source) is enforced over this table.
+   *Enterprise pattern (Week 4): a shared **polymorphic association** — one provenance model for every
+   fact. The guarantee lives in the service layer + a `subject_type` CHECK, not a database foreign key
+   (a polymorphic `subject_id` cannot carry one — audit F1); verified by a publish-path contract test.*
 2. **"Said" and "did" are separate** (`SNFR-4`). A `STANCE` and a `VOTE` are distinct, meeting only
    through a shared `ISSUE`, so the two can be compared, never conflated.
+   *Enterprise pattern (Week 4): **Domain-Driven Design** — two distinct domain concepts kept on their
+   own models, joined only at the `ISSUE` boundary.*
 3. **Temporal validity, append-only** (`SNFR-3`). `OFFICE_TERMS`, `PARTY_MEMBERSHIPS`, `STANCES` carry
    `*_from` / `*_to`; "current" is derived, never a stored mirror. A party switch is a new row.
+   *Enterprise pattern (Week 4): **Event Sourcing** (append-only history) — the log is the record and
+   "current" is a projection of it. The guarantee (no in-place overwrite) is enforced on the write path;
+   proposed until the tables and that rule are built.*
 4. **Draft vs. published** (`decisions.md`). Publication is state on the record
    (`publication_status`, `verified_at`, `verified_by`, `superseded`); the public reads only a
-   published projection. *(Modeling decision — see ADR-0037.)*
+   published projection. *(Modeling decision — see ADR-0043.)*
+   *Enterprise pattern (Week 4): **CQRS** — the public read model (published projection) is separated
+   from the admin write model. The guarantee (no public read of a draft/unverified row) lives in RLS +
+   the projection query; verified by an RLS policy test.*
 5. **Supabase owns facts, Sanity owns prose** (`decisions.md`). `_ref` columns hold a Sanity id; the
    multi-rendition content layer (`SFR-15`) lives in Sanity, outside this relational ERD.
+   *Enterprise pattern (Week 4): **DDD bounded contexts** — facts (Supabase) and prose (Sanity) are two
+   contexts with one owner each; `_ref` is the one-way link, so neither duplicates the other.*
+
+All five sit inside a **Layered architecture** (Fowler): Next.js = presentation, a service/domain layer =
+business rules (a **Domain Model**, chosen because the accountability rules are complex and still growing —
+Week 4's Transaction Script / Table Module / Domain Model test), Supabase = data source. The rules the database cannot enforce itself (the polymorphic
+publish/provenance checks) live in the domain layer, which never depends on the presentation layer, so they
+stay testable. These pattern choices are recorded, with forces and trade-offs, in ADR-0043.
+
+## Enterprise-ready (Week 4): the four promises
+
+Week 4 defines "enterprise ready" as four promises the system keeps from day one. How this data model serves them:
+
+- **Reliability** — append-only history (nothing is overwritten) and one-writer-per-fact mean a bad edit never
+  silently erases the record; the audit and acceptance logs deliberately outlive a deleted admin (the no-FK
+  logical links).
+- **Scalability** — reads and writes are split (CQRS): the public hits a read-only published projection, so
+  high-volume public reads never contend with admin writes.
+- **Maintainability** — one shared provenance path, and the patterns named in one place (ADR-0043), keep the
+  publish rule and the said/did split from scattering as the domain grows; `_ref` stops facts and
+  prose duplicating.
+- **Security** — provenance is structural (no claim publishes without a source), RLS confines the public to
+  published rows only, and PII is tagged in `data-map.json` (the untagged-PII gate blocks tables that skip it).
+
+These are design intents of the proposed model (`documented`); they become `observed` only once the tables,
+RLS and the publish rule are built and tested.
 
 ## Entity → requirement traceability (proposed domain)
 
@@ -286,9 +326,11 @@ erDiagram
 
 ## Evidence & limitations
 
-- **Foundation layer: `observed` (as-built).** Source (re-runnable): `supabase/migrations/001`–`011`.
-  The foundation tables, columns, keys and the deliberate no-FK logical links are rendered from that
-  real DDL. Limitation: reflects the migrations at this commit; a column could change in a later migration.
+- **Foundation layer: `observed` (as-built).** Source (re-runnable): `supabase/migrations/` — `001`–`012`
+  on `origin/main`; this branch is 13 commits behind `main` and holds `001`–`011` in-tree. Migration `012`
+  is a `create or replace function` hardening of the access-token hook that adds **no table and no column**,
+  so the diagrammed entities are identical in either tree and complete through `012`. Limitation: the branch
+  tree holds only `001`–`011`, so `012` is verifiable on `origin/main`, not in-branch.
 - **Accountability domain: `inferred` / `documented` (proposed, unbuilt).** Sources: the requirements
   document (SFR-1…16, SNFR-1…16) and `decisions.md`. `observed`: no politician/party/bill/vote/source
   table exists in `supabase/migrations/`, so its columns and keys are a proposal to validate.
@@ -298,6 +340,6 @@ erDiagram
 - **MVP scope is inferred.** The Vision/Scope + EFT board (user-story wording and the MVP-vs-MMP split)
   could not be read (pasted into the requirements doc as images). Scope follows the `Must` MoSCoW tags
   — *to confirm against the board.*
-- **Open modeling decisions** (flagged in ADR-0037): draft/published as record state vs. projection
+- **Open modeling decisions** (flagged in ADR-0043): draft/published as record state vs. projection
   tables; polymorphic `SOURCE_LINKS` subject vs. per-type joins; `subject_type`+`subject_id` pair vs.
   two nullable FKs on `STANCES` / `PROMISES`.
