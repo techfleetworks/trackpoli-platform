@@ -140,6 +140,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/renovate-auto-patching.feature | A patch update auto-merges once required CI is green | ops | maintainer | renovate-automerges-safe | happy | release-safety | high | covered |
 | ops/renovate-auto-patching.feature | A security advisory is fast-tracked ahead of the weekly schedule | ops | maintainer | renovate-security-fastpath | edge | release-safety | high | covered |
 | ops/renovate-auto-patching.feature | The committed config cannot drift into an unsafe shape | ops | maintainer | renovate-config-safety | boundary | release-safety | high | covered |
+| ops/ruleset-reconcile.feature | A non-admin run stops loud before any write | ops | maintainer | ruleset-nonadmin-refused | adverse | release-safety | high | covered |
+| ops/ruleset-reconcile.feature | A write that did not actually change protection fails the run | ops | maintainer | ruleset-silent-noop-caught | edge | release-safety | high | covered |
+| ops/ruleset-reconcile.feature | An admin apply is confirmed against the committed source of truth | ops | maintainer | ruleset-apply-verified | happy | release-safety | high | covered |
+| ops/ruleset-reconcile.feature | The CI reconcile is inert until the admin secret is configured | ops | maintainer | ruleset-ci-inert | boundary | release-safety | medium | covered |
 | ops/security-headers.feature | Every response carries the browser security headers | ops | anonymous | security-headers-present | happy | security | high | covered |
 | ops/security-headers.feature | Only the origins the app actually calls are allowed | ops | anonymous | csp-allowlist | boundary | security | medium | covered |
 | ops/security-headers.feature | Scripts are governed by a per-request nonce, not an inline escape hatch | ops | anonymous | csp-nonce | happy | security | high | covered |
