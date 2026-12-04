@@ -1496,6 +1496,50 @@
     "status": "covered"
   },
   {
+    "feature": "ops/ruleset-reconcile.feature",
+    "scenario": "A non-admin run stops loud before any write",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-nonadmin-refused",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-reconcile.feature",
+    "scenario": "A write that did not actually change protection fails the run",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-silent-noop-caught",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-reconcile.feature",
+    "scenario": "An admin apply is confirmed against the committed source of truth",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-apply-verified",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-reconcile.feature",
+    "scenario": "The CI reconcile is inert until the admin secret is configured",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-ci-inert",
+    "category": "boundary",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "ops/security-headers.feature",
     "scenario": "Every response carries the browser security headers",
     "domain": "ops",
