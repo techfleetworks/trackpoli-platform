@@ -1496,6 +1496,50 @@
     "status": "covered"
   },
   {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "Live protection matching the committed source passes the drift check",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-none",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "Out-of-band weakening of protection is caught and alerts",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-detected",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "The drift check is inert until the admin secret is configured",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-inert",
+    "category": "boundary",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "The drift detector never changes protection",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-readonly",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "ops/ruleset-reconcile.feature",
     "scenario": "A non-admin run stops loud before any write",
     "domain": "ops",

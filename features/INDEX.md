@@ -140,6 +140,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/renovate-auto-patching.feature | A patch update auto-merges once required CI is green | ops | maintainer | renovate-automerges-safe | happy | release-safety | high | covered |
 | ops/renovate-auto-patching.feature | A security advisory is fast-tracked ahead of the weekly schedule | ops | maintainer | renovate-security-fastpath | edge | release-safety | high | covered |
 | ops/renovate-auto-patching.feature | The committed config cannot drift into an unsafe shape | ops | maintainer | renovate-config-safety | boundary | release-safety | high | covered |
+| ops/ruleset-drift.feature | Live protection matching the committed source passes the drift check | ops | maintainer | ruleset-drift-none | happy | release-safety | high | covered |
+| ops/ruleset-drift.feature | Out-of-band weakening of protection is caught and alerts | ops | maintainer | ruleset-drift-detected | adverse | release-safety | high | covered |
+| ops/ruleset-drift.feature | The drift check is inert until the admin secret is configured | ops | maintainer | ruleset-drift-inert | boundary | release-safety | medium | covered |
+| ops/ruleset-drift.feature | The drift detector never changes protection | ops | maintainer | ruleset-drift-readonly | edge | release-safety | high | covered |
 | ops/ruleset-reconcile.feature | A non-admin run stops loud before any write | ops | maintainer | ruleset-nonadmin-refused | adverse | release-safety | high | covered |
 | ops/ruleset-reconcile.feature | A write that did not actually change protection fails the run | ops | maintainer | ruleset-silent-noop-caught | edge | release-safety | high | covered |
 | ops/ruleset-reconcile.feature | An admin apply is confirmed against the committed source of truth | ops | maintainer | ruleset-apply-verified | happy | release-safety | high | covered |
