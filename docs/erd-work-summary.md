@@ -38,7 +38,7 @@ A single **whole-database ERD** (`docs/database-diagram.md`), a Mermaid diagram 
   `OFFICE_TERMS`, `PARTY_MEMBERSHIPS`, `ISSUES`, `STANCES`, `BILLS`, `BILL_ISSUES`, `VOTES`, `PROMISES`,
   `POLICIES` (+ status history), `SOURCES`, and the shared polymorphic `SOURCE_LINKS` provenance table.
 
-Supported by the architecture decision record **ADR-0043** (`docs/adr/0043-trackpoli-database-erd.md`) and a
+Supported by the architecture decision record **ADR-0044** (`docs/adr/0044-trackpoli-database-erd.md`) and a
 skill-application receipt.
 
 ## Five rules the model encodes — and the enterprise patterns they are
@@ -53,7 +53,7 @@ skill-application receipt.
 
 All five sit inside a **Layered architecture** (presentation / domain / data source), with the domain-layer
 logic built as a **Domain Model** (the accountability rules are complex and growing). Full forces, trade-offs,
-and how each is checked are in ADR-0043.
+and how each is checked are in ADR-0044.
 
 ## Enterprise-ready: the four promises (Week 4)
 
@@ -71,7 +71,7 @@ publish rule are built and tested.
 |---|---|
 | Pull request (full governance) | `github.com/techfleetworks/trackpoli-platform/pull/75` |
 | ERD file (renders on GitHub) | `docs/database-diagram.md` on branch `docs/trackpoli-erd` |
-| Decision record | `docs/adr/0043-trackpoli-database-erd.md` |
+| Decision record | `docs/adr/0044-trackpoli-database-erd.md` |
 
 ## Status & honest limitations (as of 2026-12-03)
 
@@ -81,8 +81,8 @@ publish rule are built and tested.
 - **PR #75 brought up to date with `main`** (`observed`, 2026-12-03): `main` had advanced ~13 commits, so `main`
   was merged into the branch and the append-only `*.jsonl` log conflicts were resolved (union of both sides),
   clearing the earlier `CONFLICTING` state.
-- **ADR renumbered `0037` → `0043`**: `0037` was taken on `main` by the E2E-11 two-factor ADR, and `0038`–`0042`
-  are also in use; `0043` is the next free number.
+- **ADR renumbered `0037` → `0044`**: `0037` was taken on `main` by the E2E-11 two-factor ADR, and `0038`–`0043`
+  are also in use; `0044` is the next free number.
 - **PII classes for the proposed tables are not yet tagged** in `data-map.json`; the untagged-PII gate will
   (correctly) block those tables until they are.
 - **MVP scope is inferred** from the "Must" tags, pending the Vision/Scope + EFT board.

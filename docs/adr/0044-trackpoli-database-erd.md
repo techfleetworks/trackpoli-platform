@@ -1,8 +1,8 @@
-# 0043. TrackPoli database ERD (foundation as-built + accountability domain proposed)
+# 0044. TrackPoli database ERD (foundation as-built + accountability domain proposed)
 
 ## Status
 
-Proposed — 2026-11-19 (renumbered 0037 → 0043 on 2026-12-03: `0037` was taken on `main` by the E2E-11 two-factor ADR, and `0038`–`0042` are also in use; `0043` is the next free number). The accountability-domain half is to be confirmed against the Vision/Scope + EFT board and promoted to Accepted once backed by SQL migrations.
+Proposed — 2026-11-19 (renumbered 0037 → 0044 on 2026-12-04: `0037` was taken on `main` by the E2E-11 two-factor ADR, and `0038`–`0043` are also in use; `0044` is the next free number). The accountability-domain half is to be confirmed against the Vision/Scope + EFT board and promoted to Accepted once backed by SQL migrations.
 
 ## Context and Problem Statement
 

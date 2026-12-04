@@ -272,7 +272,7 @@ erDiagram
    proposed until the tables and that rule are built.*
 4. **Draft vs. published** (`decisions.md`). Publication is state on the record
    (`publication_status`, `verified_at`, `verified_by`, `superseded`); the public reads only a
-   published projection. *(Modeling decision — see ADR-0043.)*
+   published projection. *(Modeling decision — see ADR-0044.)*
    *Enterprise pattern (Week 4): **CQRS** — the public read model (published projection) is separated
    from the admin write model. The guarantee (no public read of a draft/unverified row) lives in RLS +
    the projection query; verified by an RLS policy test.*
@@ -285,7 +285,7 @@ All five sit inside a **Layered architecture** (Fowler): Next.js = presentation,
 business rules (a **Domain Model**, chosen because the accountability rules are complex and still growing —
 Week 4's Transaction Script / Table Module / Domain Model test), Supabase = data source. The rules the database cannot enforce itself (the polymorphic
 publish/provenance checks) live in the domain layer, which never depends on the presentation layer, so they
-stay testable. These pattern choices are recorded, with forces and trade-offs, in ADR-0043.
+stay testable. These pattern choices are recorded, with forces and trade-offs, in ADR-0044.
 
 ## Enterprise-ready (Week 4): the four promises
 
@@ -296,7 +296,7 @@ Week 4 defines "enterprise ready" as four promises the system keeps from day one
   logical links).
 - **Scalability** — reads and writes are split (CQRS): the public hits a read-only published projection, so
   high-volume public reads never contend with admin writes.
-- **Maintainability** — one shared provenance path, and the patterns named in one place (ADR-0043), keep the
+- **Maintainability** — one shared provenance path, and the patterns named in one place (ADR-0044), keep the
   publish rule and the said/did split from scattering as the domain grows; `_ref` stops facts and
   prose duplicating.
 - **Security** — provenance is structural (no claim publishes without a source), RLS confines the public to
@@ -339,6 +339,6 @@ RLS and the publish rule are built and tested.
 - **MVP scope is inferred.** The Vision/Scope + EFT board (user-story wording and the MVP-vs-MMP split)
   could not be read (pasted into the requirements doc as images). Scope follows the `Must` MoSCoW tags
   — *to confirm against the board.*
-- **Open modeling decisions** (flagged in ADR-0043): draft/published as record state vs. projection
+- **Open modeling decisions** (flagged in ADR-0044): draft/published as record state vs. projection
   tables; polymorphic `SOURCE_LINKS` subject vs. per-type joins; `subject_type`+`subject_id` pair vs.
   two nullable FKs on `STANCES` / `PROMISES`.

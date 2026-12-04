@@ -1,0 +1,68 @@
+# apply-ruleset (ADR-0043) — reconcile the live branch-protection ruleset FROM CI, so applying the
+# committed source of truth never depends on a human's local shell again.
+#
+# WHY: `scripts/apply-ruleset.sh` kept "succeeding" locally while nothing changed — it was run by a
+# read-only `gh` account, the ruleset PUT was refused with a 403, and the error was swallowed. Every
+# fix we tried was a different facet of the same fragility: which account is active, whether gh is on
+# PATH, which shell, whether output was redirected. The structural cure is to stop running an admin
+# command from a flaky local terminal: this workflow runs the SAME hardened, self-verifying script on
+# a clean Ubuntu runner, authenticated by a repo secret whose identity IS admin — there is no ambient
+# "active account" to get wrong. The script's postflight then proves the live ruleset equals the
+# committed file, so a run is green only when protection provably matches source (ADR-0043).
+#
+# INERT UNTIL CONFIGURED: until the RULESET_ADMIN_TOKEN secret is set, the job self-skips with a
+# notice instead of failing — the same inert-until-wired posture as deploy-production.yml (ADR-0015),
+# so merging this change does not red anything before the credential exists.
+#
+# TO ENABLE (one-time, admin): create a fine-grained PAT (or GitHub App installation token) with
+# repository permission "Administration: write" on techfleetworks/trackpoli-platform, and add it as
+# the Actions secret RULESET_ADMIN_TOKEN (Settings -> Secrets and variables -> Actions). Then run this
+# workflow once via "Run workflow" (workflow_dispatch) to apply main-protection.json. After that, any
+# push to main that changes .github/rulesets/** reconciles automatically.
+name: apply-ruleset
+
+on:
+  workflow_dispatch:
+    inputs:
+      ruleset:
+        description: "ruleset file under .github/rulesets/ to apply"
+        type: string
+        default: main-protection.json
+  push:
+    branches: [main]
+    paths:
+      - ".github/rulesets/**"
+      - "scripts/apply-ruleset.sh"
+      - "scripts/ruleset-diff.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apply-ruleset
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: reconcile (branch protection)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply committed ruleset (inert until RULESET_ADMIN_TOKEN is set)
+        env:
+          # gh reads GH_TOKEN as its identity, so the admin secret IS the authenticated user — no
+          # keyring, no "active account" ambiguity. Absent on an unconfigured repo -> the step self-skips.
+          GH_TOKEN: ${{ secrets.RULESET_ADMIN_TOKEN }}
+          RULESET_FILE: ${{ inputs.ruleset || 'main-protection.json' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::notice::RULESET_ADMIN_TOKEN is not set — skipping ruleset reconcile (inert until configured)."
+            exit 0
+          fi
+          # The hardened script fails closed (admin preflight) and self-verifies (postflight diff against
+          # the committed file), so a non-apply or a drift fails this job loud instead of passing green.
+          bash scripts/apply-ruleset.sh "${{ github.repository }}" "$RULESET_FILE"

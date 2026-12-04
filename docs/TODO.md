@@ -463,17 +463,22 @@ section). The rest are **work-in-progress on the harness branch**, not yet merge
 Merging to `main` now auto-deploys to Vercel production and migrates Supabase (ADR-0039). These are the
 **operational follow-up and the non-code enablers** that make "any developer, any computer" fully real.
 
-- [ ] **Apply the reconciled `main-protection` ruleset live (0 approvals + the full check set).** This change
-      sets the committed `.github/rulesets/main-protection.json` to `required_approving_review_count: 0` (to
-      match the live state) AND relies on the full committed required-status-check set being enforced live. The
-      live ruleset was drifted: it was missing `check (lint)`, `check (typecheck)`, `check (unit)`,
-      `check (bundle-size)`, `check (dependencies)` and `check (secrets)` (verify:
-      `gh api repos/<owner>/<repo>/rulesets/<id>` vs the committed file). Run `bash scripts/apply-ruleset.sh`
-      (needs repo **admin**) so those six checks gate every merge — without them, 0-approval self-merge has no
-      unit-test / typecheck / secret-scan gate. **Caution:** this assumes those six jobs currently pass on
-      `main`; if any is red, requiring it will block merges until it is fixed — watch the first PR after
-      applying. Supersedes the stale TP1-02 "Apply the branch-protection ruleset" item (which assumed 1
-      approval). **Needs:** a repo admin to run it.
+- [ ] **Set `RULESET_ADMIN_TOKEN` and run the `apply-ruleset` workflow once (ADR-0043 enabler).** The live
+      `main-protection` ruleset is drifted — it enforces 21 required checks; the committed
+      `.github/rulesets/main-protection.json` declares 27, adding `check (lint)`, `check (typecheck)`,
+      `check (unit)`, `check (bundle-size)`, `check (dependencies)` and `check (secrets)` (verify:
+      `gh api repos/<owner>/<repo>/rulesets/<id>` vs the committed file). Applying it used to be a manual
+      `bash scripts/apply-ruleset.sh` run, which **kept silently no-op'ing** when run by a non-admin local
+      identity (403 swallowed). It is now reconciled **from CI** (`.github/workflows/apply-ruleset.yml`,
+      ADR-0043): create a fine-grained PAT (or GitHub App token) with **Administration: write** on the repo,
+      add it as the Actions secret **`RULESET_ADMIN_TOKEN`** (Settings → Secrets and variables → Actions), then
+      run the **apply-ruleset** workflow via "Run workflow". The hardened script fails closed (admin preflight)
+      and self-verifies (postflight diff), so the run is green only once live provably equals the committed 27.
+      **Caution:** this assumes those six jobs currently pass on `main`; if any is red, requiring it blocks
+      merges until it is fixed — watch the first PR after applying. Supersedes the stale TP1-02 "Apply the
+      branch-protection ruleset" item (which assumed 1 approval). **Needs:** a repo admin to create the token;
+      the secret value never goes through an agent or into git. **Blocks guard 4** (the ruleset drift-detector
+      must come after committed and live agree).
 - [x] **Add a post-deploy smoke test to `deploy-production.yml`.** Done — ADR-0040 (guard 1). After the
       Vercel deploy, a step runs `scripts/smoke-production.mjs` against the immutable deployment URL
       (`GET /admin/sign-in`, assert 200 + the sign-in-specific marker `Sign in`, with retries); on failure a

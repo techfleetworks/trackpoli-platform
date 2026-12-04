@@ -29,3 +29,6 @@ reports/
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Session-local git worktrees (Claude Code); never part of the repo
+.claude/worktrees/
