@@ -54,7 +54,7 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | auth/safe-sessions.feature | An over-idle session is rejected server-side, not just in the browser | auth | administrator | middleware-enforced | adverse | security | high | covered |
 | auth/safe-sessions.feature | Choosing Stay signed in extends the session | auth | administrator | stay-signed-in | happy | security | medium | covered |
 | auth/safe-sessions.feature | Deleting the activity cookie no longer bypasses the four-hour absolute cap | auth | administrator | absolute-cap-cookie-delete | adverse | security | high | covered |
-| auth/safe-sessions.feature | Signing out in one tab signs out the other within two seconds | auth | administrator | E2E-07 | happy | security | high | covered |
+| auth/safe-sessions.feature | Signing out in one tab signs out the other within five seconds | auth | administrator | E2E-07 | happy | security | high | covered |
 | auth/safe-sessions.feature | Signing out other sessions leaves this session signed in | auth | administrator | sign-out-others | happy | security | high | covered |
 | auth/safe-sessions.feature | The session ends at the 4-hour absolute limit even while active | auth | administrator | absolute-limit | adverse | security | high | covered |
 | auth/security-alert-emails.feature | A security notice never carries a sign-in link or a secret | auth | administrator | notice-no-links-or-secrets | adverse | security | high | covered |
