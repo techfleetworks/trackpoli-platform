@@ -90,7 +90,9 @@ jobs:
           set -euo pipefail
           # Boot the real local stack (managed schemas present) and apply ALL migrations + seed. A failure to
           # execute any migration fails `db reset` (non-zero) and so fails the deploy before the real push.
-          supabase start
+          # The resilient launcher (ci-supabase-start.sh) heals the transient port-bind flake so the shadow
+          # gate — and thus the production deploy — cannot be derailed by CI infrastructure noise.
+          bash scripts/ci-supabase-start.sh
           supabase db reset
           # Belt-and-braces: confirm every on-disk migration registered as applied on the stack, and FAIL if the
           # `migration list` parse matched nothing while migration files exist (no vacuous pass — review F2).

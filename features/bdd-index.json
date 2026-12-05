@@ -1331,6 +1331,50 @@
     "status": "covered"
   },
   {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "A healthy start brings the stack up from a clean slate",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-clean",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "A persistent start failure is bounded and fails loud",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-bounded",
+    "category": "boundary",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "A transient port-bind failure self-heals instead of failing the job",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-heals",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "Every CI Supabase boot routes through the one launcher",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-one-owner",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "ops/deploy-safety.feature",
     "scenario": "A failure before the Vercel deploy does not trigger a rollback",
     "domain": "ops",
