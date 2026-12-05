@@ -1331,6 +1331,50 @@
     "status": "covered"
   },
   {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "A healthy start brings the stack up from a clean slate",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-clean",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "A persistent start failure is bounded and fails loud",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-bounded",
+    "category": "boundary",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "A transient port-bind failure self-heals instead of failing the job",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-heals",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ci-supabase-start.feature",
+    "scenario": "Every CI Supabase boot routes through the one launcher",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ci-supabase-start-one-owner",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "ops/deploy-safety.feature",
     "scenario": "A failure before the Vercel deploy does not trigger a rollback",
     "domain": "ops",
@@ -1491,6 +1535,50 @@
     "audience": "maintainer",
     "usecase": "renovate-config-safety",
     "category": "boundary",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "Live protection matching the committed source passes the drift check",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-none",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "Out-of-band weakening of protection is caught and alerts",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-detected",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "The drift check is inert until the admin secret is configured",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-inert",
+    "category": "boundary",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ruleset-drift.feature",
+    "scenario": "The drift detector never changes protection",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ruleset-drift-readonly",
+    "category": "edge",
     "quality": "release-safety",
     "severity": "high",
     "status": "covered"

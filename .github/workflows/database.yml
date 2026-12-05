@@ -24,7 +24,7 @@ jobs:
       # Starts Postgres + Auth locally (the runner has Docker), applies migrations 001-010 and seeds.sql.
       - name: Start Supabase and apply migrations + seed
         run: |
-          supabase start
+          bash scripts/ci-supabase-start.sh
           supabase db reset
 
       # The sandbox stub stands in for Supabase on a plain Postgres (the no-Docker path); it must NOT run
@@ -89,7 +89,7 @@ jobs:
       # load supabase/seed-e2e.sql (that overlay is the Playwright job's — ADR-0034).
       - name: Start Supabase (DB + auth + functions) and seed
         run: |
-          supabase start
+          bash scripts/ci-supabase-start.sh
           supabase db reset
 
       - name: Export the local anon + service-role keys for the tests

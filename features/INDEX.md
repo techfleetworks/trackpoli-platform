@@ -125,6 +125,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | design-system/theme.feature | Brand colour text pairs meet WCAG AAA contrast | design-system | assistive-tech | brand-contrast | happy | accessibility | high | covered |
 | design-system/theme.feature | Dark mode flips the semantic roles without changing components | design-system | administrator | brand-theme-dark | happy | functional | low | covered |
 | design-system/theme.feature | The application uses the Bold Pines brand colours in light mode | design-system | administrator | brand-theme | happy | functional | medium | covered |
+| ops/ci-supabase-start.feature | A healthy start brings the stack up from a clean slate | ops | maintainer | ci-supabase-start-clean | happy | release-safety | high | covered |
+| ops/ci-supabase-start.feature | A persistent start failure is bounded and fails loud | ops | maintainer | ci-supabase-start-bounded | boundary | release-safety | high | covered |
+| ops/ci-supabase-start.feature | A transient port-bind failure self-heals instead of failing the job | ops | maintainer | ci-supabase-start-heals | adverse | release-safety | high | covered |
+| ops/ci-supabase-start.feature | Every CI Supabase boot routes through the one launcher | ops | maintainer | ci-supabase-start-one-owner | edge | release-safety | medium | covered |
 | ops/deploy-safety.feature | A failure before the Vercel deploy does not trigger a rollback | ops | maintainer | deploy-rollback-scoped | edge | release-safety | medium | covered |
 | ops/deploy-safety.feature | A healthy production deploy passes its smoke test and stays live | ops | maintainer | deploy-smoke-passes | happy | release-safety | high | covered |
 | ops/deploy-safety.feature | A production deploy that fails its smoke test is automatically rolled back | ops | maintainer | deploy-smoke-auto-rollback | adverse | release-safety | high | covered |
@@ -140,6 +144,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/renovate-auto-patching.feature | A patch update auto-merges once required CI is green | ops | maintainer | renovate-automerges-safe | happy | release-safety | high | covered |
 | ops/renovate-auto-patching.feature | A security advisory is fast-tracked ahead of the weekly schedule | ops | maintainer | renovate-security-fastpath | edge | release-safety | high | covered |
 | ops/renovate-auto-patching.feature | The committed config cannot drift into an unsafe shape | ops | maintainer | renovate-config-safety | boundary | release-safety | high | covered |
+| ops/ruleset-drift.feature | Live protection matching the committed source passes the drift check | ops | maintainer | ruleset-drift-none | happy | release-safety | high | covered |
+| ops/ruleset-drift.feature | Out-of-band weakening of protection is caught and alerts | ops | maintainer | ruleset-drift-detected | adverse | release-safety | high | covered |
+| ops/ruleset-drift.feature | The drift check is inert until the admin secret is configured | ops | maintainer | ruleset-drift-inert | boundary | release-safety | medium | covered |
+| ops/ruleset-drift.feature | The drift detector never changes protection | ops | maintainer | ruleset-drift-readonly | edge | release-safety | high | covered |
 | ops/ruleset-reconcile.feature | A non-admin run stops loud before any write | ops | maintainer | ruleset-nonadmin-refused | adverse | release-safety | high | covered |
 | ops/ruleset-reconcile.feature | A write that did not actually change protection fails the run | ops | maintainer | ruleset-silent-noop-caught | edge | release-safety | high | covered |
 | ops/ruleset-reconcile.feature | An admin apply is confirmed against the committed source of truth | ops | maintainer | ruleset-apply-verified | happy | release-safety | high | covered |
