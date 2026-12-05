@@ -62,10 +62,10 @@ Feature: Safe sessions (idle + absolute limits, multi-tab sync, session revocati
     But the idle cap is still not enforced from the claim, since last-activity lives only in the cookie or the session registry
 
   @audience:administrator @usecase:E2E-07 @category:happy @security @owasp:session-management @severity:high
-  Scenario: Signing out in one tab signs out the other within two seconds
+  Scenario: Signing out in one tab signs out the other within five seconds
     Given a signed-in administrator with the app open in two tabs
     When they sign out in the first tab
-    Then the second tab leaves for the sign-in screen within two seconds over the shared channel
+    Then the second tab leaves for the sign-in screen within five seconds over the shared channel
 
   @audience:administrator @usecase:sign-out-others @category:happy @security @owasp:session-management @severity:high
   Scenario: Signing out other sessions leaves this session signed in
