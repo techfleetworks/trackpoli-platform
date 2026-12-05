@@ -6,7 +6,16 @@ Feature: Migration shadow-apply before the production push (ADR-0041)
   `supabase db reset`. A migration that fails to execute fails the deploy before production is touched. It
   shadows against a real Supabase stack, not a bare Postgres (which cannot load a Supabase schema) and not a
   throwaway branch DB (ADR-0015: production only, no staging). The parse-and-assert logic lives in
-  scripts/shadow-apply.mjs with test/shadow-apply.test.mjs.
+  scripts/shadow-apply.mjs with test/shadow-apply.test.mjs. The applied-check reads the CLI's stable
+  `--output-format json` automation contract, not the human-facing table the CLI reshapes between releases
+  (ADR-0047), and the Supabase CLI is pinned repo-wide so its output cannot drift silently.
+
+  @audience:maintainer @usecase:shadow-apply-stable-contract @category:happy @quality:release-safety @severity:high
+  Scenario: The applied-check reads the CLI's stable JSON contract, not the rendered table
+    Given the stack has applied every migration
+    When the applied migrations are read from `supabase migration list --output-format json`
+    Then every on-disk migration is matched to an applied version from the JSON contract
+    And a cosmetic change to the human-facing migration-list table does not affect the verification
 
   @audience:maintainer @usecase:shadow-apply-passes @category:happy @quality:release-safety @severity:high
   Scenario: Migrations that execute cleanly on the real stack proceed to the real push

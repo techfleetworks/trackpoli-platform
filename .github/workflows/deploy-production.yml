@@ -70,7 +70,11 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned (ADR-0047), not `latest`. A floating CLI reshaped `migration list` output between releases
+          # and broke the shadow-apply parse on every deploy; an exact version also avoids the rate-limited
+          # releases-API resolve that intermittently leaves `supabase: command not found`. Matches the version
+          # the e2e full-stack and database jobs pin. Bump deliberately, re-verifying the JSON contract.
+          version: 3.2.0
 
       - name: Shadow-apply migrations on a real Supabase stack (ADR-0041)
         # Fail-CLOSED pre-flight that closes ADR-0039 KNOWN GAP 2 (the pre-merge migration gate is a regex
@@ -95,14 +99,16 @@ jobs:
           bash scripts/ci-supabase-start.sh
           supabase db reset
           # Belt-and-braces: confirm every on-disk migration registered as applied on the stack, and FAIL if the
-          # `migration list` parse matched nothing while migration files exist (no vacuous pass — review F2).
+          # parse matched nothing while migration files exist (no vacuous pass — review F2). We read the CLI's
+          # STABLE `--output-format json` automation contract, NOT the human-facing table the CLI reshapes for
+          # UX between releases (that drift broke the old table parser on every deploy — ADR-0047).
           supabase status -o env > shadow-status.env
           DB_URL="$(sed -n 's/^DB_URL=//p' shadow-status.env | tr -d '\"')"
           # set -u does NOT catch an empty assignment, so assert DB_URL is non-empty before it flows into
           # `--db-url ""` (which is CLI-version-dependent). Fail LOUD here, the safe direction for a safety gate.
           [ -n "$DB_URL" ] || { echo "::error::no DB_URL from \`supabase status -o env\` — cannot verify the shadow stack"; exit 1; }
-          supabase migration list --db-url "$DB_URL" > shadow-list.txt
-          node scripts/shadow-apply.mjs --assert-applied --list shadow-list.txt --migrations supabase/migrations
+          supabase migration list --db-url "$DB_URL" --output-format json > shadow-list.json
+          node scripts/shadow-apply.mjs --assert-applied --list shadow-list.json --migrations supabase/migrations
 
       - name: Stop the shadow Supabase stack
         if: always()
