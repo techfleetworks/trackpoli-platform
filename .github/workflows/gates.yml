@@ -45,7 +45,7 @@ jobs:
               (if find supabase/migrations -type f -name '*.sql' | grep -q .; then npm run check:migrations; else echo "no migrations yet - skipped"; fi) &&
               (if [ -f renovate.json ]; then npm run check:renovate; else echo "no renovate config yet - skipped"; fi) &&
               npm run check:cli-pins &&
-              npm run check:vercel-scope
+              npm run check:vercel-rollback
           - skill: bdd-comprehensive-testing
             run: if find features -type f -name '*.feature' | grep -q .; then npm run check:gherkin && npm run check:bdd-tags; else echo "no feature files yet - skipped"; fi
           - skill: comprehensive-test-strategy

@@ -4,7 +4,14 @@ Date: 2026-12-05
 
 ## Status
 
-Accepted
+Superseded by [ADR-0050](0050-rollback-resolves-team-via-project-link.md).
+
+The fix and guard in this ADR were **falsified by the live production run** (run 47603167371): with
+`--scope "$VERCEL_ORG_ID"` present AND a `.vercel` project link already written by the deploy step in the same
+job, the auto-rollback still exited `User not found (404)`, while the same token had just run `vercel deploy`
+(no `--scope`) successfully. A team-id `--scope` is the *cause* of the 404, not the fix. ADR-0050 inverts the
+decision: a rollback resolves its team from the pulled project link, with no `--scope`. The guard and its gate
+name changed accordingly (`check:vercel-scope` → `check:vercel-rollback`).
 
 ## Context
 
