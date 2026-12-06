@@ -1442,6 +1442,17 @@
   },
   {
     "feature": "ops/migration-shadow-apply.feature",
+    "scenario": "The applied-check reads the CLI's stable JSON contract, not the rendered table",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "shadow-apply-stable-contract",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/migration-shadow-apply.feature",
     "scenario": "The shadow stack is a fresh local Supabase, never a production clone",
     "domain": "ops",
     "audience": "maintainer",

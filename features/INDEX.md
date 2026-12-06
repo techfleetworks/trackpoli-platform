@@ -135,6 +135,7 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/migration-shadow-apply.feature | A migration that fails to execute fails before production is touched | ops | maintainer | shadow-apply-blocks-broken | adverse | release-safety | high | covered |
 | ops/migration-shadow-apply.feature | A migration-list format drift is caught instead of passing vacuously | ops | maintainer | shadow-apply-detects-noop | edge | release-safety | medium | covered |
 | ops/migration-shadow-apply.feature | Migrations that execute cleanly on the real stack proceed to the real push | ops | maintainer | shadow-apply-passes | happy | release-safety | high | covered |
+| ops/migration-shadow-apply.feature | The applied-check reads the CLI's stable JSON contract, not the rendered table | ops | maintainer | shadow-apply-stable-contract | happy | release-safety | high | covered |
 | ops/migration-shadow-apply.feature | The shadow stack is a fresh local Supabase, never a production clone | ops | maintainer | shadow-apply-no-prod-data | boundary | security | high | covered |
 | ops/observability.feature | A server failure is recorded in both the operational log and Sentry | ops | maintainer | observability-dual-sink | happy | reliability | medium | covered |
 | ops/observability.feature | Errors reach Sentry scrubbed, with a request id and user id but never an email | ops | maintainer | observability-scrubbed-reports | happy | compliance | high | covered |
