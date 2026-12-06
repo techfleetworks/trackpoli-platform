@@ -176,7 +176,7 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           echo "::error::Smoke test failed on the new production deployment — rolling back to the previous deployment."
-          npx --yes vercel rollback --yes --token="$VERCEL_TOKEN"
+          npx --yes vercel rollback --yes --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN"
 
   rollback:
     # Manual-only: there is no auto-rollback. A merge never triggers this; only a 'rollback' dispatch does.
@@ -188,4 +188,6 @@ jobs:
       - name: Roll back Vercel to the previous production deployment
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: npx --yes vercel rollback --yes --token="$VERCEL_TOKEN"
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel rollback --yes --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN"
