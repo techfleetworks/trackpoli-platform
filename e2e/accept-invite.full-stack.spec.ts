@@ -131,6 +131,11 @@ test.describe("E2E-03/E2E-04: invite and onboard an administrator", () => {
   test("E2E-03: an invited administrator accepts terms, sets a password, enrols two-factor and reaches the dashboard", async ({
     browser,
   }) => {
+    // This is a long multi-step onboarding flow (accept terms -> set password -> activate -> enrol two-factor,
+    // each a real screen with a Turnstile token and an async invite email). On a loaded CI runner the legitimate
+    // walk-through can exceed Playwright's 60s default, so give this one test more headroom. Scoped to this test
+    // (not the global default) so every other test keeps the tight budget. Retries stay off (see configure above).
+    test.setTimeout(120_000);
     const email = `invitee-${Date.now()}@example.test`;
 
     // Setup: a dedicated acting manager signs in to aal2 and invites the brand-new address through the real

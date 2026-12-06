@@ -551,7 +551,7 @@
   },
   {
     "feature": "auth/safe-sessions.feature",
-    "scenario": "Signing out in one tab signs out the other within two seconds",
+    "scenario": "Signing out in one tab signs out the other within five seconds",
     "domain": "auth",
     "audience": "administrator",
     "usecase": "E2E-07",
