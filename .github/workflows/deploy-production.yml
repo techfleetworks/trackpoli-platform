@@ -164,11 +164,20 @@ jobs:
         # Runs ONLY when the smoke step ran and failed: always() forces the guard to be evaluated despite the
         # failed step, and `steps.smoke.outcome == 'failure'` keeps a migrate/build failure — where nothing
         # reached Vercel, so the smoke step was skipped, not failed — from rolling back an unrelated prior
-        # deploy. Re-promotes the last known-good Vercel deployment (same command as the manual rollback job).
-        # Safe because migrations are expand-only (ADR-0009/0039): the previous app meets the new schema
-        # without error. The failed smoke step still reds the run, so a rolled-back deploy is never silently
-        # green. Edge Functions are NOT auto-reverted here (expand-contract keeps them backward-compatible);
-        # see ADR-0040 for that residual.
+        # deploy. Re-promotes the last known-good Vercel deployment. Safe because migrations are expand-only
+        # (ADR-0009/0039): the previous app meets the new schema without error. The failed smoke step still
+        # reds the run, so a rolled-back deploy is never silently green. Edge Functions are NOT auto-reverted
+        # here (expand-contract keeps them backward-compatible); see ADR-0040 for that residual.
+        #
+        # ROLLBACK RESOLVES THE TEAM FROM THE PULLED PROJECT LINK, NOT `--scope` (ADR-0050). This step runs in
+        # the same `deploy` job as "Deploy app to Vercel" above, which already ran `vercel pull` and wrote
+        # `.vercel/project.json` into the workspace; the smoke step only runs after that deploy succeeded, so
+        # the link is always present here. A rollback with no `--scope` resolves the team from that link, the
+        # exact mechanism `vercel deploy` used seconds earlier. Passing `--scope "$VERCEL_ORG_ID"` (a `team_…`
+        # id) instead made the CLI do a user/team lookup that exits "User not found (404)" — proven live when a
+        # token that had just deployed fine still 404'd on rollback. No redundant `vercel pull` is added here
+        # on purpose: the link already exists, and an extra network call whose own failure would block recovery
+        # is a cost with no benefit (ADR-0050). The `check:vercel-rollback` gate keeps this shape enforced.
         if: ${{ always() && steps.smoke.outcome == 'failure' }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -176,7 +185,7 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           echo "::error::Smoke test failed on the new production deployment — rolling back to the previous deployment."
-          npx --yes vercel rollback --yes --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN"
+          npx --yes vercel rollback --yes --token="$VERCEL_TOKEN"
 
   rollback:
     # Manual-only: there is no auto-rollback. A merge never triggers this; only a 'rollback' dispatch does.
@@ -186,8 +195,16 @@ jobs:
     environment: production
     steps:
       - name: Roll back Vercel to the previous production deployment
+        # Break-glass, human-dispatched. Unlike the auto-rollback step, this job has no earlier `vercel pull`,
+        # so it establishes the project link itself: `vercel pull` writes `.vercel/project.json` from
+        # VERCEL_ORG_ID/VERCEL_PROJECT_ID (no repo checkout needed), then `vercel rollback` resolves the team
+        # from that link with no `--scope`, the same proven mechanism as the deploy. `--scope "$VERCEL_ORG_ID"`
+        # (a `team_…` id) is NOT used: it makes the CLI 404 "User not found" (ADR-0050). The extra `pull` here
+        # is acceptable because this path is human-initiated and watched, not the latency-critical auto-revert.
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: npx --yes vercel rollback --yes --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN"
+        run: |
+          npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel rollback --yes --token="$VERCEL_TOKEN"
