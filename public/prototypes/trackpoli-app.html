@@ -1,0 +1,587 @@
+<title>TrackPoli Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* One 390px navigable phone tying the whole TrackPoli flow together, in the green design system
+     (primary #135734 on #eef2ee): Directory → party → Profile (Overview/Leadership/Record) →
+     Statements / Compare. Screens route by hash; the filter sheet, tabs and picker are live. */
+  :root {
+    --primary: #135734; --primary-fg: #ffffff;
+    --bg: #ffffff; --surface: #eef2ee;
+    --fg: #1c352a; --muted-fg: #51635a; --link: #135734;
+    --border: #b9cdbd; --border-soft: #d9e3db;
+    --avatar-bg: #dbe7dd; --selected-bg: #e7efe9;
+    --notice-bg: #fbf4e0; --notice-fg: #7a5f16; --notice-icon: #b4891f;
+    --canvas: #c9d6cc; --radius: 14px;
+    --shadow-nav: 0 4px 10px -4px rgba(0,0,0,.18);
+    --shadow-phone: 0 30px 70px -30px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.12);
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--canvas); color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; line-height: 1.45; }
+  .stage { height: 100%; padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); display: grid; place-items: center; }
+  .phone { position: relative; width: min(390px, 100%); height: 100%; max-height: 860px; background: var(--bg); overflow: hidden; border-radius: 30px; box-shadow: var(--shadow-phone); }
+  @media (max-width: 440px), (max-height: 620px) { .phone { max-height: none; border-radius: 0; } .stage { place-items: stretch; } }
+
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+  .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+  .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
+  .ic--solid { fill: currentColor; stroke: none; }
+  .iconbtn { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; display: inline-flex; }
+
+  .statusbar { height: 30px; background: var(--primary); flex: none; }
+  .appbar { position: relative; display: flex; align-items: center; height: 54px; padding: 0 16px; background: var(--surface); box-shadow: var(--shadow-nav); color: var(--primary); flex: none; }
+  .appbar h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin: 0; color: var(--fg); }
+  .appbar .brand-ic { width: 22px; height: 22px; }
+  .appbar .title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 700; font-size: 16px; letter-spacing: -0.01em; color: var(--fg); }
+  .appbar.brandbar .title { font-weight: 750; font-size: 17px; }
+  .appbar .right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .appbar .right .ic, .appbar .lead-ic { width: 21px; height: 21px; }
+
+  .content { padding: 16px 20px 24px; }
+  .crumb { display: inline-flex; align-items: center; gap: 5px; color: var(--link); font-size: 13px; font-weight: 600; cursor: pointer; background: none; border: 0; font-family: inherit; padding: 0; }
+  .crumb .ic { width: 15px; height: 15px; }
+  .page-title { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; margin: 14px 0 0; text-wrap: balance; }
+  .page-sub { color: var(--muted-fg); font-size: 13px; margin: 5px 0 0; }
+
+  .ava { display: grid; place-items: center; flex: none; background: var(--avatar-bg); color: var(--primary); border-radius: 10px; font-weight: 700; letter-spacing: -0.01em; }
+  .ava.dir { width: 44px; height: 44px; font-size: 13px; }
+  .ava.sm { width: 40px; height: 40px; font-size: 12.5px; }
+  .ava.lg { width: 64px; height: 64px; font-size: 17px; border-radius: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 550; color: var(--fg); background: var(--bg); }
+  .pill .ic { width: 12px; height: 12px; color: var(--primary); }
+  .label-sm { font-size: 13px; font-weight: 600; color: var(--fg); }
+  .footnote { font-size: 12px; color: var(--muted-fg); }
+
+  /* search */
+  .search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 11px; padding: 12px 13px; color: var(--muted-fg); font-size: 14px; background: var(--surface); }
+  .search .ic { width: 18px; height: 18px; }
+  .search input { border: 0; background: none; font: inherit; color: var(--fg); flex: 1; min-width: 0; outline: none; }
+  .search input::placeholder { color: var(--muted-fg); }
+
+  /* directory */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .chip { border: 1px solid var(--border); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 7px 15px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  .countrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+  .countrow .count { font-size: 13.5px; } .countrow .count b { font-weight: 650; } .countrow .count .dim { color: var(--muted-fg); font-weight: 400; }
+  .btn-outline-sm { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); border-radius: 9px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
+  .btn-outline-sm:active { background: var(--surface); } .btn-outline-sm .ic { width: 15px; height: 15px; }
+  .dir-list { display: flex; flex-direction: column; }
+  .dir-row { display: flex; align-items: center; gap: 13px; padding: 14px 16px; cursor: pointer; border-top: 1px solid var(--border-soft); text-align: left; background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; color: inherit; font: inherit; }
+  .dir-row:first-child { border-top: 0; } .dir-row:active { background: var(--surface); }
+  .dir-row .grow { flex: 1; min-width: 0; }
+  .dir-row .name { display: block; font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .dir-row .meta { display: block; font-size: 12.5px; color: var(--muted-fg); margin-top: 2px; }
+  .dir-row .badges { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .verif { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted-fg); }
+  .verif .ic { width: 13px; height: 13px; color: var(--primary); }
+  .dir-row .chev { color: var(--muted-fg); flex: none; } .dir-row .chev .ic { width: 18px; height: 18px; }
+  .navbar { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border); background: var(--bg); flex: none; }
+  .navbar .item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 0 11px; font-size: 10.5px; font-weight: 500; color: var(--muted-fg); background: none; border: 0; cursor: pointer; font-family: inherit; }
+  .navbar .item .ic { width: 21px; height: 21px; }
+  .navbar .item[aria-current="page"] { color: var(--primary); font-weight: 600; }
+  .fchips { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 16px 0; }
+  .fchip { display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: var(--primary-fg); border: 0; border-radius: 999px; padding: 7px 10px 7px 14px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .fchip .ic { width: 14px; height: 14px; }
+
+  /* sheet */
+  .scrim { position: absolute; inset: 0; background: rgba(10,25,16,.42); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 15; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 90%; background: var(--bg); border-radius: 22px 22px 0 0; transform: translateY(101%); transition: transform .28s cubic-bezier(.4,0,.2,1); z-index: 16; display: flex; flex-direction: column; box-shadow: 0 -10px 30px -12px rgba(0,0,0,.3); }
+  .sheet.open { transform: none; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--border); flex: none; }
+  .sheet-head .t { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .sheet-body { overflow-y: auto; }
+  .fgroup { padding: 16px; border-top: 1px solid var(--border); }
+  .fgroup:first-child { border-top: 0; }
+  .fgroup > .lab { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+  .opts { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 7px 0; font-size: 14.5px; cursor: pointer; }
+  .radio { width: 22px; height: 22px; border-radius: 999px; border: 1.5px solid var(--border); flex: none; display: grid; place-items: center; background: var(--bg); }
+  .radio::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #fff; transform: scale(0); transition: transform .12s ease; }
+  .opt[aria-checked="true"] .radio { border-color: var(--primary); background: var(--primary); }
+  .opt[aria-checked="true"] .radio::after { transform: scale(1); }
+  .seg { display: flex; gap: 20px; margin-top: 12px; flex-wrap: wrap; } .seg .opt { padding: 0; }
+  .selwrap { position: relative; margin-top: 10px; }
+  .selwrap .ic { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted-fg); pointer-events: none; }
+  select.sel { appearance: none; -webkit-appearance: none; width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-size: 14.5px; padding: 12px 38px 12px 14px; cursor: pointer; }
+  .hint { font-size: 12px; color: var(--muted-fg); margin: 10px 0 0; }
+  .sheet-foot { display: flex; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--border); flex: none; }
+  .sheet-foot .btn-outline { min-width: 108px; width: auto; flex: none; }
+  .sheet-foot .btn-primary { flex: 1; margin-top: 0; }
+
+  /* profile */
+  .identity { display: flex; align-items: center; gap: 14px; padding: 16px 20px 0; }
+  .identity .name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .identity .meta { font-size: 12.5px; color: var(--muted-fg); margin: 3px 0 0; }
+  .identity .pills { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .nav-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 20px 6px; }
+  .na { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--primary); cursor: pointer; }
+  .na:active { background: var(--selected-bg); } .na .ic { width: 16px; height: 16px; }
+  .tabs { display: grid; grid-template-columns: repeat(3,1fr); border-bottom: 1px solid var(--border); margin-top: 10px; }
+  .tab { padding: 14px 0; text-align: center; font-size: 14px; font-weight: 500; color: var(--muted-fg); background: none; border: 0; cursor: pointer; position: relative; font-family: inherit; }
+  .tab[aria-selected="true"] { color: var(--primary); font-weight: 650; }
+  .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); }
+  .section-title { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; margin: 0; }
+  .sec { padding: 18px 20px; } .sec + .sec { border-top: 1px solid var(--border); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 14px; min-width: 0; }
+  .stat .k { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted-fg); }
+  .stat .v { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; margin-top: 6px; color: var(--fg); }
+  .dl { display: flex; flex-direction: column; }
+  .dl .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border-soft); }
+  .dl .row:first-child { border-top: 0; }
+  .dl .k { color: var(--muted-fg); font-size: 13.5px; }
+  .dl .v { font-size: 13.5px; font-weight: 550; text-align: right; }
+  .dl .v.dim { color: var(--muted-fg); font-weight: 400; }
+  .infobox { background: var(--surface); border-radius: var(--radius); padding: 14px; display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--muted-fg); }
+  .infobox .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--primary); }
+  .bullets { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .bullets li { display: flex; gap: 10px; font-size: 13.5px; } .bullets li::before { content: "•"; color: var(--primary); }
+  .srcline { display: flex; align-items: flex-start; gap: 8px; color: var(--muted-fg); font-size: 12px; }
+  .srcline .ic { width: 14px; height: 14px; flex: none; margin-top: 1px; color: var(--primary); }
+  .btn-outline { display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--bg); color: var(--primary); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; width: 100%; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-outline:active { background: var(--surface); } .btn-outline .ic { width: 16px; height: 16px; }
+  .btn-row { display: flex; align-items: center; justify-content: space-between; width: 100%; } .btn-row .ic { width: 18px; height: 18px; }
+  .lead { display: flex; gap: 13px; border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+  .lead + .lead { margin-top: 12px; }
+  .lead .av { width: 36px; height: 36px; border-radius: 999px; background: var(--avatar-bg); display: grid; place-items: center; flex: none; color: var(--primary); }
+  .lead .av .ic { width: 18px; height: 18px; }
+  .lead .role { font-size: 12px; color: var(--muted-fg); font-weight: 500; }
+  .lead .person { font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; margin: 2px 0; }
+  .lead .since { font-size: 12.5px; color: var(--muted-fg); }
+  .lead .verif { font-size: 12px; color: var(--muted-fg); margin-top: 7px; }
+  .tree { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .tree .node { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--border-soft); font-size: 13.5px; }
+  .tree .node:first-child { border-top: 0; }
+  .tree .node .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--muted-fg); flex: none; }
+  .tree .node.lv0 { font-weight: 600; } .tree .node.lv0 .dot { background: var(--primary); }
+  .tree .node.lv1 { padding-left: 32px; } .tree .node.lv2 { padding-left: 50px; } .tree .node.lv3 { padding-left: 68px; }
+  .tree .node .end { margin-left: auto; color: var(--muted-fg); font-size: 12.5px; font-weight: 500; }
+  .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--fg); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .dotm { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+  .dotm.on { background: var(--primary); } .dotm.mid { background: var(--muted-fg); } .dotm.off { background: transparent; border: 1.5px solid var(--muted-fg); }
+  .srccard { border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; } .srccard + .srccard { margin-top: 12px; }
+  .srccard .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .srccard .nm { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .srccard .sub { font-size: 12.5px; color: var(--muted-fg); margin-top: 8px; }
+
+  /* statements */
+  .stmts { margin-top: 18px; display: flex; flex-direction: column; }
+  .stmt { padding: 15px 0; cursor: pointer; border-top: 1px solid var(--border-soft); }
+  .stmt:first-child { border-top: 0; padding-top: 2px; }
+  .stmt h3 { margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+  .stmt-meta { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--muted-fg); font-size: 12.5px; flex-wrap: wrap; }
+  .stmt-meta .ic { width: 14px; height: 14px; color: var(--link); }
+  .stmt-src { color: var(--link); font-weight: 550; }
+
+  /* compare */
+  .youcompare { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-top: 18px; }
+  .youcompare .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; color: var(--muted-fg); }
+  .idrow { display: flex; align-items: center; gap: 12px; margin-top: 11px; }
+  .idrow .name { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+  .idrow .meta { font-size: 12.5px; color: var(--muted-fg); margin-top: 1px; }
+  .youcompare .ava { background: var(--bg); }
+  .party-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .party { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; cursor: pointer; background: var(--bg); width: 100%; text-align: left; font: inherit; color: inherit; }
+  .party .grow { flex: 1; min-width: 0; }
+  .party .name { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; display: block; }
+  .party .meta { font-size: 12.5px; color: var(--muted-fg); margin-top: 1px; }
+  .party[aria-checked="true"] { border-color: var(--primary); background: var(--selected-bg); box-shadow: 0 0 0 1px var(--primary); }
+  .party[aria-checked="true"] .radio { border-color: var(--primary); background: var(--primary); }
+  .party[aria-checked="true"] .radio::after { transform: scale(1); }
+  .btn-primary { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--primary); color: var(--primary-fg); border: 0; border-radius: var(--radius); padding: 15px; width: 100%; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 18px; }
+  .btn-primary .ic { width: 18px; height: 18px; }
+  .cmp-head { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: grid; grid-template-columns: 1fr 1px 1fr; padding: 20px 10px; margin-top: 18px; }
+  .cmp-head .vrule { background: var(--border); }
+  .cmp-col { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 9px; } .cmp-col .ava { background: var(--bg); }
+  .cmp-col .abbr { font-size: 17px; font-weight: 700; }
+  .cmp-col .full { font-size: 12px; color: var(--muted-fg); line-height: 1.3; max-width: 16ch; }
+  .chip-g { display: inline-flex; align-items: center; background: var(--avatar-bg); color: var(--primary); border-radius: 999px; padding: 2px 11px; font-size: 11.5px; font-weight: 600; }
+  .cmp-row { padding: 15px 0; border-top: 1px solid var(--border-soft); } .cmp-row:first-child { border-top: 0; }
+  .cmp-row .k { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted-fg); }
+  .cmp-vals { display: grid; grid-template-columns: 1fr 1px 1fr; margin-top: 9px; gap: 14px; align-items: start; }
+  .cmp-vals .vrule { background: var(--border-soft); align-self: stretch; }
+  .cmp-vals .v { font-size: 14px; font-weight: 500; } .cmp-vals .v.dim { color: var(--muted-fg); font-weight: 400; }
+  .notice { display: flex; gap: 10px; align-items: flex-start; background: var(--notice-bg); border-radius: var(--radius); padding: 14px; font-size: 12.5px; color: var(--notice-fg); margin-top: 18px; }
+  .notice .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--notice-icon); }
+  .srcfoot { margin-top: 18px; }
+  .srcfoot .line { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg); } .srcfoot .line .ic { width: 15px; height: 15px; color: var(--primary); }
+  .srcfoot .note { margin-top: 8px; font-size: 12px; color: var(--muted-fg); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="18" y1="20" x2="18" y2="4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11.5"/><circle cx="12" cy="8" r="0.6" class="ic--solid"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.4" class="ic--solid"/><circle cx="15" cy="17" r="2.4" class="ic--solid"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" y1="21" x2="21" y2="21"/><line x1="4" y1="10" x2="4" y2="18"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><line x1="20" y1="10" x2="20" y2="18"/><path d="M12 3 21 8H3z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M17 15.2a5.5 5.5 0 0 1 3.5 4.8"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="phone">
+
+    <!-- DIRECTORY (home) -->
+    <section class="screen" data-screen="directory">
+      <div class="statusbar"></div>
+      <div class="appbar"><h2>Parties</h2><span class="right"><button class="iconbtn" style="color:var(--muted-fg)" aria-label="About this register"><svg class="ic" style="width:22px;height:22px"><use href="#i-info"/></svg></button></span></div>
+      <div class="scroll">
+        <div class="content" style="padding-bottom:4px">
+          <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="text" id="dirSearch" placeholder="Search name, abbreviation or symbol" aria-label="Search parties"></label>
+          <div class="chips" role="group" aria-label="Quick filters">
+            <button class="chip" aria-pressed="true" type="button">All</button>
+            <button class="chip" aria-pressed="false" type="button">Registered</button>
+            <button class="chip" aria-pressed="false" type="button">By state</button>
+            <button class="chip" aria-pressed="false" type="button">By level</button>
+          </div>
+        </div>
+        <div class="countrow"><span class="count"><b>6 parties</b> <span class="dim">· INEC national register</span></span>
+          <button class="btn-outline-sm" type="button" data-sheet="open"><svg class="ic"><use href="#i-sliders"/></svg> Filters</button></div>
+        <div class="dir-list" id="dirList">
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">APC</span><span class="grow"><span class="name">All Progressives Congress</span><span class="meta">APC · Broom · Est. 2013</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">PDP</span><span class="grow"><span class="name">Peoples Democratic Party</span><span class="meta">PDP · Umbrella · Est. 1998</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">LP</span><span class="grow"><span class="name">Labour Party</span><span class="meta">LP · Est. 2002</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">NNPP</span><span class="grow"><span class="name">New Nigeria Peoples Party</span><span class="meta">NNPP · Est. 2002</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">APGA</span><span class="grow"><span class="name">All Progressives Grand Alliance</span><span class="meta">APGA · Est. 2002</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-info"/></svg> Update pending</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">SDP</span><span class="grow"><span class="name">Social Democratic Party</span><span class="meta">SDP · Est. 1990</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+        </div>
+      </div>
+      <nav class="navbar" aria-label="Primary">
+        <button class="item" type="button"><svg class="ic"><use href="#i-home"/></svg>Home</button>
+        <button class="item" type="button" aria-current="page" data-go="directory"><svg class="ic"><use href="#i-landmark"/></svg>Parties</button>
+        <button class="item" type="button"><svg class="ic"><use href="#i-users"/></svg>Reps</button>
+        <button class="item" type="button"><svg class="ic"><use href="#i-file"/></svg>Policies</button>
+        <button class="item" type="button"><svg class="ic"><use href="#i-more"/></svg>More</button>
+      </nav>
+    </section>
+
+    <!-- FILTERED RESULTS -->
+    <section class="screen" data-screen="results" hidden>
+      <div class="statusbar"></div>
+      <div class="appbar"><h2>Parties</h2><span class="right"><button class="iconbtn" style="color:var(--muted-fg)" aria-label="About this register"><svg class="ic" style="width:22px;height:22px"><use href="#i-info"/></svg></button></span></div>
+      <div class="scroll">
+        <div class="content" style="padding-bottom:0"><label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="text" placeholder="Search name, abbreviation or symbol" aria-label="Search parties"></label></div>
+        <div class="fchips" id="fchips">
+          <button class="fchip" type="button">Lagos <svg class="ic"><use href="#i-x"/></svg></button>
+          <button class="fchip" type="button">National <svg class="ic"><use href="#i-x"/></svg></button>
+          <button class="fchip" type="button">Registered <svg class="ic"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="countrow"><span class="count"><b>4 parties</b> <span class="dim">· filtered · sorted A–Z</span></span>
+          <button class="btn-outline-sm" type="button" data-sheet="open"><svg class="ic"><use href="#i-sliders"/></svg> Edit filters</button></div>
+        <div class="dir-list">
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">APC</span><span class="grow"><span class="name">All Progressives Congress</span><span class="meta">APC · National · Registered</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">LP</span><span class="grow"><span class="name">Labour Party</span><span class="meta">LP · National · Registered</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">PDP</span><span class="grow"><span class="name">Peoples Democratic Party</span><span class="meta">PDP · National · Registered</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+          <button class="dir-row" type="button" data-go="profile"><span class="ava dir">SDP</span><span class="grow"><span class="name">Social Democratic Party</span><span class="meta">SDP · National · Registered</span><span class="badges"><span class="pill">Registered</span><span class="verif"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></span></span><span class="chev"><svg class="ic"><use href="#i-right"/></svg></span></button>
+        </div>
+      </div>
+      <nav class="navbar" aria-label="Primary">
+        <button class="item" type="button"><svg class="ic"><use href="#i-home"/></svg>Home</button>
+        <button class="item" type="button" aria-current="page" data-go="directory"><svg class="ic"><use href="#i-landmark"/></svg>Parties</button>
+        <button class="item" type="button"><svg class="ic"><use href="#i-users"/></svg>Reps</button>
+        <button class="item" type="button"><svg class="ic"><use href="#i-file"/></svg>Policies</button>
+        <button class="item" type="button"><svg class="ic"><use href="#i-more"/></svg>More</button>
+      </nav>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" data-screen="profile" hidden>
+      <div class="statusbar"></div>
+      <div class="appbar">
+        <button class="iconbtn" aria-label="Back to parties" data-go="directory"><svg class="ic lead-ic"><use href="#i-arrow-left"/></svg></button>
+        <span class="title">Party profile</span>
+        <span class="right"><button class="iconbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button></span>
+      </div>
+      <div class="scroll">
+        <div class="identity">
+          <div class="ava lg">APC</div>
+          <div style="min-width:0"><div class="name">All Progressives Congress</div><div class="meta">APC · Broom · Est. 2013</div>
+            <div class="pills"><span class="pill">Registered</span><span class="pill"><svg class="ic"><use href="#i-check"/></svg> INEC verified</span></div></div>
+        </div>
+        <div class="nav-actions">
+          <button class="na" type="button" data-go="statements"><svg class="ic"><use href="#i-doc"/></svg> Statements</button>
+          <button class="na" type="button" data-go="compare"><svg class="ic"><use href="#i-compare"/></svg> Compare</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Party profile sections">
+          <button class="tab" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="leadership">Leadership</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="record">Record</button>
+        </div>
+        <div data-panel="overview">
+          <div class="sec"><div class="stat-grid">
+            <div class="stat"><div class="k">FOUNDED</div><div class="v">2013</div></div>
+            <div class="stat"><div class="k">LEVEL</div><div class="v">National</div></div>
+            <div class="stat"><div class="k">CURRENT ROLE</div><div class="v">Governing party</div></div>
+            <div class="stat"><div class="k">REG. NUMBER</div><div class="v">[INEC reg. no.]</div></div>
+          </div></div>
+          <div class="sec"><h3 class="section-title">Registration</h3>
+            <div class="dl" style="margin-top:10px">
+              <div class="row"><span class="k">Registered name</span><span class="v">All Progressives Congress</span></div>
+              <div class="row"><span class="k">Status</span><span class="v">Registered · active</span></div>
+              <div class="row"><span class="k">Registered since</span><span class="v dim">[date not yet added]</span></div>
+              <div class="row"><span class="k">Level of operation</span><span class="v">National</span></div>
+            </div>
+            <div class="srcline" style="margin-top:12px"><svg class="ic"><use href="#i-info"/></svg><span>Source: INEC Register of Political Parties · verified 11 Nov 2026</span></div>
+          </div>
+          <div class="sec"><h3 class="section-title">Ideology &amp; platform</h3>
+            <div class="infobox" style="margin-top:12px"><svg class="ic"><use href="#i-info"/></svg><span>Described by the party. This is the party’s own statement, not TrackPoli’s assessment.</span></div>
+            <div class="dl" style="margin-top:4px"><div class="row"><span class="k">Stated position</span><span class="v">Progressive (self-described)</span></div></div>
+            <div class="label-sm" style="margin-top:14px">Stated core priorities</div>
+            <ul class="bullets"><li>Economic reform and job creation</li><li>National security and unity</li><li>Infrastructure and power</li></ul>
+            <div class="srcline" style="margin-top:14px"><svg class="ic"><use href="#i-info"/></svg><span>Source: Party manifesto &amp; official statements</span></div>
+          </div>
+          <div class="sec"><button class="btn-outline" type="button"><span class="btn-row"><span style="display:inline-flex;align-items:center;gap:9px"><svg class="ic"><use href="#i-shield"/></svg> Where this information comes from</span><svg class="ic"><use href="#i-right"/></svg></span></button></div>
+        </div>
+        <div data-panel="leadership" hidden>
+          <div class="sec"><h3 class="section-title">National leadership</h3>
+            <p class="footnote" style="margin:8px 0 0">Checked against INEC filings and official party announcements.</p>
+            <div style="margin-top:14px">
+              <div class="lead"><span class="av"><svg class="ic"><use href="#i-user"/></svg></span><div style="min-width:0"><div class="role">National Chairman</div><div class="person">[Name — to be verified]</div><div class="since">In office since [date]</div><div class="verif"><svg class="ic" style="width:13px;height:13px;color:var(--primary)"><use href="#i-check"/></svg> INEC · verified 11 Nov 2026</div></div></div>
+              <div class="lead"><span class="av"><svg class="ic"><use href="#i-user"/></svg></span><div style="min-width:0"><div class="role">National Secretary</div><div class="person">[Name — to be verified]</div><div class="since">In office since [date]</div><div class="verif"><svg class="ic" style="width:13px;height:13px;color:var(--primary)"><use href="#i-check"/></svg> INEC · verified 11 Nov 2026</div></div></div>
+              <div class="lead"><span class="av"><svg class="ic"><use href="#i-user"/></svg></span><div style="min-width:0"><div class="role">National Publicity Secretary</div><div class="person">Not yet recorded</div></div></div>
+            </div>
+          </div>
+          <div class="sec"><h3 class="section-title">Party structure</h3>
+            <div class="tree" style="margin-top:12px">
+              <div class="node lv0"><span class="dot"></span>National Executive Committee</div>
+              <div class="node lv1"><span class="dot"></span>National Working Committee</div>
+              <div class="node lv2"><span class="dot"></span>State chapters <span class="end">36 + FCT</span></div>
+              <div class="node lv3"><span class="dot"></span>LGA &amp; ward chapters</div>
+            </div>
+            <div class="dl" style="margin-top:14px"><div class="row"><span class="k">Membership figures</span><span class="v">Not publicly documented</span></div></div>
+          </div>
+        </div>
+        <div data-panel="record" hidden>
+          <div class="sec"><h3 class="section-title">Electoral record</h3>
+            <div class="srcline" style="margin-top:12px;color:var(--fg)"><svg class="ic"><use href="#i-info"/></svg><span>Governing party · federal level</span></div>
+            <div class="stat-grid" style="margin-top:14px">
+              <div class="stat"><div class="k">FEDERAL SEATS</div><div class="v">Awaiting import</div></div>
+              <div class="stat"><div class="k">STATE GOVERNORS</div><div class="v">Awaiting import</div></div>
+            </div>
+            <div class="dl" style="margin-top:14px">
+              <div class="row"><span class="k" style="color:var(--fg);font-weight:500">2023 general election</span><span class="pill">Contested</span></div>
+              <div class="row"><span class="k" style="color:var(--fg);font-weight:500">2019 general election</span><span class="pill">Contested</span></div>
+            </div>
+            <div class="srcline" style="margin-top:12px"><svg class="ic"><use href="#i-info"/></svg><span>Seat totals pending INEC results import</span></div>
+          </div>
+          <div class="sec"><h3 class="section-title">Coalitions &amp; alliances</h3>
+            <div class="dl" style="margin-top:10px"><div class="row"><span class="k">Active arrangements</span><span class="v">None recorded</span></div></div>
+            <div class="infobox" style="margin-top:12px;display:block"><div style="font-size:11px;font-weight:600;letter-spacing:0.07em;color:var(--muted-fg)">HISTORICAL</div><div style="margin-top:7px;color:var(--fg)">Formed by merger (2013): ACN, CPC, ANPP and a faction of APGA.</div></div>
+          </div>
+          <div class="sec"><h3 class="section-title">Sources &amp; verification</h3>
+            <div class="legend" style="margin-top:12px"><span><span class="dotm on"></span>Official</span><span><span class="dotm mid"></span>Needs review</span><span><span class="dotm off"></span>Missing</span></div>
+            <div style="margin-top:14px">
+              <div class="srccard"><div class="top"><span class="nm">INEC — Register of Political Parties</span><span class="pill">Official</span></div><div class="sub">inecnigeria.org · verified 11 Nov 2026</div></div>
+              <div class="srccard"><div class="top"><span class="nm">Party manifesto (2023)</span><span class="pill">Needs review</span></div><div class="sub">Official party website · added 02 Oct 2026</div></div>
+            </div>
+            <button class="btn-outline" type="button" style="margin-top:14px"><svg class="ic"><use href="#i-pencil"/></svg> Suggest a correction</button>
+            <p class="footnote" style="margin-top:14px">TrackPoli separates verified facts from analysis and shows what is still missing. Labels reflect source status, not a judgement that a claim is true.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATEMENTS -->
+    <section class="screen" data-screen="statements" hidden>
+      <div class="statusbar"></div>
+      <div class="appbar brandbar"><svg class="ic brand-ic"><use href="#i-logo"/></svg><span class="title">TrackPoli</span><span class="right"><button class="iconbtn" aria-label="Account"><svg class="ic"><use href="#i-user"/></svg></button><button class="iconbtn" aria-label="More"><svg class="ic"><use href="#i-dots"/></svg></button></span></div>
+      <div class="scroll"><div class="content">
+        <button class="crumb" data-go="profile"><svg class="ic"><use href="#i-left"/></svg> APC profile</button>
+        <h2 class="page-title">APC statements</h2>
+        <p class="page-sub">All public statements · no login · source-linked</p>
+        <div class="stmts">
+          <div class="stmt"><h3>APC responds to new fuel subsidy adjustment</h3><div class="stmt-meta">2 days ago · 20 Nov 2026 · <svg class="ic"><use href="#i-info"/></svg><span class="stmt-src">Official press release</span></div></div>
+          <div class="stmt"><h3>Party statement on the 2027 election timeline</h3><div class="stmt-meta">5 days ago · 17 Nov 2026 · <svg class="ic"><use href="#i-info"/></svg><span class="stmt-src">INEC briefing note</span></div></div>
+          <div class="stmt"><h3>APC welcomes new infrastructure financing deal</h3><div class="stmt-meta">1 week ago · 15 Nov 2026 · <svg class="ic"><use href="#i-info"/></svg><span class="stmt-src">Party communiqué</span></div></div>
+          <div class="stmt"><h3>National Chairman addresses party congress in Abuja</h3><div class="stmt-meta">2 weeks ago · 8 Nov 2026 · <svg class="ic"><use href="#i-info"/></svg><span class="stmt-src">Press release</span></div></div>
+          <div class="stmt"><h3>APC position on the proposed minimum-wage</h3><div class="stmt-meta">3 weeks ago · 1 Nov 2026 · <svg class="ic"><use href="#i-info"/></svg><span class="stmt-src">Official statement</span></div></div>
+          <div class="stmt"><h3>Statement on security operations in the North-East</h3><div class="stmt-meta">last month · 24 Oct 2026 · <svg class="ic"><use href="#i-info"/></svg><span class="stmt-src">Press release</span></div></div>
+        </div>
+        <p class="footnote" style="margin-top:18px">Every claim is source-linked. Tap ⓘ on any statement to see its source, date and correction history.</p>
+      </div></div>
+    </section>
+
+    <!-- COMPARE · pick -->
+    <section class="screen" data-screen="compare" hidden>
+      <div class="statusbar"></div>
+      <div class="appbar brandbar"><svg class="ic brand-ic"><use href="#i-logo"/></svg><span class="title">TrackPoli</span><span class="right"><button class="iconbtn" aria-label="Account"><svg class="ic"><use href="#i-user"/></svg></button><button class="iconbtn" aria-label="More"><svg class="ic"><use href="#i-dots"/></svg></button></span></div>
+      <div class="scroll"><div class="content">
+        <button class="crumb" data-go="profile"><svg class="ic"><use href="#i-left"/></svg> APC profile</button>
+        <h2 class="page-title">Compare parties</h2>
+        <p class="page-sub">Choose a second party to compare with APC, side by side.</p>
+        <div class="youcompare"><div class="eyebrow">YOU’RE COMPARING</div><div class="idrow"><span class="ava sm">APC</span><div><div class="name">All Progressives Congress</div><div class="meta">APC · Governing party</div></div></div></div>
+        <label class="search" style="margin-top:14px"><svg class="ic"><use href="#i-search"/></svg><input type="text" id="partySearch" placeholder="Search parties" aria-label="Search parties"></label>
+        <div class="label-sm" style="margin-top:18px">All registered parties</div>
+        <div class="party-list" role="radiogroup" aria-label="Choose a party to compare" id="partyList">
+          <button class="party" role="radio" aria-checked="true" data-abbr="PDP" type="button"><span class="ava sm">PDP</span><span class="grow"><span class="name">People’s Democratic Party</span><span class="meta">PDP · Opposition</span></span><span class="radio" aria-hidden="true"></span></button>
+          <button class="party" role="radio" aria-checked="false" data-abbr="LP" type="button"><span class="ava sm">LP</span><span class="grow"><span class="name">Labour Party</span><span class="meta">LP · Opposition</span></span><span class="radio" aria-hidden="true"></span></button>
+          <button class="party" role="radio" aria-checked="false" data-abbr="NNPP" type="button"><span class="ava sm">NNPP</span><span class="grow"><span class="name">New Nigeria Peoples Party</span><span class="meta">NNPP · Opposition</span></span><span class="radio" aria-hidden="true"></span></button>
+          <button class="party" role="radio" aria-checked="false" data-abbr="APGA" type="button"><span class="ava sm">APGA</span><span class="grow"><span class="name">All Progressives Grand Alliance</span><span class="meta">APGA · Regional</span></span><span class="radio" aria-hidden="true"></span></button>
+          <button class="party" role="radio" aria-checked="false" data-abbr="SDP" type="button"><span class="ava sm">SDP</span><span class="grow"><span class="name">Social Democratic Party</span><span class="meta">SDP · Opposition</span></span><span class="radio" aria-hidden="true"></span></button>
+        </div>
+        <button class="btn-primary" type="button" data-go="compare-result">Compare APC vs <span id="compareTarget">PDP</span> <svg class="ic"><use href="#i-arrow-right"/></svg></button>
+      </div></div>
+    </section>
+
+    <!-- COMPARE · side by side -->
+    <section class="screen" data-screen="compare-result" hidden>
+      <div class="statusbar"></div>
+      <div class="appbar brandbar"><svg class="ic brand-ic"><use href="#i-logo"/></svg><span class="title">TrackPoli</span><span class="right"><button class="iconbtn" aria-label="Account"><svg class="ic"><use href="#i-user"/></svg></button><button class="iconbtn" aria-label="More"><svg class="ic"><use href="#i-dots"/></svg></button></span></div>
+      <div class="scroll"><div class="content">
+        <button class="crumb" data-go="compare"><svg class="ic"><use href="#i-left"/></svg> Change party</button>
+        <h2 class="page-title">APC vs PDP</h2>
+        <p class="page-sub">Side by side · public · source-linked</p>
+        <div class="cmp-head">
+          <div class="cmp-col"><div class="ava lg">APC</div><div class="abbr">APC</div><div class="full">All Progressives Congress</div><span class="chip-g">Governing</span></div>
+          <div class="vrule"></div>
+          <div class="cmp-col"><div class="ava lg">PDP</div><div class="abbr">PDP</div><div class="full">People’s Democratic Party</div><span class="chip-g">Opposition</span></div>
+        </div>
+        <div style="margin-top:6px">
+          <div class="cmp-row"><div class="k">FOUNDED</div><div class="cmp-vals"><div class="v">2013</div><div class="vrule"></div><div class="v">1998</div></div></div>
+          <div class="cmp-row"><div class="k">CURRENT ROLE</div><div class="cmp-vals"><div class="v">Governing party</div><div class="vrule"></div><div class="v">Main opposition</div></div></div>
+          <div class="cmp-row"><div class="k">STATED IDEOLOGY</div><div class="cmp-vals"><div class="v">Progressive (self-described)</div><div class="vrule"></div><div class="v">Social-democratic (self-described)</div></div></div>
+          <div class="cmp-row"><div class="k">HEADQUARTERS</div><div class="cmp-vals"><div class="v">Abuja, FCT</div><div class="vrule"></div><div class="v">Abuja, FCT</div></div></div>
+          <div class="cmp-row"><div class="k">PARTY CHAIRPERSON</div><div class="cmp-vals"><div class="v">Nentawe Yilwatda</div><div class="vrule"></div><div class="v dim">[Chairperson — not yet added]</div></div></div>
+          <div class="cmp-row"><div class="k">STATED PRIORITIES</div><div class="cmp-vals"><div class="v">Economy · Security · Infrastructure</div><div class="vrule"></div><div class="v">Welfare · Jobs · Power sector</div></div></div>
+        </div>
+        <div class="notice"><svg class="ic"><use href="#i-info"/></svg><span>Ideology is each party’s own stated position, not TrackPoli’s assessment.</span></div>
+        <div class="srcfoot"><div class="line"><svg class="ic"><use href="#i-check"/></svg> Source-linked · INEC &amp; official party records</div>
+          <p class="note">Tap ⓘ on any row to see its source, date and correction history. Figures are illustrative sample data.</p></div>
+      </div></div>
+    </section>
+
+    <!-- FILTER SHEET -->
+    <div class="scrim" id="scrim" data-sheet="close"></div>
+    <aside class="sheet" id="sheet" aria-label="Filter and sort">
+      <div class="sheet-head"><span class="t">Filter &amp; sort</span><button class="iconbtn" aria-label="Close" data-sheet="close"><svg class="ic" style="width:21px;height:21px"><use href="#i-x"/></svg></button></div>
+      <div class="sheet-body">
+        <div class="fgroup"><div class="lab">Sort by</div>
+          <div class="opts" role="radiogroup" aria-label="Sort by" data-filter>
+            <div class="opt" role="radio" aria-checked="true" tabindex="0" data-default="1"><span class="radio"></span>Best match</div>
+            <div class="opt" role="radio" aria-checked="false" tabindex="0"><span class="radio"></span>Name (A–Z)</div>
+            <div class="opt" role="radio" aria-checked="false" tabindex="0"><span class="radio"></span>Recently updated</div>
+            <div class="opt" role="radio" aria-checked="false" tabindex="0"><span class="radio"></span>Founded (newest)</div>
+          </div></div>
+        <div class="fgroup"><div class="lab">State presence</div>
+          <div class="selwrap"><select class="sel" aria-label="State presence" data-filter data-default="All states"><option>All states</option><option>Lagos</option><option>Kano</option><option>Rivers</option><option>FCT</option></select><svg class="ic"><use href="#i-down"/></svg></div></div>
+        <div class="fgroup"><div class="lab">Level of operation</div>
+          <div class="selwrap"><select class="sel" aria-label="Level of operation" data-filter data-default="All levels"><option>All levels</option><option>National</option><option>Regional</option><option>State</option></select><svg class="ic"><use href="#i-down"/></svg></div></div>
+        <div class="fgroup"><div class="lab">Registration status</div>
+          <div class="seg" role="radiogroup" aria-label="Registration status" data-filter>
+            <div class="opt" role="radio" aria-checked="false" tabindex="0"><span class="radio"></span>Registered</div>
+            <div class="opt" role="radio" aria-checked="false" tabindex="0"><span class="radio"></span>Suspended</div>
+            <div class="opt" role="radio" aria-checked="true" tabindex="0" data-default="1"><span class="radio"></span>All</div>
+          </div></div>
+        <div class="fgroup"><div class="lab">Issue</div>
+          <div class="selwrap"><select class="sel" aria-label="Issue" data-filter data-default="Any issue"><option>Any issue</option><option>Funding</option><option>Leadership dispute</option></select><svg class="ic"><use href="#i-down"/></svg></div>
+          <p class="hint">Shown only when issue data is available.</p></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-outline" type="button" id="clearAll">Clear all</button>
+        <button class="btn-primary" type="button" data-go="results"><span id="showCount">Show 6 results</span></button>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  var scrim = document.getElementById('scrim'), sheet = document.getElementById('sheet');
+  function openSheet(){ scrim.classList.add('open'); sheet.classList.add('open'); }
+  function closeSheet(){ scrim.classList.remove('open'); sheet.classList.remove('open'); }
+
+  function show(id){
+    var screens = document.querySelectorAll('[data-screen]'), found = false;
+    screens.forEach(function(s){ var on = s.getAttribute('data-screen') === id; s.hidden = !on; if (on) found = true; });
+    if (!found) screens[0].hidden = false;
+    closeSheet();
+    var sc = document.querySelector('[data-screen]:not([hidden]) .scroll'); if (sc) sc.scrollTop = 0;
+  }
+  function currentId(){ return (location.hash || '').replace('#','') || 'directory'; }
+  window.addEventListener('hashchange', function(){ show(currentId()); });
+  document.addEventListener('click', function(e){
+    var sh = e.target.closest('[data-sheet]');
+    if (sh){ e.preventDefault(); sh.getAttribute('data-sheet') === 'open' ? openSheet() : closeSheet(); return; }
+    var g = e.target.closest('[data-go]');
+    if (g){ e.preventDefault(); location.hash = g.getAttribute('data-go'); return; }
+  });
+
+  document.querySelectorAll('.chips').forEach(function(grp){
+    grp.addEventListener('click', function(e){ var c = e.target.closest('.chip'); if (!c) return;
+      grp.querySelectorAll('.chip').forEach(function(x){ x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); }); });
+  });
+  (function(){ var input = document.getElementById('dirSearch'), list = document.getElementById('dirList');
+    input.addEventListener('input', function(){ var q = this.value.trim().toLowerCase();
+      list.querySelectorAll('.dir-row').forEach(function(r){ r.hidden = q && r.textContent.toLowerCase().indexOf(q) === -1; }); }); })();
+  (function(){ var box = document.getElementById('fchips');
+    box.addEventListener('click', function(e){ var c = e.target.closest('.fchip'); if (c) c.remove(); }); })();
+
+  var showCount = document.getElementById('showCount');
+  function refreshCount(){
+    var narrowed = false;
+    document.querySelectorAll('#sheet [data-filter]').forEach(function(f){
+      if (f.tagName === 'SELECT'){ if (f.value !== f.getAttribute('data-default')) narrowed = true; }
+      else { var sel = f.querySelector('.opt[aria-checked="true"]'); if (sel && !sel.hasAttribute('data-default')) narrowed = true; }
+    });
+    showCount.textContent = narrowed ? 'Show 4 results' : 'Show 6 results';
+  }
+  document.querySelectorAll('#sheet [role="radiogroup"]').forEach(function(grp){
+    function pick(o){ grp.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-checked', x === o ? 'true' : 'false'); }); refreshCount(); }
+    grp.addEventListener('click', function(e){ var o = e.target.closest('.opt'); if (o) pick(o); });
+    grp.addEventListener('keydown', function(e){ if (e.key !== 'Enter' && e.key !== ' ') return; var o = e.target.closest('.opt'); if (o){ e.preventDefault(); pick(o); } });
+  });
+  document.querySelectorAll('#sheet select.sel').forEach(function(s){ s.addEventListener('change', refreshCount); });
+  document.getElementById('clearAll').addEventListener('click', function(){
+    document.querySelectorAll('#sheet [data-filter]').forEach(function(f){
+      if (f.tagName === 'SELECT'){ f.value = f.getAttribute('data-default'); }
+      else { f.querySelectorAll('.opt').forEach(function(x){ x.setAttribute('aria-checked', x.hasAttribute('data-default') ? 'true' : 'false'); }); }
+    });
+    refreshCount();
+  });
+
+  // tabs
+  (function(){
+    var tablist = document.querySelector('.tabs'); if (!tablist) return;
+    var screen = tablist.closest('[data-screen]');
+    tablist.addEventListener('click', function(e){ var tab = e.target.closest('.tab'); if (!tab) return;
+      var name = tab.getAttribute('data-tab');
+      tablist.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      screen.querySelectorAll('[data-panel]').forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== name; }); });
+  })();
+
+  // picker
+  (function(){
+    var list = document.getElementById('partyList'), target = document.getElementById('compareTarget');
+    list.addEventListener('click', function(e){ var row = e.target.closest('.party'); if (!row) return;
+      list.querySelectorAll('.party').forEach(function(p){ p.setAttribute('aria-checked', p === row ? 'true' : 'false'); });
+      target.textContent = row.getAttribute('data-abbr'); });
+    var search = document.getElementById('partySearch');
+    search.addEventListener('input', function(){ var q = this.value.trim().toLowerCase();
+      list.querySelectorAll('.party').forEach(function(p){ p.hidden = q && p.textContent.toLowerCase().indexOf(q) === -1; }); });
+  })();
+
+  show(currentId());
+</script>
