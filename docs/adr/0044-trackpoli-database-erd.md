@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed — 2026-11-19 (renumbered 0037 → 0044 on 2026-12-04: `0037` was taken on `main` by the E2E-11 two-factor ADR, and `0038`–`0043` are also in use; `0044` is the next free number). The accountability-domain half is to be confirmed against the Vision/Scope + EFT board and promoted to Accepted once backed by SQL migrations.
+Superseded by [ADR-0051](0051-reconcile-the-phase-2-data-model-record-framework-vs-erd.md) — 2026-12-07. The TrackPoli team reviewed both candidate data models and accepted the Record Framework (Model A) as the Phase 2 foundation. This ERD's whole-domain concepts — the said/did split, valid-time history, the shared `ISSUES` taxonomy, and the Sanity `_ref` prose split — are **retained as the Phase 3–5 roadmap, not rejected**; see ADR-0051 for the reconciliation and the reasoning.
+
+Previously Proposed — 2026-11-19 (renumbered 0037 → 0044 on 2026-12-04: `0037` was taken on `main` by the E2E-11 two-factor ADR, and `0038`–`0043` are also in use; `0044` is the next free number). The accountability-domain half was to be confirmed against the Vision/Scope + EFT board and promoted to Accepted once backed by SQL migrations.
 
 ## Context and Problem Statement
 
