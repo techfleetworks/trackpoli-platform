@@ -6,7 +6,7 @@ import { SessionGuard } from "@/features/auth/session/SessionGuard";
 import { sessionLimits } from "@/lib/config";
 import "./globals.css";
 
-// Brand type (ADR-0018), self-hosted via next/font and exposed as CSS variables the token layer reads
+// Brand type (ADR-0026), self-hosted via next/font and exposed as CSS variables the token layer reads
 // (--tp-font-heading / --tp-font-body / --tp-font-mono). Mulish = headings (600/700/800), Figtree =
 // body + UI (400/500/600), Geist Mono = code (500). Replaces Roboto/MD3 (ADR-0006).
 const mulish = Mulish({

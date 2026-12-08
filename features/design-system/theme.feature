@@ -1,6 +1,6 @@
 Feature: The app renders the Bold Pines design-system theme
 
-  # ADR-0018 ports the Figma "Bold Pines" design system into the token layer: the palette primitives, the
+  # ADR-0026 ports the Figma "Bold Pines" design system into the token layer: the palette primitives, the
   # Light/Dark semantic mapping, the flat radius scale, and the Mulish/Figtree/Geist Mono 20px-EM type
   # scale. The token swap re-themes the shadcn primitives and the hand-built screens with no component
   # rewrite (ADR-0006 / ADR-0011 architecture). The contract and its WCAG contrast are executed as a unit

@@ -7,7 +7,7 @@ Date: 2026-11-17
 Accepted
 
 Deciders: TrackPoli engineering. Related: ADR-0011 (shadcn/ui component system), ADR-0014
-(basePath-relative navigation), ADR-0016 (redirect bare root to the basePath), ADR-0018 (Bold Pines
+(basePath-relative navigation), ADR-0016 (redirect bare root to the basePath), ADR-0026 (Bold Pines
 brand tokens).
 
 ## Context and Problem Statement

@@ -1,6 +1,6 @@
 Feature: Design-system variant components render and stay accessible
 
-  # ADR-0019 adds the Card, Toast, Hover Card and Table primitives with the Figma colour variants, plus the
+  # ADR-0027 adds the Card, Toast, Hover Card and Table primitives with the Figma colour variants, plus the
   # button disabled-at-every-size guarantee. These scenarios pin the contract; they are executed as unit
   # tests with React Testing Library + Vitest (src/components/ui/design-system-variants.test.tsx). Rendered
   # appearance/contrast is a human/Figma pass (a11y-conformance.json records contrast for the brand colour).
