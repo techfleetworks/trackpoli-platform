@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-// Hover Card (ADR-0019) on Radix HoverCard (focus/hover intent, dismissal, and portal handled by Radix for
+// Hover Card (ADR-0027) on Radix HoverCard (focus/hover intent, dismissal, and portal handled by Radix for
 // accessibility). The `color` variant encodes the Figma hover-card colours; text colour follows the Color
 // Usage set (Pine/Slate/Dark-Pine surfaces -> Mist text; Mist -> Dark Pine). Border is --input. No colour
 // literal here (decisions.md).

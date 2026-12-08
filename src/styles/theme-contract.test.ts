@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { describe, it, expect } from "vitest";
 
-// Executable proof of the ADR-0018 design-system port. Reads the token layer and asserts the Bold Pines
+// Executable proof of the ADR-0026 design-system port. Reads the token layer and asserts the Bold Pines
 // contract (palette primitives, the Light/Dark semantic mapping, flat radius, brand fonts) AND computes
 // WCAG contrast for the semantic colour pairs so a brand-colour regression fails the build. This is the
 // verifiable half of the gate: a token swap that broke contrast or dropped a role would fail here.
@@ -42,7 +42,7 @@ function contrast(a: string, b: string): number {
 const lightScope = tokens.slice(0, tokens.indexOf(".dark"));
 const darkScope = tokens.slice(tokens.indexOf(".dark"));
 
-describe("Bold Pines palette primitives (ADR-0018)", () => {
+describe("Bold Pines palette primitives (ADR-0026)", () => {
   const expected: Record<string, string> = {
     "--tp-pine": "#135734",
     "--tp-dark-pine": "#1c352a",
@@ -97,7 +97,7 @@ describe("WCAG contrast of semantic pairs (target AAA 7:1 for text)", () => {
   }
 });
 
-describe("radius, fonts, responsive root (ADR-0018)", () => {
+describe("radius, fonts, responsive root (ADR-0026)", () => {
   it("radius is the flat 4/8/12/16 scale", () => {
     expect(/--radius-sm:\s*4px/.test(globals)).toBe(true);
     expect(/--radius-md:\s*8px/.test(globals)).toBe(true);

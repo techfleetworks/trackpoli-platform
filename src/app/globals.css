@@ -63,7 +63,7 @@
   --color-scrim: var(--scrim);
 
   /* Brand palette as colour utilities (bg-pine/text-mist/…), for the fixed-colour component variants the
-     design system defines (coloured toasts, the Card Type×Color matrix, hover-card colours — ADR-0019).
+     design system defines (coloured toasts, the Card Type×Color matrix, hover-card colours — ADR-0027).
      These are the palette primitives, NOT semantic roles: use a semantic role (bg-primary, text-foreground)
      for normal UI; reach for a palette utility only when the design calls for that exact brand colour. */
   --color-pine: var(--tp-pine);
@@ -72,7 +72,7 @@
   --color-sage: var(--tp-sage);
   --color-mist: var(--tp-mist);
 
-  /* Radius — flat scale from the Figma design system (ADR-0018): sm 4 / md 8 / lg 12 / xl 16. Replaces
+  /* Radius — flat scale from the Figma design system (ADR-0026): sm 4 / md 8 / lg 12 / xl 16. Replaces
      the earlier calc()-from-base derivation so each step matches the design system exactly. */
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -87,11 +87,11 @@
 
 }
 
-/* The design-system type ramp (ADR-0018) is applied as base element styles below and via the
+/* The design-system type ramp (ADR-0026) is applied as base element styles below and via the
    token-layer type variables (text, leading, tracking); shadcn's default rem text utilities scale with
    the responsive root. */
 
-/* Responsive root (ADR-0018): 1rem = 20px on mobile, growing to 24px on wide viewports, so every rem
+/* Responsive root (ADR-0026): 1rem = 20px on mobile, growing to 24px on wide viewports, so every rem
    size scales smoothly. em breakpoints and px in the hand-built screens are unaffected. Honours the
    user's browser zoom (no fixed px on html). */
 html {
@@ -108,7 +108,7 @@ body {
   background-color: var(--background);
 }
 
-/* Design-system type ramp as base element styles (ADR-0018). Headings use Mulish; body/UI use Figtree;
+/* Design-system type ramp as base element styles (ADR-0026). Headings use Mulish; body/UI use Figtree;
    inline code uses Geist Mono. Sizes are the 20px-base rem ramp. */
 h1 {
   font-family: var(--tp-font-heading);
