@@ -29,9 +29,14 @@ reason it is not done yet and what it needs to be done.
       runs `e2e/sign-in.full-stack.spec.ts` on every PR and it is green. Not yet a *required* check (see the
       ruleset item above).
 
-- [ ] **Do a real deploy.** Stand the app up on real infrastructure (staging, then production).
-      **Needs:** the service accounts (Supabase, Vercel, Cloudflare, Google OAuth, Cloudflare
-      Turnstile, Sentry) and a domain to be in place.
+- [x] **Do a real deploy.** Done — production is live at `https://www.trackpoli.com`
+      (`/admin/sign-in` → HTTP 200, probed 2026-12-07) via the ADR-0039 auto-deploy pipeline: the
+      `deploy (production)` job applies the migrations to the production Supabase project and deploys the
+      app + edge functions to Vercel on every merge to `main`. Supabase + Vercel are provisioned and
+      credentialed; per ADR-0015 there is no separate staging environment. The remaining go-live wiring
+      (Cloudflare edge, Google OAuth, Turnstile, Porkbun SMTP, Sentry) is tracked by the per-service items
+      below and in `docs/setup/go-live-wiring.md`, and the deploy run is still red on the smoke-302 /
+      bypass-secret item (issue #92) — but the real deploy itself has happened and serves traffic.
 
 ## From TP1-03 (merged 2026-11-06, PR #11)
 
@@ -463,7 +468,13 @@ section). The rest are **work-in-progress on the harness branch**, not yet merge
 Merging to `main` now auto-deploys to Vercel production and migrates Supabase (ADR-0039). These are the
 **operational follow-up and the non-code enablers** that make "any developer, any computer" fully real.
 
-- [ ] **Set `RULESET_ADMIN_TOKEN` and run the `apply-ruleset` workflow once (ADR-0043 enabler).** The live
+- [x] **Set `RULESET_ADMIN_TOKEN` and run the `apply-ruleset` workflow once (ADR-0043 enabler).** Done —
+      the live `main-protection` ruleset (id 25118403) now enforces **all 27** committed required checks
+      (verified 2026-12-07: `gh api repos/techfleetworks/trackpoli-platform/rulesets/25118403` lists 27,
+      matching `.github/rulesets/main-protection.json`), so the drift described below is resolved and
+      **guard 4 (the ruleset drift-detector) is unblocked**. PR #100 merged cleanly with all 27 + the
+      acceptance/skill contexts green, confirming the six newly-required `check (*)` jobs pass on `main`.
+      Historical detail follows. The live
       `main-protection` ruleset is drifted — it enforces 21 required checks; the committed
       `.github/rulesets/main-protection.json` declares 27, adding `check (lint)`, `check (typecheck)`,
       `check (unit)`, `check (bundle-size)`, `check (dependencies)` and `check (secrets)` (verify:
@@ -500,11 +511,14 @@ Merging to `main` now auto-deploys to Vercel production and migrates Supabase (A
       on a real Supabase stack, NOT a bare Postgres (it cannot load a Supabase schema — rejected in review)
       and NOT a branch DB (ADR-0015: no staging). Parse/assert logic proven by `test/shadow-apply.test.mjs`.
       HONEST LIMIT: proves the migrations EXECUTE on real Supabase; does not reproduce prod-specific drift/data.
-- [ ] **Validate the shadow-apply live path on the first real production deploy (ADR-0041).** The `supabase
-      start` / `db reset` / `migration list --db-url` shell runs only against a real Supabase stack on the
-      deploy critical path and is `not-assessed` until then. It fails **loud** (blocks the deploy) if wrong,
-      not silent, so this is a validation step, not a latent prod risk. **Needs:** the first real deploy, then
-      confirm the shadow step goes green and actually applied every migration on the stack.
+- [x] **Validate the shadow-apply live path on the first real production deploy (ADR-0041).** Done —
+      verified on the real `deploy (production)` runs (e.g. run 47861620301, 2026-12-07): the
+      "Shadow-apply migrations on a real Supabase stack (ADR-0041)" step and the "Apply migrations to
+      production (expand)" step both ran **green**, the edge functions and app deployed, and production
+      serves HTTP 200. The `supabase start` / `db reset` / `migration list --db-url` path executes on a
+      real Supabase stack as designed, so it is now `observed`, not `not-assessed`. (The deploy run's
+      overall red is the separate smoke-302 / bypass-secret item below — it fires *after* the migrate +
+      deploy steps succeed; issue #92.)
 - [x] **Add auto dependency patching (ADR-0042, guard 3).** Done — a committed `renovate.json` drives Renovate
       to open patch PRs and auto-merge the safe classes (patch/pin/digest any dep, devDep minor, lockfile
       maintenance, and security fixes) via GitHub-native auto-merge, which waits for the required CI; majors
