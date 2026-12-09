@@ -40,4 +40,23 @@ describe("AuthCard", () => {
     render(<AuthCardFooter>Invitation only</AuthCardFooter>);
     expect(screen.getByText("Invitation only").className).toContain("text-center");
   });
+
+  // Bold Pines brand surfacing (ADR-0018): a pine page background with the mist card on top (the allowed
+  // "mist over pine" pairing), and the Coral accent on decorative, TEXT-FREE spots only. The last assertion
+  // encodes the brand rule — coral never sits behind text — so a regression that puts coral on a label or an
+  // input (which would read as an error state) fails here.
+  it("surfaces the brand: pine page background and text-free coral accents", () => {
+    const { container } = render(
+      <AuthCard aria-labelledby="t">
+        <h1 id="t">Sign in</h1>
+      </AuthCard>,
+    );
+    expect(container.querySelector("main")?.className).toContain("bg-primary");
+    const coral = Array.from(container.querySelectorAll(".bg-coral"));
+    expect(coral.length).toBeGreaterThanOrEqual(2);
+    for (const el of coral) {
+      expect(el.getAttribute("aria-hidden")).toBe("true");
+      expect(el.textContent).toBe("");
+    }
+  });
 });
