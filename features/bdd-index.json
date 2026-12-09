@@ -1771,6 +1771,61 @@
     "status": "covered"
   },
   {
+    "feature": "public/home-screen.feature",
+    "scenario": "Fixture-backed figures are labelled as sample data",
+    "domain": "public",
+    "audience": "end-user",
+    "usecase": "home-sample-data",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "Not-yet-built areas are inert and announced as coming soon",
+    "domain": "public",
+    "audience": "assistive-tech",
+    "usecase": "home-coming-soon",
+    "category": "boundary",
+    "quality": "accessibility",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "Selecting a built area opens its screen",
+    "domain": "public",
+    "audience": "end-user",
+    "usecase": "home-open-live-area",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "The Home screen is keyboard-operable with one page heading and the current nav item",
+    "domain": "public",
+    "audience": "assistive-tech",
+    "usecase": "home-a11y",
+    "category": "happy",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "The Home screen lists the headline counts and the areas to explore",
+    "domain": "public",
+    "audience": "end-user",
+    "usecase": "home-landing",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "settings/profile-and-security.feature",
     "scenario": "A Google-only account has no password to change",
     "domain": "settings",
