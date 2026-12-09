@@ -4,10 +4,10 @@ import { Home, Landmark, Users, FileText, Menu, type LucideIcon } from "lucide-r
 import { cn } from "@/lib/utils";
 
 // Public app bottom navigation (Phase 3). The consumer surface's primary nav, fixed to the foot of the
-// mobile frame. Only "Parties" resolves to a built screen in this slice; the other destinations (Home,
-// Reps, Policies, More) arrive with their own screens, so they render for layout fidelity but are inert
-// and announced as "coming soon" to assistive tech (never a dead link to a 404). Colour via semantic
-// tokens only. The active item sets aria-current="page" (WCAG 4.1.2).
+// mobile frame. "Home" and "Parties" resolve to built screens; the remaining destinations (Reps, Policies,
+// More) arrive with their own screens, so they render for layout fidelity but are inert and announced as
+// "coming soon" to assistive tech (never a dead link to a 404). Colour via semantic tokens only. The active
+// item sets aria-current="page" (WCAG 4.1.2).
 
 type NavKey = "home" | "parties" | "reps" | "policies" | "more";
 
@@ -20,7 +20,7 @@ interface NavItem {
 }
 
 const ITEMS: readonly NavItem[] = [
-  { key: "home", label: "Home", icon: Home },
+  { key: "home", label: "Home", icon: Home, href: "/app" },
   { key: "parties", label: "Parties", icon: Landmark, href: "/app/parties" },
   { key: "reps", label: "Reps", icon: Users },
   { key: "policies", label: "Policies", icon: FileText },

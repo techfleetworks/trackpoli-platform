@@ -165,6 +165,11 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/party-directory.feature | The directory is keyboard-operable with one page heading and a current nav item | parties | assistive-tech | directory-a11y | happy | accessibility | high | covered |
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
+| public/home-screen.feature | Areas without a screen yet are inert and never dead links | public | end-user | home-coming-soon | negative | functional | medium | covered |
+| public/home-screen.feature | Placeholder figures are plainly labelled as sample data | public | end-user | home-sample-data | happy | compliance | high | covered |
+| public/home-screen.feature | The Home screen is operable and announced on mobile and desktop | public | assistive-tech | home-accessible | happy | accessibility | high | covered |
+| public/home-screen.feature | The Home screen lists every top-level area to explore | public | end-user | home-explore | happy | functional | high | covered |
+| public/home-screen.feature | The Home screen shows the headline count of registered parties | public | end-user | home-headline-count | happy | functional | medium | covered |
 | settings/profile-and-security.feature | A Google-only account has no password to change | settings | administrator | change-password-google-only | negative | security | medium | covered |
 | settings/profile-and-security.feature | A new password shorter than the minimum is refused after the current one is proven | settings | administrator | change-password-weak-new | boundary | security | medium | covered |
 | settings/profile-and-security.feature | A wrong current password is rejected and throttled, changing nothing | settings | administrator | change-password-wrong-current | adverse | security | high | covered |

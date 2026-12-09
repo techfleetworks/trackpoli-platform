@@ -1771,6 +1771,61 @@
     "status": "covered"
   },
   {
+    "feature": "public/home-screen.feature",
+    "scenario": "Areas without a screen yet are inert and never dead links",
+    "domain": "public",
+    "audience": "end-user",
+    "usecase": "home-coming-soon",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "Placeholder figures are plainly labelled as sample data",
+    "domain": "public",
+    "audience": "end-user",
+    "usecase": "home-sample-data",
+    "category": "happy",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "The Home screen is operable and announced on mobile and desktop",
+    "domain": "public",
+    "audience": "assistive-tech",
+    "usecase": "home-accessible",
+    "category": "happy",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "The Home screen lists every top-level area to explore",
+    "domain": "public",
+    "audience": "end-user",
+    "usecase": "home-explore",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "public/home-screen.feature",
+    "scenario": "The Home screen shows the headline count of registered parties",
+    "domain": "public",
+    "audience": "end-user",
+    "usecase": "home-headline-count",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "settings/profile-and-security.feature",
     "scenario": "A Google-only account has no password to change",
     "domain": "settings",
