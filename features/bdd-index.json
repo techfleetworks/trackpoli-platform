@@ -2255,6 +2255,94 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "A complete, sourced, verified record reports that nothing needs attention",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-detail-clean",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "A missing last-checked date is shown as \"Unavailable\", never blank",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-detail-unavailable",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "An unknown record is a 404, not a broken or empty page",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-detail-unknown",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "Opening a record from the list shows its detail with the grouped IA",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-detail-open",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "Reader flags are shown separately from the editor's task list",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-detail-reader-flags",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "Sections that have no editor yet say so plainly, with no fake controls",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-detail-sections",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "The grouped navigation is operable by keyboard and screen reader",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "politician-detail-tabs",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-detail.feature",
+    "scenario": "The Overview lists the fixable items that need an editor's attention",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-detail-overview",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/politicians-list.feature",
     "scenario": "A missing value is shown as \"unavailable\", never invented or blank",
     "domain": "politicians",
