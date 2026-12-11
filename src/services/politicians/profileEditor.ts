@@ -1,0 +1,137 @@
+// Profile editor seam (Epic 6 / ADMIN_BUILD_SPEC §4.4). Pure validation (no React/DOM/Node) plus the single
+// async entry point the Profile editor calls. Like the create seam (ADR-0054) and the read seam (ADR-0052),
+// the SIGNATURE is the contract: today it validates and returns a draft change-set WITHOUT persisting, and the
+// Phase 2 Supabase implementation replaces the body behind the same signature with no caller change. This is
+// the first editable surface, so it fixes the pattern the other claim editors (promises, positions, timeline,
+// channels) reuse: a flat value per field plus a per-field trust record (last-checked date, "unavailable", the
+// AI-populated marker), the two cross-cutting rules enforced here (pronoun is always set and never inferred —
+// §5/CLAUDE.md; "unavailable, not blank" — §5), and an honest "not saved yet" result. Types live beside the
+// service (services AGENTS.md); the UI depends down onto this, never up.
+
+import type { Pronoun, PoliticianLevel, PoliticianRecord } from "./politicianTypes";
+
+/** The editable profile fields. Party is edited through the change-party flow (§6a), not here, so it is not
+ *  in this set; photo upload is its own surface. These are the identity + bio fields §4.4 governs. */
+export type ProfileFieldKey =
+  | "fullName"
+  | "office"
+  | "constituency"
+  | "state"
+  | "lga"
+  | "shortBio";
+
+/**
+ * Per-field trust metadata (§2 trust layer, §4.4). `lastCheckedAt` is the per-field "last verified" date;
+ * `isUnavailable` marks a field that is deliberately empty so it publishes as "unavailable" rather than blank
+ * (§5 "unavailable, not blank"); `aiPopulated` drives the ✦ badge (§4.11 / 6.4.2). All optional: a field with
+ * no metadata is an ordinary, human-entered, not-yet-checked value.
+ */
+export interface FieldMeta {
+  readonly lastCheckedAt?: string;
+  readonly isUnavailable?: boolean;
+  readonly aiPopulated?: boolean;
+}
+
+/** The draft the editor submits: the pronoun (always one of three, never empty — never inferred, §5), the text
+ *  values, and the per-field trust metadata. `level` is carried (not editable here) because it decides whether
+ *  `lga` is required. */
+export interface ProfileDraftInput {
+  readonly pronoun: Pronoun;
+  readonly level: PoliticianLevel;
+  readonly values: Readonly<Record<ProfileFieldKey, string>>;
+  readonly meta: Readonly<Partial<Record<ProfileFieldKey, FieldMeta>>>;
+}
+
+export type ProfileFieldErrors = Partial<Record<ProfileFieldKey, string>>;
+
+/** Result of attempting to save a profile draft. A discriminated union so every outcome is handled explicitly.
+ *  The `error` arm is part of the contract from day one though today's body cannot fail: when the Phase 2
+ *  Supabase write replaces the body, a write/network failure returns `error` and the caller already handles it,
+ *  so the swap needs no caller change ("every failure recovers, retries or reports" — services AGENTS.md). */
+export type SaveProfileResult =
+  | { readonly status: "invalid"; readonly errors: ProfileFieldErrors }
+  | { readonly status: "write-path-pending"; readonly input: ProfileDraftInput }
+  | { readonly status: "error"; readonly message: string };
+
+/** Required identity fields — these structurally identify the record, so they can never be "unavailable" and
+ *  the editor does not offer that control for them. `lga` is required only for an LGA-level office. */
+const REQUIRED_FIELDS: readonly ProfileFieldKey[] = ["fullName", "office", "constituency", "state"];
+
+/** Optional fields that MAY be marked unavailable instead of filled (§5). A blank optional field is allowed in
+ *  a draft; the "unavailable" mark is what lets it publish without inventing a value. */
+export const OPTIONAL_FIELDS: readonly ProfileFieldKey[] = ["shortBio"];
+
+/**
+ * The editable fields, in display order, for a given level — the SINGLE owner of "which fields at which level"
+ * (`lga` only at LGA level), so the editor cannot show a field the validator would not check. The UI imports
+ * this rather than re-deriving the level rule, keeping it in one place (same rule as `validateProfileDraft`).
+ */
+export function profileFieldOrder(level: PoliticianLevel): readonly ProfileFieldKey[] {
+  const fields: ProfileFieldKey[] = ["fullName", "office", "constituency", "state"];
+  if (level === "lga") fields.push("lga");
+  fields.push("shortBio");
+  return fields;
+}
+
+/**
+ * Validate a profile draft. Pure and non-mutating. A required identity field that is empty is an error (these
+ * cannot be marked unavailable). `lga` is required only at LGA level. Optional fields are never errors here:
+ * empty is allowed, and "unavailable" is a stored mark, not a validation failure. Pronoun is typed to the three
+ * valid values, so there is nothing to validate — it can never be empty or inferred.
+ */
+export function validateProfileDraft(input: ProfileDraftInput): ProfileFieldErrors {
+  const errors: ProfileFieldErrors = {};
+  const required = [...REQUIRED_FIELDS, ...(input.level === "lga" ? (["lga"] as const) : [])];
+  for (const key of required) {
+    if (input.values[key].trim() === "") {
+      errors[key] = "required";
+    }
+  }
+  return errors;
+}
+
+/**
+ * A field is "publish-ready" when it has a value OR is explicitly marked unavailable (§5 "unavailable, not
+ * blank"). Pure helper the UI uses to flag optional fields that are blank-and-not-marked (a soft warning, not a
+ * save blocker) so an editor does not silently leave a hole that would publish blank. Required fields are
+ * covered by validation instead.
+ */
+export function isPublishReady(key: ProfileFieldKey, input: ProfileDraftInput): boolean {
+  if (input.values[key].trim() !== "") return true;
+  return input.meta[key]?.isUnavailable === true;
+}
+
+/**
+ * Save a profile draft. Async from day one so the Phase 2 DB implementation changes no call site. Validates,
+ * and on a clean pass returns `write-path-pending` WITHOUT persisting — saving the change-set to Supabase (which
+ * re-enters the record into awaiting_review per §1) is the Phase 2 write path. It never claims a save occurred.
+ */
+export async function saveProfileDraft(input: ProfileDraftInput): Promise<SaveProfileResult> {
+  const errors = validateProfileDraft(input);
+  if (Object.keys(errors).length > 0) {
+    return { status: "invalid", errors };
+  }
+  // Validated. Persistence is deferred to the Phase 2 write path (re-enters awaiting_review, writes audit_log).
+  return { status: "write-path-pending", input };
+}
+
+/** Seed an editable draft from the record the detail page resolved. The list projection carries the identity
+ *  fields and a record-level `aiPopulated` flag (the per-field `ai_populated` map arrives with the full record
+ *  in Phase 2), and does not carry `shortBio`, so bio seeds empty. Pure; builds a fresh object. */
+export function draftFromRecord(record: PoliticianRecord): ProfileDraftInput {
+  return {
+    pronoun: record.pronoun,
+    level: record.level,
+    values: {
+      fullName: record.fullName,
+      office: record.office,
+      constituency: record.constituency,
+      state: record.state,
+      lga: record.lga ?? "",
+      shortBio: "",
+    },
+    meta: {
+      fullName: record.lastCheckedAt ? { lastCheckedAt: record.lastCheckedAt } : {},
+    },
+  };
+}
