@@ -6,6 +6,8 @@
 
 export const POLITICIANS_LIST = {
   title: "Politicians",
+  /** Primary action in the list header → the Create politician form (§4.2). */
+  addPolitician: "Add politician",
   searchLabel: "Search politicians",
   searchPlaceholder: "Search by name, office or constituency",
   columns: {
@@ -40,6 +42,8 @@ export const POLITICIANS_LIST = {
     title: "No politicians match these filters",
     body: "Try a different search or status, or clear the filters.",
     clear: "Clear filters",
+    /** Shown in the empty state when no filter is active (a genuinely empty registry) — §4.2 / P26. */
+    addFirst: "Add your first politician",
   },
   count: (shown: number, total: number) => `Showing ${shown} of ${total}`,
 } as const;
