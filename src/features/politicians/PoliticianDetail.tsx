@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { deriveNeedsAttention } from "@/services/politicians/politicianOverview";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 import { ProfileEditor } from "./ProfileEditor";
+import { PromisesEditor } from "./PromisesEditor";
 import {
   IDENTITY_SECTIONS,
   POLITICIAN_DETAIL,
@@ -77,6 +78,8 @@ function SectionGroup({
         <TabsContent key={s.key} value={s.key}>
           {s.key === "profile" && record ? (
             <ProfileEditor record={record} />
+          ) : s.key === "promises" && record ? (
+            <PromisesEditor record={record} />
           ) : (
             <SectionPlaceholderCard section={s} />
           )}
@@ -188,7 +191,11 @@ export function PoliticianDetail({ record }: { record: PoliticianRecord }) {
         </TabsContent>
 
         <TabsContent value="record">
-          <SectionGroup sections={RECORD_SECTIONS} groupLabel={POLITICIAN_DETAIL.tabs.record} />
+          <SectionGroup
+            sections={RECORD_SECTIONS}
+            groupLabel={POLITICIAN_DETAIL.tabs.record}
+            record={record}
+          />
         </TabsContent>
       </Tabs>
     </section>
