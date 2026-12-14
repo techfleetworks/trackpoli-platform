@@ -1386,6 +1386,226 @@
     "status": "covered"
   },
   {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "A failed load shows an error state that can be retried",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-error-retry",
+    "category": "adverse",
+    "quality": "reliability",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "A filter combination that matches nothing shows a no-results state, not an error",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-no-results",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "A row opens the party draft to edit or its public profile to view",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-open-record",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "An empty register invites adding the first party",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-empty",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "Live search narrows the list by name or abbreviation",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-search",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "The directory data requires a signed-in administrator",
+    "domain": "parties",
+    "audience": "anonymous",
+    "usecase": "admin-directory-requires-session",
+    "category": "permission",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "The directory is a semantic table with one page heading and an announced completeness meter",
+    "domain": "parties",
+    "audience": "assistive-tech",
+    "usecase": "admin-directory-a11y",
+    "category": "happy",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "The directory lists every party with its derived status and completeness",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-list",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "The list can be sorted by name, completeness or most recently updated",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-sort",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-directory.feature",
+    "scenario": "The Registration, Level and Source facets filter the list",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "admin-directory-facets",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "An active coalition cannot carry an end date",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-coalition-active-no-end",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "An administrator adds a party with the required identity and registration fields",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-add-happy",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "Controlled fields are chosen from fixed vocabularies, never free text",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-controlled-vocab",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "Editing an existing party prefills every section from its draft",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-edit-prefill",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "Editing an unknown party slug shows the not-found page",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-edit-unknown",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "Every field is labelled and its error is linked, with one page heading",
+    "domain": "parties",
+    "audience": "assistive-tech",
+    "usecase": "party-form-a11y",
+    "category": "happy",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "Ideology and position are labelled as party self-described",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-self-described",
+    "category": "boundary",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "Optional fields left blank are stored as explicit missing values, not empty text",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-missing-values-explicit",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "Saving with required fields missing is blocked and reported inline",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-add-validation",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-party-edit.feature",
+    "scenario": "The form states that saving does not persist yet",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "party-draft-seam-honest",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "parties/party-directory.feature",
     "scenario": "A search that matches nothing shows a helpful empty state, not an error",
     "domain": "parties",
@@ -1405,6 +1625,17 @@
     "category": "negative",
     "quality": "functional",
     "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/party-directory.feature",
+    "scenario": "Before go-live the public surface is hidden, never exposed and never bounced to admin sign-in",
+    "domain": "parties",
+    "audience": "anonymous",
+    "usecase": "launch-gate-fail-closed",
+    "category": "adverse",
+    "quality": "security",
+    "severity": "high",
     "status": "covered"
   },
   {
@@ -1459,6 +1690,17 @@
     "usecase": "directory-list",
     "category": "happy",
     "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/party-directory.feature",
+    "scenario": "The public app is released, and can be hidden again, by the launch flag alone",
+    "domain": "parties",
+    "audience": "maintainer",
+    "usecase": "launch-gate-kill-switch",
+    "category": "edge",
+    "quality": "release-safety",
     "severity": "high",
     "status": "covered"
   },

@@ -31,6 +31,17 @@ export const MFA_PUBLIC_PATHS = [
   "/api/reset-password",
 ] as const;
 
+// The public, unauthenticated consumer surface (ADR-0036 / ADR-0037): the /app segment and everything under
+// it is the public TrackPoli app, reachable with NO session — so the sign-in guard must not bounce an
+// anonymous visitor at /app/parties to /admin/sign-in. This is a narrow prefix: it matches /app and /app/…
+// only, never the admin's own segments, which sit directly under the basePath (/parties, /policies, …) and do
+// not start with /app/, so widening the allowlist here cannot expose an admin route. Whether the public
+// SCREENS are actually published is a separate release decision owned by the PUBLIC_APP_ENABLED flag at the
+// (public) layout (src/lib/publicApp.ts): when the flag is off the route still resolves here but the layout
+// returns 404, so a pre-launch visitor sees nothing. RLS remains the authorization boundary for all admin
+// data regardless of this routing (ADR-0009/0012); the public surface reads only the published projection.
+export const PUBLIC_APP_PATHS = ["/app"] as const;
+
 // Paths a signed-in administrator may reach while still at aal1, so the two-factor funnel cannot deadlock:
 // the enrol and verify screens, their APIs, sign-out (so a stuck user can always leave), and the activity
 // ping (the idle timer must keep running during forced enrolment, TP1-05). Everything else requires aal2.
@@ -82,7 +93,8 @@ export type MfaGateDecision =
  * A missing assurance reading (currentLevel null) leaves routing to "allow" — RLS still protects the data.
  */
 export function decideMfaGate(input: MfaGateInput): MfaGateDecision {
-  const onPublic = matchesAny(input.path, MFA_PUBLIC_PATHS);
+  const onPublic =
+    matchesAny(input.path, MFA_PUBLIC_PATHS) || matchesAny(input.path, PUBLIC_APP_PATHS);
 
   if (!input.authenticated) {
     return onPublic ? { action: "allow" } : { action: "sign-in" };

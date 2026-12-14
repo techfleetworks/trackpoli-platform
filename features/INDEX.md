@@ -130,13 +130,35 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/security-headers.feature | Only the origins the app actually calls are allowed | ops | anonymous | csp-allowlist | boundary | security | medium | covered |
 | ops/security-headers.feature | Scripts are governed by a per-request nonce, not an inline escape hatch | ops | anonymous | csp-nonce | happy | security | high | covered |
 | ops/security-headers.feature | The CSP ships report-only until staging is confirmed, then enforces by toggle | ops | maintainer | csp-report-only-default | happy | release-safety | medium | covered |
+| parties/admin-party-directory.feature | A failed load shows an error state that can be retried | parties | administrator | admin-directory-error-retry | adverse | reliability | medium | covered |
+| parties/admin-party-directory.feature | A filter combination that matches nothing shows a no-results state, not an error | parties | administrator | admin-directory-no-results | negative | functional | medium | covered |
+| parties/admin-party-directory.feature | A row opens the party draft to edit or its public profile to view | parties | administrator | admin-directory-open-record | happy | functional | medium | covered |
+| parties/admin-party-directory.feature | An empty register invites adding the first party | parties | administrator | admin-directory-empty | edge | functional | low | covered |
+| parties/admin-party-directory.feature | Live search narrows the list by name or abbreviation | parties | administrator | admin-directory-search | happy | functional | medium | covered |
+| parties/admin-party-directory.feature | The directory data requires a signed-in administrator | parties | anonymous | admin-directory-requires-session | permission | security | high | covered |
+| parties/admin-party-directory.feature | The directory is a semantic table with one page heading and an announced completeness meter | parties | assistive-tech | admin-directory-a11y | happy | accessibility | high | covered |
+| parties/admin-party-directory.feature | The directory lists every party with its derived status and completeness | parties | administrator | admin-directory-list | happy | functional | high | covered |
+| parties/admin-party-directory.feature | The list can be sorted by name, completeness or most recently updated | parties | administrator | admin-directory-sort | happy | functional | low | covered |
+| parties/admin-party-directory.feature | The Registration, Level and Source facets filter the list | parties | administrator | admin-directory-facets | happy | functional | medium | covered |
+| parties/admin-party-edit.feature | An active coalition cannot carry an end date | parties | administrator | party-coalition-active-no-end | edge | functional | medium | covered |
+| parties/admin-party-edit.feature | An administrator adds a party with the required identity and registration fields | parties | administrator | party-add-happy | happy | functional | high | covered |
+| parties/admin-party-edit.feature | Controlled fields are chosen from fixed vocabularies, never free text | parties | administrator | party-controlled-vocab | edge | functional | medium | covered |
+| parties/admin-party-edit.feature | Editing an existing party prefills every section from its draft | parties | administrator | party-edit-prefill | happy | functional | medium | covered |
+| parties/admin-party-edit.feature | Editing an unknown party slug shows the not-found page | parties | administrator | party-edit-unknown | negative | functional | low | covered |
+| parties/admin-party-edit.feature | Every field is labelled and its error is linked, with one page heading | parties | assistive-tech | party-form-a11y | happy | accessibility | high | covered |
+| parties/admin-party-edit.feature | Ideology and position are labelled as party self-described | parties | administrator | party-self-described | boundary | compliance | high | covered |
+| parties/admin-party-edit.feature | Optional fields left blank are stored as explicit missing values, not empty text | parties | administrator | party-missing-values-explicit | boundary | functional | medium | covered |
+| parties/admin-party-edit.feature | Saving with required fields missing is blocked and reported inline | parties | administrator | party-add-validation | negative | functional | high | covered |
+| parties/admin-party-edit.feature | The form states that saving does not persist yet | parties | administrator | party-draft-seam-honest | boundary | functional | medium | covered |
 | parties/party-directory.feature | A search that matches nothing shows a helpful empty state, not an error | parties | end-user | directory-search-empty | negative | functional | medium | covered |
 | parties/party-directory.feature | An unknown party slug returns not-found, never a broken page | parties | end-user | directory-unknown-party | negative | functional | low | covered |
+| parties/party-directory.feature | Before go-live the public surface is hidden, never exposed and never bounced to admin sign-in | parties | anonymous | launch-gate-fail-closed | adverse | security | high | covered |
 | parties/party-directory.feature | Live search narrows the list by name, abbreviation or symbol | parties | end-user | directory-search | happy | functional | high | covered |
 | parties/party-directory.feature | Not-yet-built facets are disabled and announced as coming soon | parties | assistive-tech | directory-pending-facets | boundary | accessibility | medium | covered |
 | parties/party-directory.feature | Selecting a party opens its profile | parties | end-user | directory-open-profile | happy | functional | medium | covered |
 | parties/party-directory.feature | The directory is keyboard-operable with one page heading and a current nav item | parties | assistive-tech | directory-a11y | happy | accessibility | high | covered |
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
+| parties/party-directory.feature | The public app is released, and can be hidden again, by the launch flag alone | parties | maintainer | launch-gate-kill-switch | edge | release-safety | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
 | settings/profile-and-security.feature | A Google-only account has no password to change | settings | administrator | change-password-google-only | negative | security | medium | covered |
 | settings/profile-and-security.feature | A new password shorter than the minimum is refused after the current one is proven | settings | administrator | change-password-weak-new | boundary | security | medium | covered |

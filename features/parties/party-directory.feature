@@ -56,3 +56,20 @@ Feature: Public Party Directory (Phase 3)
   Scenario: An unknown party slug returns not-found, never a broken page
     Given a visitor requests a party profile for a slug that is not in the register
     Then the app responds with a not-found page
+
+  # Launch gate (ADR-0037): the public app is deployed with the rest of the build but RELEASED separately by a
+  # single server-side flag, so it can be switched on at user-facing go-live and switched back off instantly.
+  @audience:anonymous @usecase:launch-gate-fail-closed @category:adverse @security @severity:high
+  Scenario: Before go-live the public surface is hidden, never exposed and never bounced to admin sign-in
+    Given the public app has not been released at go-live
+    When a visitor requests the public Party Directory
+    Then the app responds with a not-found page
+    And the visitor is not redirected to the admin sign-in
+
+  @audience:maintainer @usecase:launch-gate-kill-switch @category:edge @release-safety @severity:high
+  Scenario: The public app is released, and can be hidden again, by the launch flag alone
+    Given the public app has been released at go-live
+    When a visitor requests the public Party Directory
+    Then the directory is shown
+    When the public app is switched off again
+    Then the public Party Directory is hidden again without a redeploy
