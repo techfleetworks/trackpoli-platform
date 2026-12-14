@@ -1,0 +1,64 @@
+# ruleset-drift (guard 4, ADR-0045) — DETECT, on a schedule, when live branch protection has drifted
+# from the committed source of truth (.github/rulesets/main-protection.json).
+#
+# WHY (distinct from apply-ruleset.yml): the apply workflow reconciles + verifies the ruleset WHEN the
+# committed files change. Nothing watches the live protection BETWEEN applies. An admin can disable a
+# required check in the UI, add a bypass actor, or drop the approval count — governance-as-code silently
+# stops matching the repo, and the no-human auto-deploy pipeline (ADR-0039) keeps merging against weaker
+# protection than the repo believes it has. This is the last of the four structural guards: a symptom
+# alert (sre-operational-readiness) for out-of-band protection change.
+#
+# DETECT, DO NOT SELF-HEAL. This job runs the SAME hardened script in --check (read-only) mode: it never
+# writes. A drift makes the run FAIL, which is the alert (GitHub notifies on a failed scheduled run). A
+# human then judges the drift — legitimate change (update the committed file) or unwanted (re-apply with
+# apply-ruleset.yml). Auto-reverting would mask an attempted protection change, which is exactly the
+# signal we want a human to see.
+#
+# INERT UNTIL CONFIGURED: reading the full live ruleset (bypass_actors included) needs admin, so this
+# reuses the RULESET_ADMIN_TOKEN secret (its Administration: write already includes read — no new
+# credential). Until that secret is set, the job self-skips with a notice instead of failing — the same
+# posture as apply-ruleset.yml and deploy-production.yml.
+name: ruleset-drift
+
+on:
+  schedule:
+    # Daily at 08:17 UTC (off the hour; GitHub throttles on-the-hour cron). Catches out-of-band drift
+    # within a day. Trigger immediately any time via "Run workflow".
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+    inputs:
+      ruleset:
+        description: "ruleset file under .github/rulesets/ to check for drift"
+        type: string
+        default: main-protection.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruleset-drift
+  cancel-in-progress: false
+
+jobs:
+  detect-drift:
+    name: detect drift (branch protection)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Detect ruleset drift (read-only; inert until RULESET_ADMIN_TOKEN is set)
+        env:
+          # Same admin identity as the apply (Administration: write ⊇ read). Absent -> the step self-skips.
+          GH_TOKEN: ${{ secrets.RULESET_ADMIN_TOKEN }}
+          RULESET_FILE: ${{ inputs.ruleset || 'main-protection.json' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::notice::RULESET_ADMIN_TOKEN is not set — skipping ruleset drift check (inert until configured)."
+            exit 0
+          fi
+          # --check never writes; it exits 0 when live matches the committed file and 1 (loud, with the
+          # specific drift) when protection has changed out of band. A non-zero exit fails this run = the alert.
+          bash scripts/apply-ruleset.sh "${{ github.repository }}" "$RULESET_FILE" --check

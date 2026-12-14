@@ -1,0 +1,57 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":dependencyDashboard"
+  ],
+  "dependencyDashboard": true,
+  "platformAutomerge": true,
+  "automergeStrategy": "squash",
+  "rangeStrategy": "replace",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "3 days",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes are raised immediately, bypass the weekly schedule, and auto-merge once CI is green — they close the exact gap `check (dependencies)` (npm audit --audit-level=high) only blocks on.",
+    "enabled": true,
+    "labels": ["dependencies", "security"],
+    "schedule": [],
+    "minimumReleaseAge": "0 days",
+    "automerge": true
+  },
+  "lockFileMaintenance": {
+    "description": "Refresh the transitive lockfile weekly and auto-merge when green, so indirect deps do not rot between direct bumps.",
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "Auto-merge patch/pin/digest updates for ANY dependency once required CI passes — these are the lowest-risk bumps and platformAutomerge waits for branch protection's checks.",
+      "matchUpdateTypes": ["patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Auto-merge devDependency minor updates too — devDeps are build/test tooling, never shipped to users.",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true
+    },
+    {
+      "description": "Production (shipped) dependency MINOR updates: open a PR, do NOT auto-merge — a human looks at anything that reaches users at runtime.",
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
+      "description": "NEVER auto-merge a MAJOR update: every breaking bump gets a human reviewer. This explicit false is defense-in-depth on top of the non-major allow-list above.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major-review"]
+    }
+  ]
+}

@@ -47,7 +47,9 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned (ADR-0047), not `latest`, matching the other workflows so the CLI cannot drift between runs.
+          # Bump deliberately. (This workflow is inert under the production-only decision, ADR-0015.)
+          version: 3.2.0
 
       # 1) Database first, expand-only, so the currently-running app keeps working during the rollout.
       - name: Apply migrations to staging (expand)
