@@ -2398,6 +2398,105 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "A bulk action on no selection cannot run",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-empty",
+    "category": "empty-overflow",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "A bulk change touches only the selected records",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-only-intended",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "A bulk party change couples a dated, sourced timeline event",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-change-party-timeline",
+    "category": "happy",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "A party change needs a valid http(s) source and a date",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-change-party-source",
+    "category": "error",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "A published record cannot be bulk-deleted",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-delete-published",
+    "category": "adverse",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "A record already in the target party is skipped",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-change-party-skip",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "A run reports per-record outcomes and offers only failures for retry",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-partial-failure",
+    "category": "concurrency",
+    "quality": "reliability",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "Deleted records are recoverable",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-delete-recoverable",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/bulk-operations.feature",
+    "scenario": "Send to review skips records that are not drafts",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "bulk-send-review",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/channels-editor.feature",
     "scenario": "A channel can be added and removed",
     "domain": "politicians",
