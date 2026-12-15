@@ -25,7 +25,7 @@ import {
 } from "@/services/parties/filterAdminParties";
 import { useAdminParties } from "./useAdminParties";
 import { AdminPartyTable } from "./AdminPartyTable";
-import { PARTY_LIST } from "./messages";
+import { PARTY_LIST, CORRECTIONS } from "./messages";
 
 const PAGE_SIZE = 10;
 
@@ -80,9 +80,14 @@ export function AdminPartyDirectory() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className={cn(titleLarge, "text-foreground")}>{PARTY_LIST.title}</h1>
-        <Button asChild>
-          <Link href="/parties/new">{PARTY_LIST.add}</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline">
+            <Link href="/parties/corrections">{CORRECTIONS.title}</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/parties/new">{PARTY_LIST.add}</Link>
+          </Button>
+        </div>
       </header>
 
       <div className="flex flex-col gap-4">

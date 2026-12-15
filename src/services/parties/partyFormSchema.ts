@@ -21,7 +21,10 @@ import {
 const nullableText = (max: number) => z.string().trim().max(max).nullable();
 const requiredText = (max: number, min = 1) => z.string().trim().min(min).max(max);
 
-const officerSchema = z.object({
+// The nested schemas are also reused by the deep-edit screens (Leadership editor, Sources & verification
+// manager — ADR-0052), so each edge validates against the SAME contract as the Add/Edit form, never a
+// re-typed copy. Exported individually for that reuse.
+export const officerSchema = z.object({
   id: z.string(),
   role: requiredText(120),
   name: nullableText(120),
@@ -30,7 +33,7 @@ const officerSchema = z.object({
   sourceId: z.string().nullable(),
 });
 
-const organSchema = z.object({
+export const organSchema = z.object({
   id: z.string(),
   name: requiredText(120),
   order: z.number().int().min(0),
@@ -61,14 +64,14 @@ const coalitionSchema = z
     path: ["endDate"],
   });
 
-const correctionSchema = z.object({
+export const correctionSchema = z.object({
   id: z.string(),
   at: z.string(),
   note: requiredText(1000),
   by: z.string().nullable(),
 });
 
-const sourceSchema = z.object({
+export const sourceSchema = z.object({
   id: z.string(),
   title: requiredText(200),
   url: z.string().trim().url().max(500).nullable(),

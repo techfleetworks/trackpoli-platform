@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { LEVEL_OF_OPERATION_LABEL } from "@/services/parties/adminPartyTypes";
 import type { AdminPartyRow } from "@/services/parties/adminPartyTypes";
 import { RegistrationStatusTag, SourceStatusTag, CompletenessMeter } from "./AdminPartyBadges";
-import { PARTY_LIST } from "./messages";
+import { PARTY_LIST, PARTY_FORM } from "./messages";
 
 // The admin Party Directory table (Epic 1.5; mirrors `AdminTable`). A semantic <table> so screen readers
 // get header/row/cell relationships for free (universal-accessibility-wcag); scope="col" labels each column.
@@ -40,6 +40,12 @@ function RowMenu({ party }: { party: AdminPartyRow }) {
       <DropdownMenuContent>
         <DropdownMenuItem asChild>
           <Link href={`/parties/${party.slug}/edit`}>{PARTY_LIST.rowMenu.edit}</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={`/parties/${party.slug}/leadership`}>{PARTY_FORM.manage.leadership}</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={`/parties/${party.slug}/sources`}>{PARTY_FORM.manage.sources}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={`/app/parties/${party.slug}`}>{PARTY_LIST.rowMenu.viewPublic}</Link>

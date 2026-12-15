@@ -106,4 +106,126 @@ export const PARTY_FORM = {
     urlLabel: "URL",
     statusLabel: "Status",
   },
+  // Deep-edit entry points surfaced from the directory row menu and the Add/Edit form.
+  manage: {
+    leadership: "Edit leadership",
+    sources: "Manage sources",
+  },
+} as const;
+
+// Leadership editor (Epic 1.5, ADR-0052): officers + party organs for one party.
+export const LEADERSHIP = {
+  title: (name: string) => `${name} — leadership`,
+  backToParty: "Back to party",
+  intro:
+    "Edit the party's officers and its governing organs. Leave a name blank when a seat is vacant or not publicly documented — it is shown as an explicit placeholder, never a guess.",
+  draftNotice:
+    "Saving validates and previews the record. This does not persist yet — party data is imported from INEC later.",
+  officers: {
+    heading: "Officers",
+    empty: "No officers recorded yet.",
+    add: "Add officer",
+    remove: (role: string) => `Remove ${role || "officer"}`,
+    roleLabel: "Role",
+    nameLabel: "Name",
+    nameHint: "Leave blank if the seat is vacant or undocumented.",
+    assumedLabel: "Assumed (as published)",
+    termEndLabel: "Term end (as published)",
+    sourceLabel: "Source",
+    sourceNone: "No source linked",
+  },
+  organs: {
+    heading: "Party organs",
+    description: "The governing bodies, in the order the party lists them.",
+    empty: "No organs recorded yet.",
+    add: "Add organ",
+    remove: (name: string) => `Remove ${name || "organ"}`,
+    nameLabel: "Organ name",
+    moveUp: (name: string) => `Move ${name || "organ"} up`,
+    moveDown: (name: string) => `Move ${name || "organ"} down`,
+  },
+  save: { label: "Save leadership", pending: "Saving…" },
+  cancel: "Cancel",
+  saved: (name: string) => `Leadership for ${name} saved.`,
+  formError: "Fix the highlighted fields and try again.",
+} as const;
+
+// Sources & verification manager (Epic 1.5, ADR-0052): one party's sources, their status, and the
+// append-only correction trail.
+export const SOURCES_MANAGER = {
+  title: (name: string) => `${name} — sources & verification`,
+  backToParty: "Back to party",
+  intro:
+    "Manage the sources every claim-bearing fact cites. 'Verify' stamps today's date and marks the source official; corrections are an append-only audit trail — a note is added, nothing is overwritten.",
+  draftNotice:
+    "Changes validate and preview the record. This does not persist yet — party data is imported from INEC later.",
+  columns: {
+    source: "Source",
+    status: "Status",
+    published: "Published",
+    verified: "Last verified",
+    added: "Added",
+    actions: "Actions",
+  },
+  empty: {
+    title: "No sources yet",
+    body: "Add the first source so claims can cite it.",
+  },
+  add: "Add source",
+  neverVerified: "Never verified",
+  verify: "Verify",
+  verifiedToast: (title: string) => `${title} marked official and verified today.`,
+  addCorrection: "Add correction",
+  correctionHeading: "Correction history",
+  correctionEmpty: "No corrections recorded.",
+  correctionNoteLabel: "What was corrected",
+  correctionByLabel: "Recorded by (optional)",
+  correctionSave: "Record correction",
+  correctionCancel: "Cancel",
+  correctionAddedToast: "Correction recorded.",
+  correctionBy: (by: string | null) => (by ? `by ${by}` : "unattributed"),
+  remove: (title: string) => `Remove ${title || "source"}`,
+  titleLabel: "Title",
+  urlLabel: "URL",
+  statusLabel: "Status",
+  publishedLabel: "Publication date (as published)",
+  save: { label: "Save sources", pending: "Saving…" },
+  cancel: "Cancel",
+  saved: (name: string) => `Sources for ${name} saved.`,
+  formError: "Fix the highlighted fields and try again.",
+} as const;
+
+// Corrections queue (Epic 1.5, ADR-0052): the cross-party work list of sources still needing attention.
+export const CORRECTIONS = {
+  title: "Corrections queue",
+  intro:
+    "Every source across all parties that still needs editorial attention — missing or awaiting review. Clear the queue by verifying each source or recording a correction in its party's sources manager.",
+  filterLabel: "Status",
+  filterAll: "All needing attention",
+  columns: {
+    party: "Party",
+    source: "Source",
+    status: "Status",
+    verified: "Last verified",
+    corrections: "Corrections",
+    actions: "Actions",
+  },
+  manage: "Manage sources",
+  neverVerified: "Never verified",
+  correctionsCount: (n: number) => (n === 1 ? "1 correction" : `${n} corrections`),
+  count: (shown: number, total: number) => `Showing ${shown} of ${total}`,
+  loading: "Loading the corrections queue…",
+  error: {
+    title: "Couldn't load the queue",
+    body: "Something went wrong on our side. Try again in a moment.",
+    retry: "Try again",
+  },
+  empty: {
+    title: "Queue clear",
+    body: "Every source is official. Nothing needs attention right now.",
+  },
+  noResults: {
+    title: "Nothing matches this filter",
+    body: "Try a different status.",
+  },
 } as const;

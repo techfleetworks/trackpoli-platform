@@ -1683,6 +1683,138 @@
     "status": "covered"
   },
   {
+    "feature": "parties/admin-corrections-queue.feature",
+    "scenario": "A clear queue shows an explicit empty state",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "queue-empty",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-corrections-queue.feature",
+    "scenario": "A load failure shows an error state with retry",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "queue-error",
+    "category": "negative",
+    "quality": "reliability",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-corrections-queue.feature",
+    "scenario": "An administrator filters the queue by status",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "queue-filter",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-corrections-queue.feature",
+    "scenario": "Each row links to the party's sources manager",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "queue-route-to-manager",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-corrections-queue.feature",
+    "scenario": "The queue lists exactly the sources that still need attention",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "queue-lists-attention",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-corrections-queue.feature",
+    "scenario": "The queue orders the most urgent gaps first",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "queue-worst-first",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-leadership.feature",
+    "scenario": "An administrator saves valid officers and organs",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "leadership-edit-happy",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-leadership.feature",
+    "scenario": "An officer fact can be linked to one of the party's sources",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "leadership-source-link",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-leadership.feature",
+    "scenario": "An officer left unnamed is stored as an explicit vacant seat",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "leadership-vacant-seat",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-leadership.feature",
+    "scenario": "An officer without a role is blocked and reported inline",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "leadership-role-required",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-leadership.feature",
+    "scenario": "Opening the leadership editor for an unknown party shows the not-found page",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "leadership-unknown-slug",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-leadership.feature",
+    "scenario": "Reordered organs are saved in a dense, canonical order",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "leadership-organ-order",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "parties/admin-party-directory.feature",
     "scenario": "A failed load shows an error state that can be retried",
     "domain": "parties",
@@ -1900,6 +2032,72 @@
     "category": "boundary",
     "quality": "functional",
     "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-sources-verification.feature",
+    "scenario": "A correction is appended to the audit trail and never overwrites prior history",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "sources-correction-append-only",
+    "category": "boundary",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-sources-verification.feature",
+    "scenario": "A correction with an empty note is rejected at the edge",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "sources-correction-note-required",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-sources-verification.feature",
+    "scenario": "A source that was never verified shows an explicit placeholder",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "sources-missing-verified-placeholder",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-sources-verification.feature",
+    "scenario": "A source with a malformed URL is blocked on save",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "sources-bad-url",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-sources-verification.feature",
+    "scenario": "An administrator saves a valid sources list",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "sources-edit-happy",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "parties/admin-sources-verification.feature",
+    "scenario": "Verifying a source stamps the date and marks it official",
+    "domain": "parties",
+    "audience": "administrator",
+    "usecase": "sources-verify",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
     "status": "covered"
   },
   {

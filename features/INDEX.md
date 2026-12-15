@@ -157,6 +157,18 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | ops/security-headers.feature | Only the origins the app actually calls are allowed | ops | anonymous | csp-allowlist | boundary | security | medium | covered |
 | ops/security-headers.feature | Scripts are governed by a per-request nonce, not an inline escape hatch | ops | anonymous | csp-nonce | happy | security | high | covered |
 | ops/security-headers.feature | The CSP ships report-only until staging is confirmed, then enforces by toggle | ops | maintainer | csp-report-only-default | happy | release-safety | medium | covered |
+| parties/admin-corrections-queue.feature | A clear queue shows an explicit empty state | parties | administrator | queue-empty | boundary | functional | medium | covered |
+| parties/admin-corrections-queue.feature | A load failure shows an error state with retry | parties | administrator | queue-error | negative | reliability | medium | covered |
+| parties/admin-corrections-queue.feature | An administrator filters the queue by status | parties | administrator | queue-filter | edge | functional | low | covered |
+| parties/admin-corrections-queue.feature | Each row links to the party's sources manager | parties | administrator | queue-route-to-manager | happy | functional | medium | covered |
+| parties/admin-corrections-queue.feature | The queue lists exactly the sources that still need attention | parties | administrator | queue-lists-attention | happy | functional | high | covered |
+| parties/admin-corrections-queue.feature | The queue orders the most urgent gaps first | parties | administrator | queue-worst-first | edge | functional | medium | covered |
+| parties/admin-leadership.feature | An administrator saves valid officers and organs | parties | administrator | leadership-edit-happy | happy | functional | high | covered |
+| parties/admin-leadership.feature | An officer fact can be linked to one of the party's sources | parties | administrator | leadership-source-link | edge | functional | medium | covered |
+| parties/admin-leadership.feature | An officer left unnamed is stored as an explicit vacant seat | parties | administrator | leadership-vacant-seat | boundary | functional | medium | covered |
+| parties/admin-leadership.feature | An officer without a role is blocked and reported inline | parties | administrator | leadership-role-required | negative | functional | high | covered |
+| parties/admin-leadership.feature | Opening the leadership editor for an unknown party shows the not-found page | parties | administrator | leadership-unknown-slug | negative | functional | low | covered |
+| parties/admin-leadership.feature | Reordered organs are saved in a dense, canonical order | parties | administrator | leadership-organ-order | edge | functional | medium | covered |
 | parties/admin-party-directory.feature | A failed load shows an error state that can be retried | parties | administrator | admin-directory-error-retry | adverse | reliability | medium | covered |
 | parties/admin-party-directory.feature | A filter combination that matches nothing shows a no-results state, not an error | parties | administrator | admin-directory-no-results | negative | functional | medium | covered |
 | parties/admin-party-directory.feature | A row opens the party draft to edit or its public profile to view | parties | administrator | admin-directory-open-record | happy | functional | medium | covered |
@@ -177,6 +189,12 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/admin-party-edit.feature | Optional fields left blank are stored as explicit missing values, not empty text | parties | administrator | party-missing-values-explicit | boundary | functional | medium | covered |
 | parties/admin-party-edit.feature | Saving with required fields missing is blocked and reported inline | parties | administrator | party-add-validation | negative | functional | high | covered |
 | parties/admin-party-edit.feature | The form states that saving does not persist yet | parties | administrator | party-draft-seam-honest | boundary | functional | medium | covered |
+| parties/admin-sources-verification.feature | A correction is appended to the audit trail and never overwrites prior history | parties | administrator | sources-correction-append-only | boundary | compliance | high | covered |
+| parties/admin-sources-verification.feature | A correction with an empty note is rejected at the edge | parties | administrator | sources-correction-note-required | negative | functional | medium | covered |
+| parties/admin-sources-verification.feature | A source that was never verified shows an explicit placeholder | parties | administrator | sources-missing-verified-placeholder | boundary | functional | low | covered |
+| parties/admin-sources-verification.feature | A source with a malformed URL is blocked on save | parties | administrator | sources-bad-url | negative | functional | medium | covered |
+| parties/admin-sources-verification.feature | An administrator saves a valid sources list | parties | administrator | sources-edit-happy | happy | functional | high | covered |
+| parties/admin-sources-verification.feature | Verifying a source stamps the date and marks it official | parties | administrator | sources-verify | happy | functional | high | covered |
 | parties/party-directory.feature | A search that matches nothing shows a helpful empty state, not an error | parties | end-user | directory-search-empty | negative | functional | medium | covered |
 | parties/party-directory.feature | An unknown party slug returns not-found, never a broken page | parties | end-user | directory-unknown-party | negative | functional | low | covered |
 | parties/party-directory.feature | Before go-live the public surface is hidden, never exposed and never bounced to admin sign-in | parties | anonymous | launch-gate-fail-closed | adverse | security | high | covered |
