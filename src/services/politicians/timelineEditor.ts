@@ -17,6 +17,7 @@
 // marker is the shared cross-cutting primitive from politicianTypes (one owner per fact); the UI depends down
 // onto this service, never up.
 
+import { isHttpUrl } from "@/lib/urlSafety";
 import type { FactOrOpinion } from "./politicianTypes";
 // FactOrOpinion is NOT re-exported here: per src/services/AGENTS.md the feature layer imports the shared marker
 // straight from its owner (politicianTypes). The earlier editors re-export it only to preserve pre-existing
@@ -100,17 +101,6 @@ export function emptyTimelineRow(makeId: () => string = defaultId): TimelineRow 
   };
 }
 
-/** Whether a URL is an http(s) URL. Parse-guard (an unparseable string is simply not a source), not an error
- *  swallow: the catch records the unparseable outcome instead of bare-returning. */
-function isHttpUrl(value: string): boolean {
-  let url: URL | undefined;
-  try {
-    url = new URL(value.trim());
-  } catch {
-    url = undefined;
-  }
-  return url !== undefined && (url.protocol === "http:" || url.protocol === "https:");
-}
 
 /**
  * Validate the timeline events. Pure and non-mutating. `whenLabel` (the displayed "when") and `event` (the

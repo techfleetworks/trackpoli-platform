@@ -16,6 +16,7 @@ export type PromiseStatus = "done" | "under_way" | "stuck";
 /** Fact-vs-opinion marker carried by every claim (§2 trust layer, §5). Now a shared domain primitive owned by
  *  politicianTypes (one owner per fact) — re-exported here so existing callers keep their import path. */
 export type { FactOrOpinion } from "./politicianTypes";
+import { isHttpUrl } from "@/lib/urlSafety";
 import type { FactOrOpinion } from "./politicianTypes";
 
 /**
@@ -66,18 +67,6 @@ let idCounter = 0;
 function defaultId(): string {
   idCounter += 1;
   return `promise-${idCounter}`;
-}
-
-/** Whether a URL is an http(s) URL. Parse-guard (an unparseable string is simply not a source), not an error
- *  swallow: the catch records the unparseable outcome instead of bare-returning. */
-function isHttpUrl(value: string): boolean {
-  let url: URL | undefined;
-  try {
-    url = new URL(value.trim());
-  } catch {
-    url = undefined;
-  }
-  return url !== undefined && (url.protocol === "http:" || url.protocol === "https:");
 }
 
 /**

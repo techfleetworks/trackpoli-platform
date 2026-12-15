@@ -2255,6 +2255,61 @@
     "status": "covered"
   },
   {
+    "feature": "platform/url-safety.feature",
+    "scenario": "A dangerous scheme hidden with a tab, newline or control character is still rejected",
+    "domain": "platform",
+    "audience": "anonymous",
+    "usecase": "url-safety-obfuscated-scheme",
+    "category": "adverse",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "platform/url-safety.feature",
+    "scenario": "A non-authority contact scheme is told apart from an authority URL",
+    "domain": "platform",
+    "audience": "administrator",
+    "usecase": "url-safety-contact-handle",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "platform/url-safety.feature",
+    "scenario": "A non-http(s) scheme is rejected by allowlist, with no blocklist needed",
+    "domain": "platform",
+    "audience": "administrator",
+    "usecase": "url-safety-reject-non-http",
+    "category": "negative",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "platform/url-safety.feature",
+    "scenario": "A service may not re-implement URL parsing or a scheme check",
+    "domain": "platform",
+    "audience": "developer",
+    "usecase": "url-safety-single-owner",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "platform/url-safety.feature",
+    "scenario": "An absolute http(s) URL is accepted as a source link",
+    "domain": "platform",
+    "audience": "administrator",
+    "usecase": "url-safety-http-allowlist",
+    "category": "happy",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/channels-editor.feature",
     "scenario": "A channel can be added and removed",
     "domain": "politicians",
@@ -2313,9 +2368,9 @@
     "feature": "politicians/channels-editor.feature",
     "scenario": "An unsafe scheme obfuscated with a tab, newline or control character is still rejected",
     "domain": "politicians",
-    "audience": "attacker",
+    "audience": "anonymous",
     "usecase": "channels-editor-url-obfuscation",
-    "category": "adversarial",
+    "category": "adverse",
     "quality": "security",
     "severity": "high",
     "status": "covered"

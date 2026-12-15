@@ -209,12 +209,17 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
 | parties/party-directory.feature | The public app is released, and can be hidden again, by the launch flag alone | parties | maintainer | launch-gate-kill-switch | edge | release-safety | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
+| platform/url-safety.feature | A dangerous scheme hidden with a tab, newline or control character is still rejected | platform | anonymous | url-safety-obfuscated-scheme | adverse | security | high | covered |
+| platform/url-safety.feature | A non-authority contact scheme is told apart from an authority URL | platform | administrator | url-safety-contact-handle | edge | functional | medium | covered |
+| platform/url-safety.feature | A non-http(s) scheme is rejected by allowlist, with no blocklist needed | platform | administrator | url-safety-reject-non-http | negative | security | high | covered |
+| platform/url-safety.feature | A service may not re-implement URL parsing or a scheme check | platform | developer | url-safety-single-owner | boundary | functional | medium | covered |
+| platform/url-safety.feature | An absolute http(s) URL is accepted as a source link | platform | administrator | url-safety-http-allowlist | happy | security | high | covered |
 | politicians/channels-editor.feature | A channel can be added and removed | politicians | administrator | channels-editor-crud | happy | functional | high | covered |
 | politicians/channels-editor.feature | A channel handle is constrained against unsafe schemes | politicians | administrator | channels-editor-url-safety | negative | security | high | covered |
 | politicians/channels-editor.feature | A channel is blocked from publishing until it has a handle and is verified | politicians | administrator | channels-editor-verified-gate | boundary | functional | high | covered |
 | politicians/channels-editor.feature | A valid save reports the changes are not yet saved, rather than faking a success | politicians | administrator | channels-editor-honest | boundary | functional | high | covered |
 | politicians/channels-editor.feature | A website kind must be a full http(s) URL | politicians | administrator | channels-editor-website-url | negative | functional | high | covered |
-| politicians/channels-editor.feature | An unsafe scheme obfuscated with a tab, newline or control character is still rejected | politicians | attacker | channels-editor-url-obfuscation | adversarial | security | high | covered |
+| politicians/channels-editor.feature | An unsafe scheme obfuscated with a tab, newline or control character is still rejected | politicians | anonymous | channels-editor-url-obfuscation | adverse | security | high | covered |
 | politicians/channels-editor.feature | An unverified channel is held back, never shown as official | politicians | administrator | channels-editor-unverified-held | edge | functional | high | covered |
 | politicians/channels-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | channels-editor-a11y | edge | accessibility | high | covered |
 | politicians/channels-editor.feature | Saving is blocked when a channel has no handle | politicians | administrator | channels-editor-required | negative | functional | high | covered |
