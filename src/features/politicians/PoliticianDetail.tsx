@@ -13,6 +13,7 @@ import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 import { ProfileEditor } from "./ProfileEditor";
 import { PromisesEditor } from "./PromisesEditor";
 import { PositionsEditor } from "./PositionsEditor";
+import { TimelineEditor } from "./TimelineEditor";
 import {
   IDENTITY_SECTIONS,
   POLITICIAN_DETAIL,
@@ -79,6 +80,8 @@ function SectionGroup({
         <TabsContent key={s.key} value={s.key}>
           {s.key === "profile" && record ? (
             <ProfileEditor record={record} />
+          ) : s.key === "timeline" && record ? (
+            <TimelineEditor record={record} />
           ) : s.key === "promises" && record ? (
             <PromisesEditor record={record} />
           ) : s.key === "positions" && record ? (

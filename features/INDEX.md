@@ -262,6 +262,16 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/promises-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | promises-editor-a11y | edge | accessibility | high | covered |
 | politicians/promises-editor.feature | Status definitions are interim and a reason is always captured | politicians | administrator | promises-editor-status-rubric | edge | functional | medium | covered |
 | politicians/promises-editor.feature | The editor starts empty and can add a promise | politicians | administrator | promises-editor-open | happy | functional | high | covered |
+| politicians/timeline-editor.feature | A source without a date does not satisfy the dated-source rule | politicians | administrator | timeline-editor-dated-source | boundary | functional | high | covered |
+| politicians/timeline-editor.feature | A timeline source is constrained to an http or https URL | politicians | administrator | timeline-editor-url-safety | negative | security | medium | covered |
+| politicians/timeline-editor.feature | A valid save reports the changes are not yet saved, rather than faking a success | politicians | administrator | timeline-editor-honest | boundary | functional | high | covered |
+| politicians/timeline-editor.feature | An event can be added and removed | politicians | administrator | timeline-editor-crud | happy | functional | high | covered |
+| politicians/timeline-editor.feature | An event is blocked from publishing until it has a when, an event and a dated source | politicians | administrator | timeline-editor-publish-rules | boundary | functional | high | covered |
+| politicians/timeline-editor.feature | Every event carries a type from the fixed set, including party change | politicians | administrator | timeline-editor-event-types | edge | functional | medium | covered |
+| politicians/timeline-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | timeline-editor-a11y | edge | accessibility | high | covered |
+| politicians/timeline-editor.feature | Saving is blocked when the when or the event is missing | politicians | administrator | timeline-editor-required | negative | functional | high | covered |
+| politicians/timeline-editor.feature | The "worth checking" flag is a reader marker and does not block publishing | politicians | administrator | timeline-editor-worth-checking | edge | functional | high | covered |
+| politicians/timeline-editor.feature | The editor starts empty and can add an event | politicians | administrator | timeline-editor-open | happy | functional | high | covered |
 | records/source-link-safe-fetch.feature | A link that never responds is abandoned | records | administrator | safe-fetch-timeout | adverse | security | high | covered |
 | records/source-link-safe-fetch.feature | A non-https link is refused | records | administrator | safe-fetch-https-only | negative | security | high | covered |
 | records/source-link-safe-fetch.feature | A redirect to a private address is refused even when the first host was public | records | anonymous | safe-fetch-rechecks-redirect-target | adverse | security | critical | covered |
