@@ -13,8 +13,10 @@
  *  whatever rubric lands. "Action is not completion" (Epic 3.1.2): `done` means fulfilled, not merely worked on. */
 export type PromiseStatus = "done" | "under_way" | "stuck";
 
-/** Fact-vs-opinion marker carried by every claim (§2 trust layer, §5). Surfaced in the public trust layer. */
-export type FactOrOpinion = "fact" | "opinion";
+/** Fact-vs-opinion marker carried by every claim (§2 trust layer, §5). Now a shared domain primitive owned by
+ *  politicianTypes (one owner per fact) — re-exported here so existing callers keep their import path. */
+export type { FactOrOpinion } from "./politicianTypes";
+import type { FactOrOpinion } from "./politicianTypes";
 
 /**
  * One promise as the editor edits it. `id` is a client-side row id for this editing session only (the DB id is

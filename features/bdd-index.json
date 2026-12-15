@@ -2519,6 +2519,127 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "A position can be added and removed",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-crud",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "A position is blocked from publishing until it has an issue, a stance and a dated-source quote",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-publish-rules",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "A position marked \"no verified position yet\" is withheld, not published blank",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-no-verified",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "A quote source is constrained to an http or https URL",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-url-safety",
+    "category": "negative",
+    "quality": "security",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "A quote source without a date does not satisfy the dated-source rule",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-dated-source",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "A valid save reports the changes are not yet saved, rather than faking a success",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-honest",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "Every field and control has a visible, associated label and errors are text",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "positions-editor-a11y",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "Every position carries the fact-or-opinion marker",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-fact-opinion",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "Quotes can be added to and removed from a position",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-nested-quotes",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "Saving is blocked when a position has no issue",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-issue-required",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/positions-editor.feature",
+    "scenario": "The editor starts empty and can add a position",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "positions-editor-open",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/profile-editor.feature",
     "scenario": "A valid save reports that the changes are not yet saved, rather than faking a success",
     "domain": "politicians",
