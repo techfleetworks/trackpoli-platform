@@ -2431,6 +2431,138 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A cell that looks like a spreadsheet formula is flagged (CSV injection)",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "csv-import-formula-injection",
+    "category": "adverse",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A clean row that matches nothing is imported as a New draft",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-new",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A clean row that strongly matches an existing record is labelled Update",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-update",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A file missing a required column fails with a clear message",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-missing-column",
+    "category": "error",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A file over the row limit is rejected whole, not processed partway",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-too-many-rows",
+    "category": "empty-overflow",
+    "quality": "reliability",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A pronoun is never guessed from the name",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-pronoun-not-inferred",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A row whose source is not an http(s) URL is flagged",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-flag-bad-source",
+    "category": "negative",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "A row with no primary source is flagged and held back",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-flag-no-source",
+    "category": "negative",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "An ambiguous possible duplicate is flagged for a human, but a strong match is not",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-flag-possible-duplicate",
+    "category": "adverse",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "Committing says plainly that nothing is saved yet",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-not-saved-yet",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "The screen is operable and understandable with assistive technology",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "csv-import-a11y",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/csv-import.feature",
+    "scenario": "Two rows describing the same person in one file are flagged",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "csv-import-flag-within-file-duplicate",
+    "category": "adverse",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/politician-create.feature",
     "scenario": "A likely duplicate is detected before saving and offers a comparison",
     "domain": "politicians",
