@@ -2255,6 +2255,127 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "A channel can be added and removed",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-crud",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "A channel handle is constrained against unsafe schemes",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-url-safety",
+    "category": "negative",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "A channel is blocked from publishing until it has a handle and is verified",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-verified-gate",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "A valid save reports the changes are not yet saved, rather than faking a success",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-honest",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "A website kind must be a full http(s) URL",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-website-url",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "An unsafe scheme obfuscated with a tab, newline or control character is still rejected",
+    "domain": "politicians",
+    "audience": "attacker",
+    "usecase": "channels-editor-url-obfuscation",
+    "category": "adversarial",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "An unverified channel is held back, never shown as official",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-unverified-held",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "Every field and control has a visible, associated label and errors are text",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "channels-editor-a11y",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "Saving is blocked when a channel has no handle",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-required",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "The editor nudges for a how-we-verify note once there is a channel",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-how-we-verify",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/channels-editor.feature",
+    "scenario": "The editor starts empty, with an add control and the how-we-verify block",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "channels-editor-open",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/politician-create.feature",
     "scenario": "A likely duplicate is detected before saving and offers a comparison",
     "domain": "politicians",
