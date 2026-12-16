@@ -307,6 +307,15 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/promises-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | promises-editor-a11y | edge | accessibility | high | covered |
 | politicians/promises-editor.feature | Status definitions are interim and a reason is always captured | politicians | administrator | promises-editor-status-rubric | edge | functional | medium | covered |
 | politicians/promises-editor.feature | The editor starts empty and can add a promise | politicians | administrator | promises-editor-open | happy | functional | high | covered |
+| politicians/public-profile.feature | A citizen opens a published politician's profile | politicians | anonymous | public-profile-view | happy | functional | high | covered |
+| politicians/public-profile.feature | A draft record is not reachable on the public surface | politicians | anonymous | public-profile-draft | negative | security | critical | covered |
+| politicians/public-profile.feature | A source link opens safely in a new tab | politicians | anonymous | public-profile-safe-link | adverse | security | high | covered |
+| politicians/public-profile.feature | A verified-but-held record is not reachable on the public surface | politicians | anonymous | public-profile-unpublished | negative | security | critical | covered |
+| politicians/public-profile.feature | A worth-checking item is shown calmly, not as a verdict | politicians | anonymous | public-profile-worth-checking | edge | compliance | high | covered |
+| politicians/public-profile.feature | Every published claim shows its source | politicians | anonymous | public-profile-sources | happy | compliance | high | covered |
+| politicians/public-profile.feature | Sections are collapsible with no JavaScript | politicians | assistive-tech | public-profile-accordion | happy | accessibility | high | covered |
+| politicians/public-profile.feature | The directory lists published politicians and filters by search | politicians | anonymous | public-directory-search | happy | functional | medium | covered |
+| politicians/public-profile.feature | The directory shows an empty state when nothing matches | politicians | anonymous | public-directory-empty | empty-overflow | functional | low | covered |
 | politicians/reviewer-workspace.feature | A missing dated source blocks verifying | politicians | administrator-manager | review-source-missing | boundary | functional | high | covered |
 | politicians/reviewer-workspace.feature | A review requires a signed-in reviewer whose identity is captured | politicians | administrator-manager | review-identity | permission | security | high | covered |
 | politicians/reviewer-workspace.feature | A reviewer returns a record for correction with a reason | politicians | administrator-manager | review-return | happy | functional | medium | covered |
