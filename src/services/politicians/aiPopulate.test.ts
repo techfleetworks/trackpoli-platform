@@ -28,7 +28,7 @@ const RECORD: PoliticianRecord = {
   sourceCount: 0,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
 };
 
 const proposal = (over: Partial<AiFieldProposal> & Pick<AiFieldProposal, "field">): AiFieldProposal => ({

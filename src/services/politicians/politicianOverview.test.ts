@@ -23,7 +23,7 @@ const CLEAN: PoliticianRecord = {
   sourceCount: 4,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
 };
 
 function make(overrides: Partial<PoliticianRecord>): PoliticianRecord {

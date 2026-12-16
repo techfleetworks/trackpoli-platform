@@ -45,7 +45,7 @@ const RECORD: PoliticianRecord = {
   sourceCount: 3,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
 };
 
 describe("validateProfileDraft", () => {

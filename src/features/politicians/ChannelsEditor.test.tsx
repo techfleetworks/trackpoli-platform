@@ -21,7 +21,7 @@ const RECORD: PoliticianRecord = {
   sourceCount: 0,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
 };
 
 function renderEditor() {

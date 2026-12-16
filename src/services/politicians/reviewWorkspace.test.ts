@@ -29,7 +29,7 @@ const RECORD: PoliticianRecord = {
   sourceCount: 3,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
 };
 
 const record = (over: Partial<PoliticianRecord> = {}): PoliticianRecord => ({ ...RECORD, ...over });

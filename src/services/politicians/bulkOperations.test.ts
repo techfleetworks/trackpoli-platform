@@ -27,7 +27,7 @@ const make = (over: Partial<PoliticianRecord> = {}): PoliticianRecord => ({
   sourceCount: 2,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
   ...over,
 });
 

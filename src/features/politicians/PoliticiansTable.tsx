@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RecordStatusTag } from "@/components/ui/status-tag";
 import { cn } from "@/lib/utils";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
+import { isAiOrigin } from "@/services/politicians/recordOrigin";
 import { POLITICIANS_LIST } from "./politicianListMessages";
 import { BULK_ACTIONS } from "./bulkActionsMessages";
 
@@ -155,7 +156,7 @@ export function PoliticiansTable({
                     >
                       {p.fullName}
                     </Link>
-                    {p.aiPopulated ? (
+                    {isAiOrigin(p.origin) ? (
                       <Marker tone="accent" icon={<Sparkles size={14} />}>
                         {POLITICIANS_LIST.aiPopulated}
                       </Marker>

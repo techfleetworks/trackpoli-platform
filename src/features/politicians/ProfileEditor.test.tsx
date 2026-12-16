@@ -32,7 +32,7 @@ const BASE: PoliticianRecord = {
   sourceCount: 3,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
 };
 
 function renderEditor(overrides: Partial<PoliticianRecord> = {}) {
@@ -104,11 +104,15 @@ describe("ProfileEditor", () => {
     expect(screen.queryByText(PROFILE_EDITOR.pendingWritePath.heading)).not.toBeInTheDocument();
   });
 
-  it("shows the AI-populated badge only when the record was AI-populated", () => {
-    const { unmount } = renderEditor({ aiPopulated: false });
+  it("shows the AI-populated badge only for an AI origin, not for admin or imported", () => {
+    const { unmount } = renderEditor({ origin: "admin" });
     expect(screen.queryByText(PROFILE_EDITOR.aiPopulatedBadge)).not.toBeInTheDocument();
     unmount();
-    renderEditor({ aiPopulated: true });
+    // An imported record is not AI-populated — the badge must read origin === "ai", not "not admin".
+    const imported = renderEditor({ origin: "imported" });
+    expect(screen.queryByText(PROFILE_EDITOR.aiPopulatedBadge)).not.toBeInTheDocument();
+    imported.unmount();
+    renderEditor({ origin: "ai" });
     expect(screen.getByText(PROFILE_EDITOR.aiPopulatedBadge)).toBeInTheDocument();
     expect(screen.getByText(PROFILE_EDITOR.aiPopulatedNote)).toBeInTheDocument();
   });

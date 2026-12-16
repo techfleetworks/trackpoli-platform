@@ -22,7 +22,7 @@ function makeRecord(over: Partial<PoliticianRecord> & Pick<PoliticianRecord, "sl
     sourceCount: 1,
     hasSourceProblem: false,
     missingFields: [],
-    aiPopulated: false,
+    origin: "admin",
     ...over,
   };
 }

@@ -47,10 +47,18 @@ Feature: Profile editor (Epic 6, §4.4)
     And it explains that saving re-enters the record into review via the data write path
 
   @audience:administrator @usecase:profile-editor-ai-badge @category:edge @quality:functional @severity:low
-  Scenario: The AI-populated badge shows only when the record was AI-populated
+  Scenario: The AI-populated badge shows only for an AI origin, not an admin or imported one
     Given an administrator opens the Profile editor
-    Then the AI-populated badge appears only when the record carries AI-populated fields
-    And it states that AI-populated values are drafts and are never published without a human check
+    Then the AI-populated badge appears only when the record's origin is "ai"
+    And a human-entered ("admin") or bulk-imported ("imported") record shows no AI-populated badge
+    And when shown it states that AI-populated values are drafts and are never published without a human check
+
+  @audience:administrator @usecase:profile-editor-origin @category:boundary @quality:functional @severity:medium
+  Scenario: Every record carries a provenance origin of admin, ai, or imported
+    Given a politician record in the admin projection
+    Then it records how its content was sourced as one of "admin", "ai", or "imported"
+    And a value with no explicit origin is treated as human-entered "admin"
+    And the provenance is an origin value, never an AI-or-not boolean, so a bulk import needs no new field
 
   @audience:assistive-tech @usecase:profile-editor-a11y @category:edge @quality:accessibility @severity:high
   Scenario: Every field and trust control has a visible, associated label and errors are text

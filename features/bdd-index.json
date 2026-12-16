@@ -3213,7 +3213,18 @@
   },
   {
     "feature": "politicians/profile-editor.feature",
-    "scenario": "The AI-populated badge shows only when the record was AI-populated",
+    "scenario": "Every record carries a provenance origin of admin, ai, or imported",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-origin",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "The AI-populated badge shows only for an AI origin, not an admin or imported one",
     "domain": "politicians",
     "audience": "administrator",
     "usecase": "profile-editor-ai-badge",
