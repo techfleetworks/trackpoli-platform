@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 import { ProfileEditor } from "./ProfileEditor";
 import { PROFILE_EDITOR, PROFILE_FIELDS } from "./profileEditorMessages";
 import { saveProfileDraft } from "@/services/politicians/profileEditor";
+import { ERROR_SENTENCES } from "./recordErrorMessages";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 
 // Keep the real seam for every test, but allow one test to force the version_conflict arm the component
@@ -85,6 +86,19 @@ describe("ProfileEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: PROFILE_EDITOR.save }));
     expect(await screen.findByText(PROFILE_EDITOR.pendingWritePath.heading)).toBeInTheDocument();
     expect(screen.getByText(PROFILE_EDITOR.pendingWritePath.body)).toBeInTheDocument();
+  });
+
+  it("maps a fixed §8.4 error code to its sentence, never showing the raw code", async () => {
+    vi.mocked(saveProfileDraft).mockResolvedValueOnce({ status: "error", code: "not_authorised" });
+    renderEditor();
+    fireEvent.change(screen.getByLabelText(PROFILE_FIELDS.shortBio.label), {
+      target: { value: "Two-term senator for Anambra Central." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: PROFILE_EDITOR.save }));
+    expect(await screen.findByText(ERROR_SENTENCES.not_authorised)).toBeInTheDocument();
+    // The raw code must never reach the screen.
+    expect(screen.queryByText("not_authorised")).not.toBeInTheDocument();
+    expect(screen.queryByText(PROFILE_EDITOR.pendingWritePath.heading)).not.toBeInTheDocument();
   });
 
   it("surfaces the version-conflict notice when another editor changed the record first", async () => {
