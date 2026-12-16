@@ -15,6 +15,7 @@ import type { PoliticianRecord } from "./politicianTypes";
 export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   {
     slug: "amara-okonkwo",
+    version: 7,
     fullName: "Amara Okonkwo",
     pronoun: "she_her",
     office: "Senator, Anambra Central",
@@ -34,6 +35,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   },
   {
     slug: "bello-danjuma",
+    version: 5,
     fullName: "Bello Danjuma",
     pronoun: "he_him",
     office: "Governor, Kano State",
@@ -54,6 +56,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   },
   {
     slug: "chidinma-eze",
+    version: 2,
     fullName: "Chidinma Eze",
     pronoun: "she_her",
     office: "Member, House of Representatives — Oyo East",
@@ -73,6 +76,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   },
   {
     slug: "taiwo-adeyemi",
+    version: 4,
     fullName: "Taiwo Adeyemi",
     pronoun: "they_them",
     office: "Commissioner for Health, Lagos State",
@@ -92,6 +96,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   },
   {
     slug: "ngozi-ibekwe",
+    version: 1,
     fullName: "Ngozi Ibekwe",
     pronoun: "she_her",
     office: "Chairperson, Nsukka LGA",
@@ -111,6 +116,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   },
   {
     slug: "usman-garba",
+    version: 1,
     fullName: "Usman Garba",
     pronoun: "he_him",
     office: "Senator, Kaduna North",
@@ -128,6 +134,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   },
   {
     slug: "folake-adewale",
+    version: 3,
     fullName: "Folake Adewale",
     pronoun: "she_her",
     office: "Member, Osun State House of Assembly — Osogbo",
@@ -146,6 +153,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
   },
   {
     slug: "emeka-nwosu",
+    version: 2,
     fullName: "Emeka Nwosu",
     pronoun: "he_him",
     office: "Former Member, House of Representatives — Aba North",

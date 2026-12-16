@@ -7,6 +7,7 @@ import type { PoliticianRecord } from "./politicianTypes";
 // condition is isolated at a time (bdd-comprehensive-testing: happy path + each edge in its own case).
 const CLEAN: PoliticianRecord = {
   slug: "clean-record",
+  version: 1,
   fullName: "Test Subject",
   pronoun: "they_them",
   office: "Senator, Example Central",

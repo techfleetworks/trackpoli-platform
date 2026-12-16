@@ -12,6 +12,7 @@ import type { PoliticianRecord } from "./politicianTypes";
 function rec(overrides: Partial<PoliticianRecord>): PoliticianRecord {
   return {
     slug: "x",
+    version: 1,
     fullName: "Amara Okonkwo",
     pronoun: "she_her",
     office: "Senator, Anambra Central",

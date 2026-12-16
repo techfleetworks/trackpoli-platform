@@ -9,6 +9,13 @@
 // service (services AGENTS.md); the UI depends down onto this, never up.
 
 import type { Pronoun, PoliticianLevel, PoliticianRecord } from "./politicianTypes";
+import {
+  hasVersionConflict,
+  nextVersion,
+  versionConflict,
+  type RecordVersion,
+  type VersionConflict,
+} from "./recordVersion";
 
 /** The editable profile fields. Party is edited through the change-party flow (§6a), not here, so it is not
  *  in this set; photo upload is its own surface. These are the identity + bio fields §4.4 governs. */
@@ -50,7 +57,15 @@ export type ProfileFieldErrors = Partial<Record<ProfileFieldKey, string>>;
  *  so the swap needs no caller change ("every failure recovers, retries or reports" — services AGENTS.md). */
 export type SaveProfileResult =
   | { readonly status: "invalid"; readonly errors: ProfileFieldErrors }
-  | { readonly status: "write-path-pending"; readonly input: ProfileDraftInput }
+  | VersionConflict
+  | {
+      readonly status: "write-path-pending";
+      readonly input: ProfileDraftInput;
+      /** The version this save was made against (the version the screen read). */
+      readonly baseVersion: RecordVersion;
+      /** The version a successful write will store (baseVersion + 1). */
+      readonly nextVersion: RecordVersion;
+    }
   | { readonly status: "error"; readonly message: string };
 
 /** Required identity fields — these structurally identify the record, so they can never be "unavailable" and
@@ -103,16 +118,30 @@ export function isPublishReady(key: ProfileFieldKey, input: ProfileDraftInput): 
 
 /**
  * Save a profile draft. Async from day one so the Phase 2 DB implementation changes no call site. Validates,
- * and on a clean pass returns `write-path-pending` WITHOUT persisting — saving the change-set to Supabase (which
- * re-enters the record into awaiting_review per §1) is the Phase 2 write path. It never claims a save occurred.
+ * applies the optimistic-locking rule, and on a clean pass returns `write-path-pending` WITHOUT persisting —
+ * saving the change-set to Supabase (which re-enters the record into awaiting_review per §1) is the Phase 2
+ * write path. It never claims a save occurred.
+ *
+ * `baseVersion` is the version the screen read (`record.version`). `latestVersion` is what the store holds
+ * now; it defaults to `baseVersion`, so a single-editor flow never conflicts. The Phase 2 body fetches the
+ * real latest and passes it here — a mismatch returns `version_conflict` (ADR-0067, the §8.4 code) and
+ * nothing is overwritten. Only the fetch + write is deferred; the stale-save rule is enforced now.
  */
-export async function saveProfileDraft(input: ProfileDraftInput): Promise<SaveProfileResult> {
+export async function saveProfileDraft(
+  input: ProfileDraftInput,
+  baseVersion: RecordVersion,
+  latestVersion: RecordVersion = baseVersion,
+): Promise<SaveProfileResult> {
   const errors = validateProfileDraft(input);
   if (Object.keys(errors).length > 0) {
     return { status: "invalid", errors };
   }
-  // Validated. Persistence is deferred to the Phase 2 write path (re-enters awaiting_review, writes audit_log).
-  return { status: "write-path-pending", input };
+  if (hasVersionConflict(baseVersion, latestVersion)) {
+    return versionConflict(baseVersion, latestVersion);
+  }
+  // Validated and not stale. Persistence (write the change-set at version nextVersion, re-enter
+  // awaiting_review, write audit_log) is the Phase 2 write path.
+  return { status: "write-path-pending", input, baseVersion, nextVersion: nextVersion(baseVersion) };
 }
 
 /** Seed an editable draft from the record the detail page resolved. The list projection carries the identity
