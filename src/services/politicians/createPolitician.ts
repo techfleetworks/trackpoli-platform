@@ -2,6 +2,7 @@ import { isHttpUrl } from "@/lib/urlSafety";
 import { findLikelyDuplicates, type DuplicateMatch } from "./duplicateDetection";
 import { listPoliticians } from "./listPoliticians";
 import type { PoliticianLevel, Pronoun } from "./politicianTypes";
+import type { ErrorCode } from "./recordErrorCodes";
 
 // The create-politician write seam + its validation (§4.2, acceptance 6.2). Pure validation (unit-testable in
 // Node) plus the single async entry point the form calls to create a draft. Like the read seam (ADR-0052,
@@ -35,13 +36,17 @@ export type CreateFieldErrors = Partial<Record<keyof CreatePoliticianInput, stri
  * The `error` arm is part of the seam's contract from day one even though today's fixtures body cannot fail:
  * when the Phase 2 Supabase implementation replaces the body, a write/network failure returns `error` and the
  * caller already handles it — so the swap needs no caller change ("every failure recovers, retries or reports"
- * — services AGENTS.md). The form also catches a thrown rejection as a backstop.
+ * — services AGENTS.md). It carries a closed §8.4 `ErrorCode` (ADR-0066 G6 / ADR-0069) — not ad-hoc prose —
+ * that the feature layer maps to a sentence; a create/write failure is `not_authorised`, `required_fields_missing`,
+ * or `not_found` from the `create_*` family. The `duplicate` arm stays its OWN arm (like `version_conflict`),
+ * not an `error` code, because it carries the matched records the compare panel needs. The form also catches a
+ * thrown rejection as a backstop, shown as a neutral sentence (never coerced into a specific code).
  */
 export type CreateResult =
   | { readonly status: "invalid"; readonly errors: CreateFieldErrors }
   | { readonly status: "duplicate"; readonly matches: readonly DuplicateMatch[] }
   | { readonly status: "write-path-pending"; readonly input: CreatePoliticianInput }
-  | { readonly status: "error"; readonly message: string };
+  | { readonly status: "error"; readonly code: ErrorCode };
 
 /**
  * Validate the create input. Pure and non-mutating. Required: full_name, office, level, constituency, state,

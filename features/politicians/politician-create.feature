@@ -63,3 +63,11 @@ Feature: Create politician + duplicate detection (Epic 6, §4.2 / §4.9)
     Given an administrator opens the Create politician form
     Then each input has a visible label associated with it
     And a submit error is conveyed as text linked to its field, not by colour alone
+
+  @audience:administrator @usecase:politician-create-error-code @category:error @quality:functional @severity:high
+  Scenario: A write-path failure shows the shared sentence for its §8.4 code, never a raw code
+    Given the create write path fails with the error code "not_authorised"
+    When the failure is shown to the administrator
+    Then the administrator sees the shared sentence mapped from that code
+    And the raw code is never shown
+    And the submit button is re-enabled
