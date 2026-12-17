@@ -30,7 +30,8 @@ export const REVIEW_WORKSPACE = {
     invalidNote: "Give a reason when returning or rejecting a record.",
     invalidStatus: "Only a record awaiting review can be reviewed.",
     invalidReviewer: "A signed-in reviewer is required.",
-    errorPrefix: "That review could not be recorded: ",
+    // Unexpected thrown failure (not a known §8.4 outcome): a neutral sentence, never a specific code's sentence.
+    unexpected: "The review could not be recorded. Please try again.",
   },
 } as const;
 

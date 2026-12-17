@@ -338,6 +338,8 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/reviewer-workspace.feature | A review requires a signed-in reviewer whose identity is captured | politicians | administrator-manager | review-identity | permission | security | high | covered |
 | politicians/reviewer-workspace.feature | A reviewer returns a record for correction with a reason | politicians | administrator-manager | review-return | happy | functional | medium | covered |
 | politicians/reviewer-workspace.feature | A reviewer verifies a clean record, moving it to verified (not published) | politicians | administrator-manager | review-verify | happy | functional | critical | covered |
+| politicians/reviewer-workspace.feature | A write-path failure shows the shared sentence for its §8.4 code, never a raw code | politicians | administrator-manager | review-error-code | error | functional | high | covered |
+| politicians/reviewer-workspace.feature | An unexpected failure shows a neutral message, not a fabricated code | politicians | administrator-manager | review-unexpected | adverse | reliability | medium | covered |
 | politicians/reviewer-workspace.feature | An unresolved source conflict blocks verifying | politicians | administrator-manager | review-conflict | adverse | compliance | critical | covered |
 | politicians/reviewer-workspace.feature | Only a record awaiting review can be reviewed | politicians | administrator-manager | review-wrong-status | negative | functional | medium | covered |
 | politicians/reviewer-workspace.feature | Returning a record for correction requires a reason | politicians | administrator-manager | review-return-reason | error | functional | medium | covered |

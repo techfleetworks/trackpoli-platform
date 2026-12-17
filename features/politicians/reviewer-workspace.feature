@@ -62,3 +62,17 @@ Feature: Reviewer workspace and verification checklist (Epic 6, §4.12)
     Given a reviewer records any decision
     Then the workspace reports that nothing is saved yet
     And it states that verifying never publishes a record
+
+  @audience:administrator-manager @usecase:review-error-code @category:error @quality:functional @severity:high
+  Scenario: A write-path failure shows the shared sentence for its §8.4 code, never a raw code
+    Given the review write path fails with the error code "not_authorised"
+    When the failure is shown to the reviewer
+    Then the reviewer sees the shared sentence mapped from that code
+    And the raw code is never shown
+
+  @audience:administrator-manager @usecase:review-unexpected @category:adverse @quality:reliability @severity:medium
+  Scenario: An unexpected failure shows a neutral message, not a fabricated code
+    Given the review submission throws an unexpected error
+    When the failure is shown to the reviewer
+    Then the reviewer sees a neutral "could not be recorded" message
+    And no specific §8.4 code is claimed

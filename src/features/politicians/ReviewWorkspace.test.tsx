@@ -1,8 +1,10 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 
 import { ReviewWorkspace } from "./ReviewWorkspace";
 import { REVIEW_WORKSPACE, REVIEW_CHECKLIST_COPY } from "./reviewWorkspaceMessages";
+import { ERROR_SENTENCES } from "./recordErrorMessages";
+import * as reviewService from "@/services/politicians/reviewWorkspace";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 
 const BASE: PoliticianRecord = {
@@ -103,6 +105,31 @@ describe("ReviewWorkspace", () => {
     const status = await screen.findByRole("status");
     expect(status.textContent).toMatch(/needs_correction/);
     expect(status.textContent).toMatch(/Nothing is saved yet/i);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("maps an error-arm §8.4 code to its shared sentence — never shows a raw code", async () => {
+    // The pure function never raises `error`; the Phase 2 write path will. Mock it to prove the UI resolves
+    // a closed §8.4 code through the shared code→sentence table (ADR-0069), not ad-hoc prose.
+    vi.spyOn(reviewService, "submitReview").mockResolvedValue({ status: "error", code: "not_authorised" });
+    renderWorkspace([record()]);
+    fireEvent.change(screen.getByLabelText(REVIEW_WORKSPACE.noteLabel), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: REVIEW_WORKSPACE.decisions.needsCorrection }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe(ERROR_SENTENCES.not_authorised);
+    expect(alert.textContent).not.toMatch(/not_authorised/);
+  });
+
+  it("shows a neutral sentence on an unexpected throw — never coerces it into a specific code", async () => {
+    vi.spyOn(reviewService, "submitReview").mockRejectedValue(new Error("network down"));
+    renderWorkspace([record()]);
+    fireEvent.change(screen.getByLabelText(REVIEW_WORKSPACE.noteLabel), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: REVIEW_WORKSPACE.decisions.needsCorrection }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe(REVIEW_WORKSPACE.result.unexpected);
   });
 
   it("lets the reviewer switch records in the queue", () => {

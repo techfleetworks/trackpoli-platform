@@ -1,4 +1,5 @@
 import type { PoliticianRecord, RecordStatus } from "./politicianTypes";
+import type { ErrorCode } from "./recordErrorCodes";
 
 // Reviewer workspace seam (Epic 6 / ADMIN_BUILD_SPEC §4.12, acceptance 6.6). The reviewer works a verification
 // CHECKLIST and records one of three decisions — Verify / Needs correction / Reject — with their identity
@@ -136,7 +137,7 @@ export interface RecordedReview {
 export type SubmitReviewResult =
   | { readonly status: "invalid"; readonly errors: ReviewErrors }
   | { readonly status: "write-path-pending"; readonly review: RecordedReview }
-  | { readonly status: "error"; readonly message: string };
+  | { readonly status: "error"; readonly code: ErrorCode };
 
 /**
  * Submit a review decision for a record. Validates and, on a clean pass, returns `write-path-pending` WITHOUT
@@ -149,7 +150,9 @@ export type SubmitReviewResult =
  *  - `needs_correction` / `rejected` require a note (you do not bounce a record back with no reason).
  * On success the result carries the resulting status, which can never be `published` — verifying does not make
  * a record public (a separate human publish step does). Persistence (the `reviews` row + the status change +
- * the audit log) is the Phase 2 write path; `error` is its failure arm.
+ * the audit log) is the Phase 2 write path; `error` is its failure arm, carrying a closed §8.4 `ErrorCode`
+ * (ADR-0066 G6 / ADR-0069) — not ad-hoc prose — that the feature layer maps to a sentence. The pure function
+ * today only produces `invalid` / `write-path-pending`; the Phase 2 body raises the §8.4 codes through `error`.
  */
 export async function submitReview(record: PoliticianRecord, input: ReviewInput): Promise<SubmitReviewResult> {
   const errors: ReviewErrors = {};
