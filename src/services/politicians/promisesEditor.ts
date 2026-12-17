@@ -18,6 +18,7 @@ export type PromiseStatus = "done" | "under_way" | "stuck";
 export type { FactOrOpinion } from "./politicianTypes";
 import { isHttpUrl } from "@/lib/urlSafety";
 import type { FactOrOpinion } from "./politicianTypes";
+import type { ErrorCode } from "./recordErrorCodes";
 
 /**
  * One promise as the editor edits it. `id` is a client-side row id for this editing session only (the DB id is
@@ -44,7 +45,9 @@ export type PromisesErrors = Readonly<Record<string, PromiseRowErrors>>;
 export type SavePromisesResult =
   | { readonly status: "invalid"; readonly errors: PromisesErrors }
   | { readonly status: "write-path-pending"; readonly rows: readonly PromiseRow[] }
-  | { readonly status: "error"; readonly message: string };
+  // The write/transition failure arm carries a closed §8.4 `ErrorCode` (ADR-0066 G6 / ADR-0069) — not ad-hoc
+  // prose — mapped to a sentence by the feature layer. Per-field problems stay in the `invalid` arm above.
+  | { readonly status: "error"; readonly code: ErrorCode };
 
 /** A fresh, empty promise row with a generated client id. Defaults: under_way (neutral, not a claim of success),
  *  fact (the common case; the editor can switch to opinion), not unavailable. Pure apart from the id source,

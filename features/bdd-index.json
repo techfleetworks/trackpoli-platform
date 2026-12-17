@@ -3378,6 +3378,17 @@
   },
   {
     "feature": "politicians/promises-editor.feature",
+    "scenario": "A write-path failure shows the shared sentence for its §8.4 code, never a raw code",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-error-code",
+    "category": "error",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
     "scenario": "Every field and control has a visible, associated label and errors are text",
     "domain": "politicians",
     "audience": "assistive-tech",
