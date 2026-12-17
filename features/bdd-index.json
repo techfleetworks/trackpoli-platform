@@ -3498,6 +3498,138 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "A clean verified record is published (deferred write), moving it to published",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-happy",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "A hard block prevents publishing",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-block",
+    "category": "adverse",
+    "quality": "compliance",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "A record that is not verified cannot be published",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-verify-first",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "A record that was never published has nothing to discard to",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "discard-no-live",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "A stale version is refused so a concurrent change is not overwritten",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-conflict",
+    "category": "concurrency",
+    "quality": "reliability",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "A verified record with no dated source is blocked from publishing",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-source-missing",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "Acknowledging the warning allows the AI-populated record to be published",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-ai-ack",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "An AI-populated record must be acknowledged by a human before publishing",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-ai-warning",
+    "category": "edge",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "Discarding unpublished edits reverts a record to its live version",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "discard-happy",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "Only a published record can be unpublished",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "unpublish-only-published",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "Publishing requires a signed-in publisher whose identity is captured",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "publish-identity",
+    "category": "permission",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/publish-workspace.feature",
+    "scenario": "Unpublishing a live record requires a reason",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "unpublish-reason",
+    "category": "error",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/reviewer-workspace.feature",
     "scenario": "A missing dated source blocks verifying",
     "domain": "politicians",

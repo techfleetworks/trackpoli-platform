@@ -322,6 +322,18 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/public-profile.feature | Sections are collapsible with no JavaScript | politicians | assistive-tech | public-profile-accordion | happy | accessibility | high | covered |
 | politicians/public-profile.feature | The directory lists published politicians and filters by search | politicians | anonymous | public-directory-search | happy | functional | medium | covered |
 | politicians/public-profile.feature | The directory shows an empty state when nothing matches | politicians | anonymous | public-directory-empty | empty-overflow | functional | low | covered |
+| politicians/publish-workspace.feature | A clean verified record is published (deferred write), moving it to published | politicians | administrator-manager | publish-happy | happy | functional | critical | covered |
+| politicians/publish-workspace.feature | A hard block prevents publishing | politicians | administrator-manager | publish-block | adverse | compliance | critical | covered |
+| politicians/publish-workspace.feature | A record that is not verified cannot be published | politicians | administrator-manager | publish-verify-first | negative | functional | critical | covered |
+| politicians/publish-workspace.feature | A record that was never published has nothing to discard to | politicians | administrator-manager | discard-no-live | boundary | functional | medium | covered |
+| politicians/publish-workspace.feature | A stale version is refused so a concurrent change is not overwritten | politicians | administrator-manager | publish-conflict | concurrency | reliability | critical | covered |
+| politicians/publish-workspace.feature | A verified record with no dated source is blocked from publishing | politicians | administrator-manager | publish-source-missing | boundary | functional | high | covered |
+| politicians/publish-workspace.feature | Acknowledging the warning allows the AI-populated record to be published | politicians | administrator-manager | publish-ai-ack | happy | functional | medium | covered |
+| politicians/publish-workspace.feature | An AI-populated record must be acknowledged by a human before publishing | politicians | administrator-manager | publish-ai-warning | edge | compliance | high | covered |
+| politicians/publish-workspace.feature | Discarding unpublished edits reverts a record to its live version | politicians | administrator-manager | discard-happy | happy | functional | medium | covered |
+| politicians/publish-workspace.feature | Only a published record can be unpublished | politicians | administrator-manager | unpublish-only-published | negative | functional | high | covered |
+| politicians/publish-workspace.feature | Publishing requires a signed-in publisher whose identity is captured | politicians | administrator-manager | publish-identity | permission | security | high | covered |
+| politicians/publish-workspace.feature | Unpublishing a live record requires a reason | politicians | administrator-manager | unpublish-reason | error | functional | medium | covered |
 | politicians/reviewer-workspace.feature | A missing dated source blocks verifying | politicians | administrator-manager | review-source-missing | boundary | functional | high | covered |
 | politicians/reviewer-workspace.feature | A review requires a signed-in reviewer whose identity is captured | politicians | administrator-manager | review-identity | permission | security | high | covered |
 | politicians/reviewer-workspace.feature | A reviewer returns a record for correction with a reason | politicians | administrator-manager | review-return | happy | functional | medium | covered |
