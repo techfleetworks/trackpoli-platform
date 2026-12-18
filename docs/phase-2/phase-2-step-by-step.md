@@ -241,3 +241,5 @@ The single divergence (origin naming) is held pending the DB enum / Giuliana. No
   Recorded the Phase 3-ahead-of-Phase 2 alignment finding and the error-vocabulary match.
 - **2026-12-18** — Added §7 consistency audit (ascending TP2-01…12). One divergence found (origin enum
   `ai` vs `ai_populated`), held pending the landed DB enum / Giuliana per decision; no code changed.
+- **2026-12-18** — Added companion [`phase-2-remediation.md`](./phase-2-remediation.md): per-ticket
+  plan to clear each ⬜ box (DoD / do-now / blocked-on), the two gates, and the fastest unblocked wins.
