@@ -193,6 +193,51 @@ with her answer before TP2 execution begins.
 
 ---
 
-## 6. Changelog
+## 7. Consistency audit — built work vs the TP2 contract (2026-12-18)
+
+The built work lives on the `feat/g6…` stack (not `main`) and is the **Phase 3 politician** record
+type sitting on the shared Phase 2 contract. So the only things that *can* be inconsistent with TP2
+are the shared-contract modules; those were checked against every ticket.
+
+| Ticket | Surface built? | Verdict |
+|---|---|---|
+| TP2-01 records/lifecycle SQL | ⬜ (main stops at `012`) | n/a — nothing to contradict; seams defer (`write-path-pending`) |
+| TP2-02 Parties list + errors.ts + create | ⬜ (politicians equivalent exists) | ⚠️ error vocab **content matches exactly** but lives at `src/services/politicians/recordErrorCodes.ts` + `…/recordErrorMessages.ts`, not the ticket's `src/lib/records/errors.ts` |
+| TP2-03 edit / optimistic locking / history | ⬜ (ProfileEditor exists) | ✅ `recordVersion.ts` matches: +1 per content/status change, not on ticks/flags, `version_conflict` on stale, conflict arm carries base+latest |
+| TP2-04 Sources | ⬜ | n/a — unbuilt |
+| TP2-05 citations / manifestos / limits.ts (300) | ⬜ | n/a — no citation editor / 300·500 constant yet (this ticket adds them) |
+| TP2-06 tags / migration 017 | ⬜ | n/a — unbuilt |
+| TP2-07 submit / review | ⬜ (ReviewWorkspace exists) | ✅ verify≠publish distinct; `awaiting_review→verified`; **no self-verify / verifier≠author guard** (contract forbids one) |
+| TP2-08 publish + checklist | ⬜ (PublishWorkspace exists) | ✅ codes consistent. Politician checklist carries an **AI-populated "needs human review"** row not in the Parties/Sources checklist — a Phase 3 superset, not a conflict |
+| TP2-09 change published safely | ⬜ | n/a — unbuilt |
+| TP2-10 delete / restore / purge | ⬜ | n/a — unbuilt |
+| TP2-11 source health / link-check | ⬜ | n/a — unbuilt |
+| TP2-12 harden / observe | ⬜ | n/a — closing wave |
+| Six-status set (cross-cutting) | ✅ | ✅ `RecordStatus` = the six statuses (order differs, values identical) |
+
+### The one real inconsistency — origin enum naming *(held, not fixed)*
+- **Code / ADR-0068:** `recordOrigin.ts` → `"admin" | "ai" | "imported"`.
+- **Plan / ticket prose:** TP2-05 rule 9 + ADR-0051 say "admin, **`ai_populated`** or imported"; TP2-01
+  enum `value_origin`.
+- **Cannot be resolved from the repo:** the `value_origin` enum SQL is not landed (it's in the unlanded
+  harness migration 013), so the DB's literal value is unknown here.
+- **Decision (2026-12-18):** **held for Giuliana / the landed DB enum.** Not renamed — changing
+  `ai`→`ai_populated` across ~8 files would contradict committed **ADR-0068**, and would itself be the
+  bug if the DB enum is in fact `ai`. Confirm the canonical literal against the landed `value_origin`
+  enum (or with Giuliana) before any change. Usages today: `recordOrigin.ts`, `profileEditor.ts`,
+  `publishWorkspace.ts`, `politicians.fixtures.ts`, and their tests.
+
+### Not inconsistencies (just unbuilt or deliberate supersets)
+- Error-vocab location (`politicians/` vs `src/lib/records/errors.ts`) — resolve when TP2-02 lands the
+  shared framework; see §1 decision 2.
+- No citation claim/passage limits yet — TP2-05 adds `limits.ts`.
+- Publish checklist's AI-populated row — Phase 3 (politician) addition, outside the Parties/Sources set.
+
+**Net:** nothing in the built work *contradicts* the TP2 contract on the surfaces it actually touches.
+The single divergence (origin naming) is held pending the DB enum / Giuliana. No code was changed.
+
+## 8. Changelog
 - **2026-12-18** — Created from the 12 Notion TP2 tickets (fetched same day) + a working-tree audit.
   Recorded the Phase 3-ahead-of-Phase 2 alignment finding and the error-vocabulary match.
+- **2026-12-18** — Added §7 consistency audit (ascending TP2-01…12). One divergence found (origin enum
+  `ai` vs `ai_populated`), held pending the landed DB enum / Giuliana per decision; no code changed.
