@@ -2255,6 +2255,72 @@
     "status": "covered"
   },
   {
+    "feature": "records/source-link-safe-fetch.feature",
+    "scenario": "A link that never responds is abandoned",
+    "domain": "records",
+    "audience": "administrator",
+    "usecase": "safe-fetch-timeout",
+    "category": "adverse",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "records/source-link-safe-fetch.feature",
+    "scenario": "A non-https link is refused",
+    "domain": "records",
+    "audience": "administrator",
+    "usecase": "safe-fetch-https-only",
+    "category": "negative",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "records/source-link-safe-fetch.feature",
+    "scenario": "A redirect to a private address is refused even when the first host was public",
+    "domain": "records",
+    "audience": "anonymous",
+    "usecase": "safe-fetch-rechecks-redirect-target",
+    "category": "adverse",
+    "quality": "security",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "records/source-link-safe-fetch.feature",
+    "scenario": "A Source URL that resolves to a private address is refused and never fetched",
+    "domain": "records",
+    "audience": "anonymous",
+    "usecase": "safe-fetch-blocks-private-address",
+    "category": "adverse",
+    "quality": "security",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "records/source-link-safe-fetch.feature",
+    "scenario": "Redirects are followed up to the cap and then refused",
+    "domain": "records",
+    "audience": "administrator",
+    "usecase": "safe-fetch-redirect-budget",
+    "category": "boundary",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "records/source-link-safe-fetch.feature",
+    "scenario": "The check sends no cookies and a fixed user agent",
+    "domain": "records",
+    "audience": "administrator",
+    "usecase": "safe-fetch-no-credentials",
+    "category": "happy",
+    "quality": "security",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "settings/profile-and-security.feature",
     "scenario": "A Google-only account has no password to change",
     "domain": "settings",
