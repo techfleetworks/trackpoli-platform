@@ -125,6 +125,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | design-system/theme.feature | Brand colour text pairs meet WCAG AAA contrast | design-system | assistive-tech | brand-contrast | happy | accessibility | high | covered |
 | design-system/theme.feature | Dark mode flips the semantic roles without changing components | design-system | administrator | brand-theme-dark | happy | functional | low | covered |
 | design-system/theme.feature | The application uses the Bold Pines brand colours in light mode | design-system | administrator | brand-theme | happy | functional | medium | covered |
+| ops/ag-grid-enterprise-guard.feature | Activating an Enterprise licence key fails the gate | ops | maintainer | ag-grid-license-key-blocked | edge | release-safety | high | covered |
+| ops/ag-grid-enterprise-guard.feature | AG Grid Community imports pass the gate | ops | maintainer | ag-grid-community-allowed | happy | release-safety | medium | covered |
+| ops/ag-grid-enterprise-guard.feature | An AG Grid Enterprise import fails the gate loud | ops | maintainer | ag-grid-enterprise-import-blocked | adverse | release-safety | high | covered |
+| ops/ag-grid-enterprise-guard.feature | The guard is the sole detector of an Enterprise import | ops | maintainer | ag-grid-guard-is-load-bearing | edge | release-safety | high | covered |
 | ops/ci-supabase-start.feature | A healthy start brings the stack up from a clean slate | ops | maintainer | ci-supabase-start-clean | happy | release-safety | high | covered |
 | ops/ci-supabase-start.feature | A persistent start failure is bounded and fails loud | ops | maintainer | ci-supabase-start-bounded | boundary | release-safety | high | covered |
 | ops/ci-supabase-start.feature | A transient port-bind failure self-heals instead of failing the job | ops | maintainer | ci-supabase-start-heals | adverse | release-safety | high | covered |

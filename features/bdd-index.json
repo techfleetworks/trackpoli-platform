@@ -1331,6 +1331,50 @@
     "status": "covered"
   },
   {
+    "feature": "ops/ag-grid-enterprise-guard.feature",
+    "scenario": "Activating an Enterprise licence key fails the gate",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ag-grid-license-key-blocked",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ag-grid-enterprise-guard.feature",
+    "scenario": "AG Grid Community imports pass the gate",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ag-grid-community-allowed",
+    "category": "happy",
+    "quality": "release-safety",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ag-grid-enterprise-guard.feature",
+    "scenario": "An AG Grid Enterprise import fails the gate loud",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ag-grid-enterprise-import-blocked",
+    "category": "adverse",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "ops/ag-grid-enterprise-guard.feature",
+    "scenario": "The guard is the sole detector of an Enterprise import",
+    "domain": "ops",
+    "audience": "maintainer",
+    "usecase": "ag-grid-guard-is-load-bearing",
+    "category": "edge",
+    "quality": "release-safety",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "ops/ci-supabase-start.feature",
     "scenario": "A healthy start brings the stack up from a clean slate",
     "domain": "ops",
