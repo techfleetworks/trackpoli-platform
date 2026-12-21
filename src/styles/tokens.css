@@ -1,7 +1,7 @@
 /* TrackPoli design tokens — the ONE home for colour (decisions.md / P1-12). No colour literal lives
    outside this file. Brand: "Bold Pines", ported verbatim from the Figma design system
    (file 4ktuHgniF8G2HU4Ovzj6gi): palette primitives, the Light/Dark semantic mapping, radius, and the
-   font families. ADR-0018 applies this brand + Light/Dark + the Mulish/Figtree/Geist Mono type scale; it
+   font families. ADR-0026 applies this brand + Light/Dark + the Mulish/Figtree/Geist Mono type scale; it
    supersedes the GRAYSCALE values of ADR-0006 while keeping ADR-0011's token-swap architecture (shadcn
    semantic vars map onto these tokens, so a theme change is a value swap, never a component change). */
 :root {
@@ -21,7 +21,7 @@
   --tp-font-body: var(--font-figtree), system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
   --tp-font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* === Responsive type scale (ADR-0018) — 20px base (1rem = 20px via the responsive root in
+  /* === Responsive type scale (ADR-0026) — 20px base (1rem = 20px via the responsive root in
      globals.css, chosen for accessibility). rem for size, unitless line-height, em for tracking. === */
   --text-display: 3rem;    --leading-display: 1.05; --tracking-display: -0.02em;
   --text-h1: 2.25rem;      --leading-h1: 1.1;       --tracking-h1: -0.02em;
@@ -53,7 +53,7 @@
   --destructive-foreground: var(--tp-mist);
   /* Figma decision: ALL component strokes are Dark Pine Translucent (overrides the Sage/Slate border
      role). Honest limit: on the Dark-Pine dark background this border is near-invisible; a light dark-mode
-     fallback is a tracked follow-up (ADR-0018 Consequences). */
+     fallback is a tracked follow-up (ADR-0026 Consequences). */
   --border: var(--tp-dark-pine-translucent);
   --input: var(--tp-dark-pine-translucent);
   --ring: var(--tp-pine);
@@ -96,7 +96,7 @@
   --md-elevation-card: 0px 8px 24px 0px rgba(0, 0, 0, 0.12);
 
   /* --- Type scale (MD3 sizes, kept for the hand-built screens) — now rendered in Figtree via
-     --md-font-family below instead of Roboto (ADR-0018). --- */
+     --md-font-family below instead of Roboto (ADR-0026). --- */
   --md-font-family: var(--tp-font-body);
 
   --md-title-medium-size: 16px;
