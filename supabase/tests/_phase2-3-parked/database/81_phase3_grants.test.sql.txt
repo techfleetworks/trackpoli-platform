@@ -1,0 +1,45 @@
+-- Phase 3: who may call which function, and the new tables are closed to direct writes.
+begin;
+select plan(67);
+
+select is(has_function_privilege(r, f, 'execute'), (r = 'service_role'), r || ' on ' || f)
+from (values ('anon'), ('authenticated'), ('service_role')) as roles (r)
+cross join (values
+  ('public.audit_entry_hash(public.activity_events,bigint,text)'), ('public.audit_seal(integer)'), ('public.audit_verify(bigint)'),
+  ('public.audit_record_run(boolean,bigint,bigint,bigint,text,date,boolean)'), ('public.audit_export_day(date)'),
+  ('public.register_device(uuid,text,text,text)'), ('public.prune_known_devices()')
+) as fns (f);
+
+select is(has_function_privilege(r, f, 'execute'), (r in ('authenticated', 'service_role')), r || ' on ' || f)
+from (values ('anon'), ('authenticated'), ('service_role')) as roles (r)
+cross join (values
+  ('public.create_politician(jsonb)'), ('public.save_row(uuid,integer,text,uuid,jsonb)'), ('public.remove_row(uuid,integer,text,uuid)'),
+  ('public.error_summary(timestamptz)'), ('public.request_trace(uuid)')
+) as fns (f);
+
+select is(has_function_privilege(r, f, 'execute'), false, r || ' on internal helper ' || f)
+from (values ('anon'), ('authenticated')) as roles (r)
+cross join (values ('public.rec_name(uuid)'), ('public.rec_fields(uuid)'), ('public.rec_rows(uuid)')) as fns (f);
+
+select is(tests.run(who, 'aal2', stmt), 'err:42501', who || ': ' || stmt)
+from (values ('abe'), ('mia')) as p (who)
+cross join (values
+  ($$insert into public.politicians (record_id, full_name) values (gen_random_uuid(), 'x')$$),
+  ($$update public.politicians set full_name = 'x'$$),
+  ($$delete from public.politicians$$),
+  ($$update public.politician_roles set title = 'x'$$),
+  ($$delete from public.party_memberships$$),
+  ($$update public.politician_education set institution = 'x'$$),
+  ($$delete from public.politician_social_accounts$$),
+  ($$insert into public.audit_integrity_runs (entries_checked, unsealed, ok) values (0, 0, true)$$),
+  ($$update public.audit_integrity_runs set ok = false$$),
+  ($$insert into public.known_devices (admin_id, device_hash, label) values ('{me}', repeat('a', 64), 'x')$$),
+  ($$update public.activity_events set summary = 'x'$$),
+  ($$update public.activity_events set chain_seq = 1$$)
+) as s (stmt);
+
+-- the permission to seal is not something a caller can switch on
+select is(tests.run('service', 'aal2', $$select set_config('trackpoli.seal', 'on', true); update public.activity_events set summary = 'x'$$), 'err:P0001', 'switching the seal flag on does not allow changing an entry');
+
+select * from finish();
+rollback;
