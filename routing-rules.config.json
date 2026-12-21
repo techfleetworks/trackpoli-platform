@@ -35,5 +35,12 @@
       ]
     }
   ],
-  "waivers": []
+  "waivers": [
+    {
+      "rule": "auth-change-needs-security-scenario",
+      "reason": "Cosmetic Bold Pines brand change to the auth shell (AuthCard) presentation only: pine page background plus text-free, aria-hidden coral accents (a card-top bar and a mark dot). No change to authentication logic, sessions, input handling, access control, or data flow, so no @security scenario applies. Scope proven by the diff (colour classNames only) and AuthCardtest asserting every coral element is aria-hidden and text-free.",
+      "approvedBy": "aseidlitz-27",
+      "expires": "2027-06-09"
+    }
+  ]
 }
