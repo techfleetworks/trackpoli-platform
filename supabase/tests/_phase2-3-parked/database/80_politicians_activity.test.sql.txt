@@ -1,0 +1,305 @@
+-- Phase 3 as pgTAP: Politicians (rows, checklist, publish, discard, delete), access, the audit hash chain,
+-- visibility of the Activity screen's data, and known devices. A port of tests-phase3.sql (the psql script in section 8.9),
+-- on the seed people: Mia (a1) = the script's manager, Abe (b1) = its administrator, Dee (d1) = its deactivated person.
+-- It needs a database owner who may set session_replication_role (the tamper checks switch the guard triggers off).
+begin;
+select plan(162);
+
+-- the script expects an empty audit log and error log at the start (the seed wrote a few entries)
+set session_replication_role = replica;
+delete from public.activity_events;
+delete from public.operational_events;
+set session_replication_role = origin;
+
+\set abe '''{"sub":"00000000-0000-4000-8000-0000000000b1","aal":"aal2"}'''
+\set abe1 '''{"sub":"00000000-0000-4000-8000-0000000000b1","aal":"aal1"}'''
+\set dee '''{"sub":"00000000-0000-4000-8000-0000000000d1","aal":"aal2"}'''
+\set mia '''{"sub":"00000000-0000-4000-8000-0000000000a1","aal":"aal2"}'''
+-- ===================== A. Politician record, fields, rows =====================
+set role authenticated; select set_config('request.jwt.claims', :abe, false);
+select public.create_politician('{"full_name":"Ada Obi","date_of_birth":"1970-05-01","gender":"female"}') as pol \gset
+select public.create_politician('{"full_name":"Bayo Lawal"}') as pol2 \gset
+select public.create_party('{"name":"Party A"}') as pa \gset
+select public.create_party('{"name":"Party B"}') as pb \gset
+select public.create_source('{"name":"Gazette","original_url":"https://ex.org/g","source_type":"official_document"}') as s1 \gset
+select public.create_source('{"name":"Bio page","original_url":"https://ex.org/b","source_type":"news_article"}') as s2 \gset
+select tests.zz_chk('politician starts as draft v1', (select status::text||version::text from public.records where id=:'pol'),'draft1');
+select tests.zz_chk('direct insert politicians denied', tests.zz_ex($$insert into public.politicians(record_id,full_name) values (gen_random_uuid(),'x')$$) like 'permission denied%','true');
+select tests.zz_chk('direct insert roles denied', tests.zz_ex(format($$insert into public.politician_roles(politician_id,title) values (%L,'x')$$,:'pol')) like 'permission denied%','true');
+select tests.zz_chk('direct update memberships denied', tests.zz_ex($$update public.party_memberships set start_date=null$$) like 'permission denied%','true');
+select tests.zz_chk('create requires full name', tests.zz_ex($$select public.create_politician('{"preferred_name":"x"}')$$) like '%full_name%','true');
+select tests.zz_chk('save fields v2', public.save_record(:'pol',tests.zz_v(:'pol'),'{"biography":"Senator for Lagos"}')::text,'2');
+select tests.zz_chk('unknown field refused', tests.zz_ex(format($$select public.save_record(%1$L,tests.zz_v(%1$L),'{"status":"x"}')$$,:'pol')),'unknown_field');
+select tests.zz_chk('stale version conflict', tests.zz_ex(format($$select public.save_record(%L,99,'{"biography":"y"}')$$,:'pol')),'version_conflict');
+select tests.zz_chk('birth date before 1900 refused', tests.zz_ex(format($$select public.save_record(%1$L,tests.zz_v(%1$L),'{"date_of_birth":"1800-01-01"}')$$,:'pol')) like '%date_of_birth%','true');
+select tests.zz_chk('bad photo link refused', tests.zz_ex(format($$select public.save_record(%1$L,tests.zz_v(%1$L),'{"photo_url":"ftp://x"}')$$,:'pol')) like '%photo_url%','true');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'role',null,'{"title":"Senator","institution":"Senate","level":"federal","start_date":"2019-06-01","is_main":true}') ->> 'row_id' as r1 \gset
+select tests.zz_chk('role added, version +1', tests.zz_v(:'pol')::text,'3');
+select tests.zz_chk('role main flag set', (select is_main::text from public.politician_roles where id=:'r1'),'true');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'role',null,'{"title":"Minister","start_date":"2015-01-01","end_date":"2019-05-31","is_main":true}') ->> 'row_id' as r2 \gset
+select tests.zz_chk('new main role takes the flag', (select count(*)::text||(select is_main::text from public.politician_roles where id=:'r2') from public.politician_roles where politician_id=:'pol' and is_main),'1true');
+select tests.zz_chk('end before start refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'role',null,'{"title":"X","start_date":"2020-01-01","end_date":"2019-01-01"}')$$,:'pol')) like '%violates check constraint%','true');
+select tests.zz_chk('unknown role field refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'role',null,'{"title":"X","salary":1}')$$,:'pol')),'unknown_field');
+select tests.zz_chk('unknown row kind refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'hobby',null,'{}')$$,:'pol')),'unknown_field');
+select tests.zz_chk('stale row save conflicts', tests.zz_ex(format($$select public.save_row(%L,99,'role',null,'{"title":"X"}')$$,:'pol')),'version_conflict');
+select tests.zz_chk('row save on a party refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'role',null,'{"title":"X"}')$$,:'pa')),'unknown_field');
+select tests.zz_chk('membership to unknown party refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'membership',null,jsonb_build_object('party_id',gen_random_uuid()))$$,:'pol')),'party_required');
+select tests.zz_chk('membership needs a party', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'membership',null,'{"start_date":"2010-01-01"}')$$,:'pol')),'party_required');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'membership',null,jsonb_build_object('party_id',:'pa'::uuid,'start_date','2010-01-01')) ->> 'row_id' as m1 \gset
+select tests.zz_chk('membership added open', (select (end_date is null)::text from public.party_memberships where id=:'m1'),'true');
+select public.save_row(:'pol2',tests.zz_v(:'pol2'),'role',null,'{"title":"Governor"}') ->> 'row_id' as other_row \gset
+select tests.zz_chk('row of another politician not found', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'role',%2$L,'{"title":"Hijack"}')$$,:'pol',:'other_row')),'not_found');
+select tests.zz_chk('role update changes title', (public.save_row(:'pol',tests.zz_v(:'pol'),'role',:'r2','{"title":"Minister of Works"}') ->> 'version')::text, tests.zz_v(:'pol')::text);
+select tests.zz_chk('role update kept other fields', (select title||start_date::text from public.politician_roles where id=:'r2'),'Minister of Works2015-01-01');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'education',null,'{"institution":"University of Lagos","qualification":"BSc","start_year":1988,"end_year":1992}') ->> 'row_id' as e1 \gset
+select tests.zz_chk('education end before start refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'education',null,'{"institution":"X","start_year":2000,"end_year":1999}')$$,:'pol')) like '%violates check constraint%','true');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'social_account',null,'{"platform":"x","handle":"@adaobi","profile_url":"https://x.com/adaobi"}') ->> 'row_id' as a1 \gset
+select tests.zz_chk('social account defaults to official', (select account_type::text from public.politician_social_accounts where id=:'a1'),'official');
+select tests.zz_chk('same handle twice refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'social_account',null,'{"platform":"x","handle":"@AdaObi"}')$$,:'pol')) like '%duplicate key%','true');
+select tests.zz_chk('personal account type refused', tests.zz_ex(format($$select public.save_row(%1$L,tests.zz_v(%1$L),'social_account',null,'{"platform":"x","handle":"@a2","account_type":"personal"}')$$,:'pol')) like '%account_type%','true');
+select tests.zz_chk('row history written', (select count(*) from public.record_history where record_id=:'pol' and change_kind='field' and field_key='roles')::text,'4');
+select tests.zz_chk('main role change is in history', (select count(*) from public.record_history where record_id=:'pol' and field_key='roles' and old_value ->> 'is_main'='true' and new_value ->> 'is_main'='false')::text,'1');
+-- row citations
+select tests.zz_chk('row citation needs a real row', tests.zz_ex(format($$select public.add_citation(%1$L,tests.zz_v(%1$L),'row',null,gen_random_uuid(),%2$L,'x')$$,:'pol',:'s1')),'not_found');
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'row',null,:'r1'::uuid,:'s1','Elected 2019') as c_r1 \gset
+select tests.zz_chk('row citation stored', (select count(*) from public.citations where record_id=:'pol' and row_ref=:'r1')::text,'1');
+-- remove a row removes its citations
+select public.save_row(:'pol',tests.zz_v(:'pol'),'education',null,'{"institution":"Temp College"}') ->> 'row_id' as e2 \gset
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'row',null,:'e2'::uuid,:'s1','Studied there');
+select public.remove_row(:'pol',tests.zz_v(:'pol'),'education',:'e2');
+select tests.zz_chk('removed row is gone', (select count(*) from public.politician_education where id=:'e2')::text,'0');
+select tests.zz_chk('its citations are gone', (select count(*) from public.citations where row_ref=:'e2')::text,'0');
+select tests.zz_chk('remove unknown row not found', tests.zz_ex(format($$select public.remove_row(%1$L,tests.zz_v(%1$L),'education',gen_random_uuid())$$,:'pol')),'not_found');
+select tests.zz_chk('remove row stale conflicts', tests.zz_ex(format($$select public.remove_row(%L,99,'education',%L)$$,:'pol',:'e1')),'version_conflict');
+-- Must tick and rows
+select tests.zz_chk('unticked list', array_to_string(public.unticked_fields(:'pol'),','),'date_of_birth,full_name,memberships,roles');
+select public.submit_for_review(:'pol',tests.zz_v(:'pol'));
+select public.tick_field(:'pol',tests.zz_v(:'pol'),k) from unnest(array['full_name','date_of_birth','roles','memberships']) k;
+select tests.zz_chk('all ticked', array_length(public.unticked_fields(:'pol'),1) is null,'true');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'role',null,'{"title":"Chairman","start_date":"2022-01-01"}') ->> 'row_id' as r3 \gset
+select tests.zz_chk('a new role voids the roles tick', array_to_string(public.unticked_fields(:'pol'),','),'roles');
+select tests.zz_chk('other ticks stay valid', (select count(*) from public.field_ticks where record_id=:'pol')::text,'4');
+select tests.zz_chk('education change keeps ticks', (select (public.save_row(:'pol',tests.zz_v(:'pol'),'education',:'e1','{"field_of_study":"Law"}') ->> 'version') is not null)::text,'true');
+select tests.zz_chk('still only roles unticked', array_to_string(public.unticked_fields(:'pol'),','),'roles');
+select public.remove_row(:'pol',tests.zz_v(:'pol'),'role',:'r3');
+select tests.zz_chk('removing the new role restores the old hash', array_to_string(public.unticked_fields(:'pol'),','),'');
+-- ===================== B. Checklist, publish, discard, delete =====================
+select tests.zz_chk('checklist: not verified', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'code'='not_verified'),'true');
+select tests.zz_chk('checklist: four kinds of row without source', (select count(*) from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'code'='row_source_missing')::text,'4');
+select tests.zz_chk('checklist: date of birth and gender need sources', (select count(*) from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'code'='source_missing')::text,'2');
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'field','date_of_birth',null,:'s1','Born 1 May 1970');
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'field','gender',null,:'s1','Stated in her official biography');
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'row',null,:'r2'::uuid,:'s1','Minister 2015 to 2019');
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'row',null,:'m1'::uuid,:'s2','Joined Party A');
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'row',null,:'e1'::uuid,:'s2','Degree');
+select public.add_citation(:'pol',tests.zz_v(:'pol'),'row',null,:'a1'::uuid,:'s2','Official account');
+select tests.zz_chk('citations did not void ticks', array_to_string(public.unticked_fields(:'pol'),','),'');
+select tests.zz_chk('self verify allowed', (select status::text from public.records where id=:'pol'),'awaiting_review');
+select public.verify_record(:'pol',tests.zz_v(:'pol'));
+select tests.zz_chk('checklist has no blocks now', (select count(*) from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'level'='block')::text,'0');
+select tests.zz_chk('checklist warnings', (select string_agg(e->>'code',',' order by e->>'code') from jsonb_array_elements(public.publish_checklist(:'pol')) e),'optional_empty,party_not_public,single_source');
+select tests.zz_chk('publish needs the warnings acknowledged', tests.zz_ex(format($$select public.publish_record(%1$L,tests.zz_v(%1$L),'{optional_empty}')$$,:'pol')),'warning_not_acknowledged');
+select public.publish_record(:'pol',tests.zz_v(:'pol'),'{optional_empty,party_not_public,single_source}');
+select tests.zz_chk('published with a live snapshot', (select count(*) from public.published_snapshots where record_id=:'pol' and unpublished_at is null)::text,'1');
+select tests.zz_chk('snapshot holds the roles', (select jsonb_array_length(data->'rows'->'roles') from public.published_snapshots where record_id=:'pol' and unpublished_at is null)::text,'2');
+select tests.zz_chk('snapshot rows keep their ids', (select (data->'rows'->'roles') @> jsonb_build_array(jsonb_build_object('id',:'r1')) from public.published_snapshots where record_id=:'pol' and unpublished_at is null),'true');
+select tests.zz_chk('snapshot holds all four row kinds', (select (jsonb_array_length(data->'rows'->'memberships')+jsonb_array_length(data->'rows'->'education')+jsonb_array_length(data->'rows'->'social_accounts'))::text from public.published_snapshots where record_id=:'pol' and unpublished_at is null),'3');
+-- edit a published politician
+select public.save_row(:'pol',tests.zz_v(:'pol'),'role',:'r2','{"title":"Minister (acting)"}');
+select tests.zz_chk('edit after publish reopens', (select status::text from public.records where id=:'pol'),'awaiting_review');
+select tests.zz_chk('live snapshot untouched', (select (data->'rows'->'roles') @> jsonb_build_array(jsonb_build_object('title','Minister of Works')) from public.published_snapshots where record_id=:'pol' and unpublished_at is null),'true');
+select tests.zz_chk('checklist names the changed rows', (select e->'changed_fields' @> '"roles"' from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'code'='replaces_live'),'true');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'education',null,'{"institution":"Short course"}') ->> 'row_id' as e3 \gset
+select public.remove_row(:'pol',tests.zz_v(:'pol'),'education',:'e1');
+select public.discard_changes(:'pol',tests.zz_v(:'pol'));
+select tests.zz_chk('discard returns to published', (select status::text from public.records where id=:'pol'),'published');
+select tests.zz_chk('discard restored the role', (select title from public.politician_roles where id=:'r2'),'Minister of Works');
+select tests.zz_chk('discard restored the removed row with its id', (select count(*) from public.politician_education where id=:'e1')::text,'1');
+select tests.zz_chk('discard removed the added row', (select count(*) from public.politician_education where id=:'e3')::text,'0');
+select tests.zz_chk('discard restored the citations', (select count(*) from public.citations where record_id=:'pol')::text,'7');
+select tests.zz_chk('discard keeps the main role', (select id::text from public.politician_roles where politician_id=:'pol' and is_main),:'r2');
+-- delete and restore
+select tests.zz_chk('cannot delete a published politician', tests.zz_ex(format($$select public.delete_record(%1$L,tests.zz_v(%1$L))$$,:'pol')),'record_is_published');
+select public.unpublish_record(:'pol',tests.zz_v(:'pol'),'Withdrawn for a check');
+select tests.zz_chk('unpublish returns to verified', (select status::text from public.records where id=:'pol'),'verified');
+select tests.zz_chk('cannot delete a party that has members', tests.zz_ex(format($$select public.delete_record(%1$L,tests.zz_v(%1$L))$$,:'pa')),'record_is_cited');
+select public.delete_record(:'pol',tests.zz_v(:'pol'));
+select tests.zz_chk('deleted politician hidden', (select count(*) from public.politicians where record_id=:'pol')::text,'0');
+select tests.zz_chk('deleted politician rows hidden', (select count(*) from public.politician_roles where politician_id=:'pol')::text,'0');
+select tests.zz_chk('recently deleted shows the name', (select name from public.recently_deleted() where id=:'pol'),'Ada Obi');
+select tests.zz_chk('party still protected by a deleted member', tests.zz_ex(format($$select public.delete_record(%1$L,tests.zz_v(%1$L))$$,:'pa')),'record_is_cited');
+select public.restore_record(:'pol');
+select tests.zz_chk('restore returns the previous status', (select status::text from public.records where id=:'pol'),'verified');
+select tests.zz_chk('restore keeps every row', (select (select count(*) from public.politician_roles where politician_id=:'pol')||'/'||(select count(*) from public.party_memberships where politician_id=:'pol')||'/'||(select count(*) from public.politician_education where politician_id=:'pol')||'/'||(select count(*) from public.politician_social_accounts where politician_id=:'pol')),'2/1/1/1');
+-- current party, overlap
+select public.save_row(:'pol',tests.zz_v(:'pol'),'membership',null,jsonb_build_object('party_id',:'pb'::uuid,'start_date','2020-01-01')) ->> 'row_id' as m2 \gset
+select tests.zz_chk('current party is the latest open membership', (select party_id::text from public.politician_current_party where politician_id=:'pol'),:'pb');
+select tests.zz_chk('overlap warns', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'code'='overlapping_membership'),'true');
+select public.save_row(:'pol',tests.zz_v(:'pol'),'membership',:'m1','{"end_date":"2019-12-31"}');
+select tests.zz_chk('no overlap after closing the first', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'code'='overlapping_membership'),'false');
+select tests.zz_chk('current party after closing', (select party_id::text from public.politician_current_party where politician_id=:'pol'),:'pb');
+select tests.zz_chk('new membership needs a source', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'pol')) e where e->>'code'='row_source_missing' and e->>'field'='memberships'),'true');
+select tests.zz_chk('party with members warns on its own checklist', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'pa')) e where e->>'code'='has_members'),'true');
+-- duplicates
+select public.create_politician('{"full_name":"ada obi","date_of_birth":"1970-05-01"}') as dup1 \gset
+select public.create_politician('{"full_name":"Ada Obi","date_of_birth":"1980-01-01"}') as dup2 \gset
+select tests.zz_chk('exact duplicate blocks', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'dup1')) e where e->>'code'='duplicate' and e->>'level'='block'),'true');
+select tests.zz_chk('near duplicate warns', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'dup2')) e where e->>'code'='near_duplicate' and e->>'level'='warning'),'true');
+select tests.zz_chk('near duplicate does not block', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'dup2')) e where e->>'code'='duplicate'),'false');
+select tests.zz_chk('no source at all blocks', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'dup2')) e where e->>'code'='no_source'),'true');
+select tests.zz_chk('submit needs full name only', public.submit_for_review(:'dup2',tests.zz_v(:'dup2'))::text, tests.zz_v(:'dup2')::text);
+-- membership to a draft party
+select public.create_party('{"name":"Party C"}') as pc \gset
+select public.save_row(:'dup1',tests.zz_v(:'dup1'),'membership',null,jsonb_build_object('party_id',:'pc'::uuid)) ->> 'row_id' as m3 \gset
+select tests.zz_chk('membership to a draft party is accepted', (select count(*) from public.party_memberships where id=:'m3')::text,'1');
+select tests.zz_chk('party not published warns', exists(select 1 from jsonb_array_elements(public.publish_checklist(:'dup1')) e where e->>'code'='party_not_public'),'true');
+-- source replace re-points row citations
+select public.create_source('{"name":"Gazette 2","original_url":"https://ex.org/g2","source_type":"official_document"}') as s3 \gset
+select tests.zz_chk('used-by lists the politician', (select string_agg(distinct name||':'||type::text,',') from public.source_used_by(:'s1') where record_id=:'pol'),'Ada Obi:politician');
+select tests.zz_chk('replace reports records changed', public.source_replace(:'s1',:'s3','Newer copy')::text,'1');
+select tests.zz_chk('row citations re-pointed', (select count(*) from public.citations where record_id=:'pol' and source_id=:'s3')::text,'4');
+select tests.zz_chk('no citation left on the old source', (select count(*) from public.citations where record_id=:'pol' and source_id=:'s1')::text,'0');
+-- ===================== C. Access =====================
+select set_config('request.jwt.claims', :abe1, false);
+select tests.zz_chk('aal1 cannot create a politician', tests.zz_ex($$select public.create_politician('{"full_name":"Zed"}')$$),'not_authorised');
+select tests.zz_chk('aal1 reads no politicians', (select count(*) from public.politicians)::text,'0');
+select set_config('request.jwt.claims', :dee, false);
+select tests.zz_chk('deactivated cannot save a row', tests.zz_ex(format($$select public.save_row(%L,1,'role',null,'{"title":"x"}')$$,:'pol')) <> 'ok','true');
+select tests.zz_chk('deactivated reads no politicians', (select count(*) from public.politicians)::text,'0');
+reset role; set role anon;
+select tests.zz_chk('anon cannot call save_row', tests.zz_ex($$select public.save_row(gen_random_uuid(),1,'role',null,'{}')$$) like 'permission denied%','true');
+select tests.zz_chk('anon cannot read the feed', tests.zz_ex($$select count(*) from public.activity_feed$$) like 'permission denied%','true');
+reset role; set role authenticated; select set_config('request.jwt.claims', :abe, false);
+select tests.zz_chk('helper rec_fields not callable', tests.zz_ex($$select public.rec_fields(gen_random_uuid())$$) like 'permission denied%','true');
+select tests.zz_chk('audit_seal not callable by administrators', tests.zz_ex($$select public.audit_seal()$$) like 'permission denied%','true');
+select tests.zz_chk('audit_verify not callable by administrators', tests.zz_ex($$select * from public.audit_verify()$$) like 'permission denied%','true');
+select tests.zz_chk('register_device not callable by administrators', tests.zz_ex($$select public.register_device(gen_random_uuid(),'h','l','NG')$$) like 'permission denied%','true');
+-- ===================== D. Audit chain =====================
+reset role;
+set role service_role; select tests.zz_chk('service role can verify', (select ok::text from public.audit_verify()),'true'); reset role;
+select tests.zz_chk('events start unsealed', (select count(*) from public.activity_events where chain_seq is null) > 0,'true');
+select tests.zz_chk('before sealing the feed says unsealed', (select count(*) from public.activity_events where chain_seq is not null)::text,'0');
+select public.audit_seal(10) as sealed1 \gset
+select tests.zz_chk('seal honours the limit', :'sealed1','10');
+select public.audit_seal() as sealed2 \gset
+select tests.zz_chk('seal takes the rest', (select count(*) from public.activity_events where chain_seq is null)::text,'0');
+select tests.zz_chk('a second seal finds nothing', public.audit_seal()::text,'0');
+select tests.zz_chk('chain is contiguous', (select (max(chain_seq)-min(chain_seq)+1 = count(*))::text from public.activity_events),'true');
+select tests.zz_chk('first entry has no previous hash', (select prev_hash is null from public.activity_events where chain_seq=1),'true');
+select tests.zz_chk('verify passes', (select ok::text from public.audit_verify()),'true');
+select tests.zz_chk('verify counts all entries', (select entries_checked from public.audit_verify())::text, (select count(*)::text from public.activity_events));
+select public.audit_record_run(true,(select count(*) from public.activity_events),0,null,null,current_date,true) as run1 \gset
+select tests.zz_chk('anchor stored', (select last_seq from public.audit_integrity_runs where id=:'run1') = (select max(chain_seq) from public.activity_events),'true');
+select tests.zz_chk('integrity runs are append only', tests.zz_ex(format($$update public.audit_integrity_runs set ok=false where id=%L$$,:'run1')) like '%append%' or tests.zz_ex(format($$update public.audit_integrity_runs set ok=false where id=%L$$,:'run1')) like 'permission%','true');
+select tests.zz_chk('sealed rows cannot be changed', tests.zz_ex($$update public.activity_events set summary='x' where chain_seq=1$$) <> 'ok','true');
+select tests.zz_chk('rows cannot be deleted', tests.zz_ex($$delete from public.activity_events where chain_seq=1$$) <> 'ok','true');
+select tests.zz_chk('table cannot be truncated', tests.zz_ex($$truncate public.activity_events$$) <> 'ok','true');
+select tests.zz_chk('seal update must not change content', tests.zz_ex($$select set_config('trackpoli.seal','on',false); update public.activity_events set summary='x' where chain_seq=1$$) <> 'ok','true');
+select set_config('trackpoli.seal','off',false);
+-- new entries after sealing
+reset role; set role authenticated; select set_config('request.jwt.claims', :abe, false);
+select public.save_record(:'pol2',tests.zz_v(:'pol2'),'{"full_name":"Bayo Lawal"}');
+select public.submit_for_review(:'pol2',tests.zz_v(:'pol2'));
+reset role;
+select tests.zz_chk('new event is unsealed', (select count(*) from public.activity_events where chain_seq is null and subject_id=:'pol2')>0,'true');
+select tests.zz_chk('verify reports unsealed count', (select unsealed>0 from public.audit_verify()),'true');
+select tests.zz_chk('verify still ok with unsealed', (select ok from public.audit_verify()),'true');
+select tests.zz_chk('seal continues the chain', public.audit_seal()>0,'true');
+select tests.zz_chk('verify ok after continue', (select ok from public.audit_verify()),'true');
+-- export
+select tests.zz_chk('export returns sealed rows for today', (select count(*)>0 from public.audit_export_day(current_date)),'true');
+-- tamper (superuser, triggers bypassed)
+reset role;
+select summary as orig5 from public.activity_events where chain_seq=5 \gset
+set session_replication_role = replica;
+update public.activity_events set summary='tampered' where chain_seq=5;
+set session_replication_role = origin;
+select tests.zz_chk('tamper detected as hash_mismatch', (select reason||':'||first_bad_seq from public.audit_verify()),'hash_mismatch:5');
+select tests.zz_chk('verify from a later entry ignores earlier damage', (select ok::text from public.audit_verify(6)),'true');
+reset role;
+set session_replication_role = replica;
+update public.activity_events set summary=:'orig5' where chain_seq=5;
+set session_replication_role = origin;
+select tests.zz_chk('restored entry verifies again', (select ok::text from public.audit_verify()),'true');
+-- gap, anchor and broken link: each is done inside a savepoint that is rolled back; the answer is kept in a psql
+-- variable first, because pgTAP's own record of a check would be rolled back with it
+reset role;
+savepoint sp_gap;
+set local session_replication_role = replica;
+delete from public.activity_events where chain_seq=7;
+set local session_replication_role = origin;
+select reason||':'||first_bad_seq as r_gap from public.audit_verify() \gset
+rollback to savepoint sp_gap;
+select tests.zz_chk('deleted entry detected as gap', :'r_gap','gap:8');
+savepoint sp_anchor;
+set local session_replication_role = replica;
+update public.audit_integrity_runs set last_hash='x' where id=:'run1';
+set local session_replication_role = origin;
+select reason as r_anchor from public.audit_verify() \gset
+select public.audit_record_run(false,10,0,(select first_bad_seq from public.audit_verify()),'anchor_mismatch',current_date,true);
+select count(*)::text as r_crit from public.operational_events where error_code='chain_broken' and severity='critical' \gset
+rollback to savepoint sp_anchor;
+select tests.zz_chk('anchor mismatch detected', :'r_anchor','anchor_mismatch');
+select tests.zz_chk('failed run logs a critical error', :'r_crit','1');
+select tests.zz_chk('rolled back: chain verifies', (select ok::text from public.audit_verify()),'true');
+-- broken link: swap prev_hash of one entry, hash recomputed so only the link is wrong
+savepoint sp_link;
+set local session_replication_role = replica;
+update public.activity_events e set prev_hash='deadbeef', row_hash=public.audit_entry_hash(e, e.chain_seq, 'deadbeef') where chain_seq=9;
+set local session_replication_role = origin;
+select reason||':'||first_bad_seq as r_link from public.audit_verify() \gset
+rollback to savepoint sp_link;
+select tests.zz_chk('broken link detected', :'r_link','broken_link:9');
+-- ===================== E. Visibility =====================
+reset role;
+select gen_random_uuid() as req \gset
+select public.log_event('00000000-0000-4000-8000-0000000000b1','politician.test','politician',:'pol','Test entry','{}','10.1.2.3',:'req'::uuid);
+select public.log_event('00000000-0000-4000-8000-0000000000a1','admin.role_changed','admin','00000000-0000-4000-8000-0000000000b1','Role changed','{}','10.9.9.9',null);
+select public.log_event('00000000-0000-4000-8000-0000000000a1','admin.role_changed','admin','00000000-0000-4000-8000-0000000000d1','Role changed','{}','10.9.9.9',null);
+select public.log_event('00000000-0000-4000-8000-0000000000a1','session.sign_in','admin','00000000-0000-4000-8000-0000000000a1','Sign-in','{}','10.9.9.9',null);
+select public.log_error('error','edge_function','politicians','save_failed','boom',500,12,:'req'::uuid);
+select public.audit_seal();
+set role authenticated; select set_config('request.jwt.claims', :abe, false);
+select tests.zz_chk('administrator sees record events', (select count(*)>0 from public.activity_feed where subject_type='politician'),'true');
+select tests.zz_chk('administrator sees only the role change about themself', (select count(*) from public.activity_feed where action='admin.role_changed')::text,'1');
+select tests.zz_chk('administrator does not see another person''s sign-in', (select count(*) from public.activity_feed where action='session.sign_in' and actor_id='00000000-0000-4000-8000-0000000000a1')::text,'0');
+select tests.zz_chk('administrator sees no IP', (select count(*) from public.activity_feed where ip is not null)::text,'0');
+select tests.zz_chk('administrator sees no e-mail', (select count(*) from public.activity_feed where actor_email is not null)::text,'0');
+select tests.zz_chk('administrator sees no errors', (select count(*) from public.operational_events)::text,'0');
+select tests.zz_chk('administrator sees no integrity runs', (select count(*) from public.audit_integrity_runs)::text,'0');
+select tests.zz_chk('administrator sees no devices', (select count(*) from public.known_devices)::text,'0');
+select tests.zz_chk('trace for administrator has no errors', (select jsonb_array_length(public.request_trace(:'req'::uuid)->'errors'))::text,'0');
+select tests.zz_chk('trace for administrator has the audit side', (select jsonb_array_length(public.request_trace(:'req'::uuid)->'audit'))::text,'1');
+select tests.zz_chk('error summary is empty for administrators', (select count(*) from public.error_summary())::text,'0');
+select tests.zz_chk('feed marks sealed entries', (select bool_and(sealed) from public.activity_feed),'true');
+select set_config('request.jwt.claims', :mia, false);
+select tests.zz_chk('manager sees all role changes', (select count(*) from public.activity_feed where action='admin.role_changed')::text,'2');
+select tests.zz_chk('manager sees the IP', (select distinct ip::text from public.activity_feed where action='admin.role_changed'),'10.9.9.9/32');
+select tests.zz_chk('manager sees the e-mail snapshot', (select count(*)>0 from public.activity_feed where actor_email is not null),'true');
+select tests.zz_chk('manager sees errors', (select count(*) from public.operational_events where error_code='save_failed')::text,'1');
+select tests.zz_chk('manager sees integrity runs', (select count(*)>0 from public.audit_integrity_runs),'true');
+select tests.zz_chk('trace for manager has both sides', (select jsonb_array_length(public.request_trace(:'req'::uuid)->'audit')||'/'||jsonb_array_length(public.request_trace(:'req'::uuid)->'errors')),'1/1');
+select tests.zz_chk('error summary groups errors', (select n from public.error_summary() where error_code='save_failed')::text,'1');
+select tests.zz_chk('manager cannot change the log', tests.zz_ex($$delete from public.activity_events$$) like 'permission denied%','true');
+-- ===================== F. Devices =====================
+reset role; set role service_role;
+select tests.zz_chk('first device is not news', public.register_device('00000000-0000-4000-8000-0000000000b1',repeat('1',64),'Chrome on Windows','ng')::text,'false');
+select tests.zz_chk('same device again is not news', public.register_device('00000000-0000-4000-8000-0000000000b1',repeat('1',64),'Chrome on Windows','ng')::text,'false');
+select tests.zz_chk('a second device is news', public.register_device('00000000-0000-4000-8000-0000000000b1',repeat('2',64),'Safari on iOS','gb')::text,'true');
+select tests.zz_chk('the second device again is not news', public.register_device('00000000-0000-4000-8000-0000000000b1',repeat('2',64),'Safari on iOS','gb')::text,'false');
+select tests.zz_chk('first device of another person is not news', public.register_device('00000000-0000-4000-8000-0000000000a1',repeat('1',64),'Chrome on Windows',null)::text,'false');
+reset role;
+select tests.zz_chk('one notice logged', (select count(*) from public.activity_events where action='auth.new_device')::text,'1');
+select tests.zz_chk('notice holds label and country only', (select details::text from public.activity_events where action='auth.new_device'),'{"label": "Safari on iOS", "country": "GB"}');
+select tests.zz_chk('notice holds no IP', (select ip is null from public.activity_events where action='auth.new_device'),'true');
+update public.known_devices set last_seen_at = now() - interval '13 months' where device_hash=repeat('1',64) and admin_id='00000000-0000-4000-8000-0000000000b1';
+select tests.zz_chk('prune removes the old device', public.prune_known_devices()::text,'1');
+set role authenticated; select set_config('request.jwt.claims', :mia, false);
+select tests.zz_chk('manager reads devices', (select count(*) from public.known_devices)::text,'2');
+select tests.zz_chk('devices cannot be written directly', tests.zz_ex($$delete from public.known_devices$$) like 'permission denied%','true');
+select tests.zz_chk('register_device not callable by managers', tests.zz_ex($$select public.register_device(gen_random_uuid(),'h','l','NG')$$) like 'permission denied%','true');
+
+
+reset role;
+select * from finish();
+rollback;
