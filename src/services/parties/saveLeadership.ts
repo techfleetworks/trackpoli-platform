@@ -13,6 +13,18 @@ export type SaveLeadershipResult =
   | { readonly ok: false; readonly fieldErrors: Record<string, string>; readonly formError?: string };
 
 /**
+ * Canonical, dense, 0-based organ order. The submitted ARRAY POSITION is the editor's intended order: the
+ * editor reorders rows with react-hook-form's `move`, which changes array position but leaves each row's
+ * `order` field stale. So `order` is derived from the array index here — NEVER by re-sorting on the
+ * incoming `order`, which would revert the editor's move. Pure; returns a new array.
+ */
+export function normaliseOrganOrder(
+  organs: LeadershipFormValues["organs"],
+): LeadershipFormValues["organs"] {
+  return organs.map((organ, index) => ({ ...organ, order: index }));
+}
+
+/**
  * Validate and "save" a party's leadership (officers + organs) for the given slug. On a validation
  * failure, returns per-field messages keyed by the form field path so the editor can show them inline.
  * Async to match the future route->edge signature; the body is a no-op persistence stub today.
@@ -30,13 +42,10 @@ export async function saveLeadership(
     }
     return { ok: false, fieldErrors, formError: "Fix the highlighted fields and try again." };
   }
-  // Canonical, dense, 0-based organ order regardless of how the editor reordered rows.
+  // Canonical, dense, 0-based organ order, derived from the submitted array position (see normaliseOrganOrder).
   const _normalised: LeadershipFormValues = {
     officers: parsed.data.officers,
-    organs: parsed.data.organs
-      .slice()
-      .sort((a, b) => a.order - b.order)
-      .map((organ, index) => ({ ...organ, order: index })),
+    organs: normaliseOrganOrder(parsed.data.organs),
   };
   // No persistence yet (fixtures-backed, ADR-0038/0039). The future implementation POSTs `_normalised`
   // to the party-leadership edge function here and maps its error envelope onto `fieldErrors`/`formError`.
