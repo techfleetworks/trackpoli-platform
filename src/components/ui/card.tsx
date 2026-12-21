@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-// Card primitive (ADR-0019), themed from the design-system tokens. The `color` variant encodes the Figma
+// Card primitive (ADR-0027), themed from the design-system tokens. The `color` variant encodes the Figma
 // Card colour matrix; the Type dimension (Button / Photo / Avatar) is composition — compose CardImage for a
 // photo card, an <img className="rounded-full"> in CardHeader for an avatar card, and CardFooter with
 // <Button> for a button card. Border is the token --input (Dark Pine Translucent). Text colours follow the

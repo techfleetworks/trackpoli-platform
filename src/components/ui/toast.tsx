@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-// Presentational Toast (ADR-0019): the design-system notification surface in its four brand colours, with a
+// Presentational Toast (ADR-0027): the design-system notification surface in its four brand colours, with a
 // leading icon to the LEFT of the header (compose any lucide icon as the `icon`). This is the visual
 // primitive, not a queue/provider — wire it into a notifier later. role="status" + aria-live so assistive
 // tech announces it. Text colour per the Color Usage decision set (Dark Pine / Slate / Dark-Pine surfaces

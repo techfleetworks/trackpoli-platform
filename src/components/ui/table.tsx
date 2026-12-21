@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-// Table primitives (ADR-0019), themed from the design-system tokens. Semantic HTML table elements (a real
+// Table primitives (ADR-0027), themed from the design-system tokens. Semantic HTML table elements (a real
 // <table>/<thead>/<tbody>/<th>/<td>) so assistive tech gets row/column semantics for free. Colours come from
 // semantic tokens; borders use --border (Dark Pine Translucent). The "With Actions" column from the design
 // system is composition: add a trailing <TableHead>Actions</TableHead> and a <TableCell> holding a

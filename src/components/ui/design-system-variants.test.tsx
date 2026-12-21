@@ -7,7 +7,7 @@ import { Toast, ToastTitle, ToastDescription } from "./toast";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "./hover-card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "./table";
 
-// ADR-0019 custom variants. Pins the design-system contract: colour variants apply the right palette
+// ADR-0027 custom variants. Pins the design-system contract: colour variants apply the right palette
 // utility, the toast icon sits before the header and the toast announces via role=status, the hover card
 // exposes content on open, the table keeps semantic roles incl. an Actions column, and Button disabled
 // works at every size.
