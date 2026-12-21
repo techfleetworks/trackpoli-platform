@@ -24,10 +24,29 @@
    - **No real Supabase branch** → TP2-01 can't be proven; everything downstream waits on it.
    - **No staging** → TP2-12's "on staging" criteria run on the local harness, recorded pending-staging.
    - **Write access** (`viewerPermission: READ`) → nothing can be pushed/PR'd (see access-request routes).
+3. **The Record-Framework SQL is not in this repo — this gates *building*, not just proof (found
+   2026-12-21, verified against `origin`).** The migrations the whole record framework stands on —
+   `013_records.sql`, `014_record_lifecycle.sql`, `015_publish_delete_sources.sql`, `016_record_jobs.sql`,
+   `017_tags.sql` — and every object they define (`records`, `record_history`, `tags`, `record_tags`,
+   `parties`, `sources`, `citations`, the `rec_*`/`save_record`/`set_record_tags` functions, the
+   `value_origin`/`history_kind` enums, `is_active_admin()`) **exist nowhere in this repository or on any
+   `origin` branch.** Evidence: `git fetch --all` then (a) migrations stop at `012_session_started_at_claim.sql`
+   on `origin/main`; (b) `git log --all -S "create table records"` → no commit; (c) no `migrations/01[3-7]*`
+   file on any ref; (d) `origin/feat/core-schema` (`20261014120000_core_schema.sql`, 2026-10-14) is the
+   **rejected Model-B ERD** (per-entity `politicians`/`bills`/`votes` tables, no `records` base table) that
+   **ADR-0051 superseded** — not the Record Framework. The "471 Phase-2 checks passed on a Supabase stub"
+   SQL lives only in the **external `trackpoli-db-tests`** source (see the parked `README`), never committed
+   here. **Consequence:** any ticket whose work *is* that SQL, or depends on its tables/functions/enums
+   (TP2-01, and the DB half of TP2-03…10, and TP2-06's `set_record_tags`), cannot be built here until that
+   SQL is brought into the repo. This is TP2-01 / Giuliana's to supply; do **not** reconstruct 013–017 by
+   guessing the schema — a reconstruction would diverge from the real 013 when it lands.
 
 **The pattern for every ticket:** *build against fixtures/stubs now → prove on real Supabase/staging
 when the environment lands.* The existing politician seams already follow this (fixture readers behind
-a stable seam), so it's a proven approach in this repo.
+a stable seam), so it's a proven approach in this repo — **but only for work that does not itself need the
+missing Record-Framework SQL (gate 3).** A ticket that *is* the SQL, or needs its tables/functions, has no
+stub to build against until 013–017 land, because the local harness stub provides Supabase auth primitives,
+not the Phase-2 record schema.
 
 ---
 
@@ -35,17 +54,17 @@ a stable seam), so it's a proven approach in this repo.
 
 | Ticket | Built? | To make it ✅ (short) |
 |---|---|---|
-| TP2-01 records/lifecycle SQL | ⬜ | Land 013–015 + tests in repo; **prove on real Supabase**; default-deny proven |
-| TP2-02 Parties list + errors.ts + create | ⬜ | AG Grid spike+ADR; shared list; `src/lib/records/errors.ts`; `/parties` + create |
+| TP2-01 records/lifecycle SQL | ⬜ | **Blocked (gate 3):** 013–015 SQL is not in the repo — obtain it from the external `trackpoli-db-tests` source / Giuliana first, then land + tests; **prove on real Supabase**; default-deny proven |
+| TP2-02 Parties list + errors.ts + create | ◐ | **Done:** AG Grid Community decision + Enterprise-import guard (ADR-0075, `feat/tp2-02-ag-grid-guard`). **Left (blocked on TP2-01):** shared list; `src/lib/records/errors.ts`; `/parties` + create |
 | TP2-03 edit / locking / history | ⬜ | `RecordShell` + 5 tabs; conflict prompt; History; E2E2-02 |
 | TP2-04 Sources | ⬜ | `/sources` on the shared components; prove patterns on a 2nd type |
 | TP2-05 citations / manifestos | ⬜ | `CitationEditor`; `limits.ts` (300); Source-problem flag |
-| TP2-06 tags / migration 017 | ⬜ | `017_tags.sql` + `set_record_tags`; Tags + Related tabs |
+| TP2-06 tags / migration 017 | ⬜ | **Blocked (gate 3):** `017_tags.sql` = the `set_record_tags` function, which needs 013–015's `records`/`record_history`/`tags` tables + version/error machinery (not in repo). Build after TP2-01's SQL lands; Tags + Related tabs |
 | TP2-07 submit / review | ⬜ | `/review` queue + panel; tick/flag; verify-own; E2E2-01 first half |
 | TP2-08 publish + checklist | ⬜ | Checklist panel; publish/unpublish; E2E2-04 + full E2E2-01 |
 | TP2-09 change published | ⬜ | Compare view; discard; E2E2-03 |
 | TP2-10 delete / restore / purge | ⬜ | `016` retention setting; purge Edge Function + schedule; E2E2-06 |
-| TP2-11 source health / link-check | ⬜ | Replace/retire; `safeFetch` + checker + schedule; E2E2-05/07 |
+| TP2-11 source health / link-check | ◐ | **Done:** `safeFetch` SSRF policy + 42-case matrix (ADR-0074, `feat/tp2-11-safe-fetch`). **Left (blocked on TP2-04/05 + deploy):** Replace/retire; checker Edge Function + schedule; E2E2-05/07 |
 | TP2-12 harden / observe | ⬜ | E2E2-01…08 on staging; axe; k6; sign-offs |
 
 ---
@@ -106,9 +125,14 @@ a stable seam), so it's a proven approach in this repo.
 ### TP2-06 — Organise with tags and see related records
 - **DoD.** `017_tags.sql` + `set_record_tags` (version/history/permissions); Tags + Related tabs;
   pgTAP refusals.
-- **Do now.** Write `017_tags.sql` + its pgTAP (runs on the **local stub**); build `TagsTab`/
-  `RelatedTab` against fixtures. One of the **most-unblocked tickets** — SQL + tests run locally.
-- **Blocked on.** TP2-03 for the shell tabs; real DB only for the live wiring.
+- **Do now.** *Nothing buildable yet* — correction (2026-12-21): this ticket was previously called "one
+  of the most-unblocked." It is **not**. `017_tags.sql` is only the `set_record_tags` function; it needs
+  013–015's `records`/`record_history`/`tags`/`record_tags` tables, the version-check-and-bump helper, the
+  error-code raising convention, and `is_active_admin()`. The "local stub" provides Supabase **auth**
+  primitives, **not** the record schema, so there is nothing to run the function or its pgTAP against. See
+  gate 3 (§0). Do **not** reconstruct the schema to unblock it — that is TP2-01 / Giuliana's design.
+- **Blocked on.** **Gate 3** (013–015 SQL in the repo) for the function + pgTAP; TP2-03 for the shell
+  tabs; real DB for the live wiring.
 
 ### TP2-07 — Submit for review and review a record
 - **DoD.** `/review` queue + `/review/[type]/[id]`; tick/flag; Verify/Needs-correction/Reject;
@@ -174,15 +198,37 @@ a stable seam), so it's a proven approach in this repo.
   seams to port, not re-derive.
 
 ## 4. Fastest unblocked wins (do these without Supabase/staging/write)
-1. **TP2-02 AG Grid spike + ADR** (+ Enterprise-import guard).
-2. **TP2-11 `safeFetch` + full SSRF test matrix** (pure, security-critical, fully testable).
-3. **TP2-06 `017_tags.sql` + pgTAP** on the local stub.
-4. **TP2-01 file landing** (rename harness 013–015 in, restore parked rows, local-stub tests).
-5. **Relocate the error vocabulary** to `src/lib/records/errors.ts`.
-6. **TP2-12 prep**: k6 scripts, E2E2 specs, the Q-2-09 Legal question.
 
-Each is a self-contained PR that moves a box from ⬜ toward ✅ without touching the hard blockers.
+*Status updated 2026-12-21. Items 3–5 were wrongly listed as unblocked — they depend on the
+Record-Framework SQL that gate 3 (§0) shows is not in the repo. Corrected below.*
+
+1. ✅ **DONE — TP2-02 AG Grid Community decision + Enterprise-import guard** (ADR-0075, tested arch-gate
+   rule, `feat/tp2-02-ag-grid-guard`).
+2. ✅ **DONE — TP2-11 `safeFetch` + 42-case SSRF matrix** (ADR-0074, `feat/tp2-11-safe-fetch`).
+3. ⛔ **BLOCKED (gate 3) — TP2-06 `017_tags.sql` + pgTAP.** `set_record_tags` needs 013–015's tables +
+   machinery, which are not in the repo and are not in the auth-only local stub. Not buildable until the
+   TP2-01 SQL lands.
+4. ⛔ **BLOCKED (gate 3) — TP2-01 file landing.** There is no "harness 013–015" to rename in — those files
+   do not exist on any branch or on `origin`; they live only in the external `trackpoli-db-tests` source.
+   First action is to **bring that SQL into the repo** (Giuliana / TP2-01), not to rename or reconstruct.
+5. ⛔ **BLOCKED (gate 3) — Relocate the error vocabulary to `src/lib/records/errors.ts`.** The 18-code
+   vocab lives on the `feat/g6…` politician stack (`src/services/politicians/recordErrorCodes.ts`), not on
+   `main`; `src/lib/records/` does not exist on `main`. Needs the g6 stack merged (or the record-framework
+   base) first. *(Mild: could be done as a forward-looking stub, but that risks diverging from the g6 source.)*
+6. ▶ **AVAILABLE — TP2-12 prep**: k6 scripts, E2E2 spec scaffolding (gated/skipped without a backend), and
+   the Q-2-09 Legal question (how much source-passage text may be stored — a DM/raise-it item). The only
+   remaining item that needs neither the missing SQL nor a live environment.
+
+**Bottom line:** of the six, only the two already shipped were truly unblocked; everything else waits on
+the Record-Framework SQL (gate 3) reaching the repo, except TP2-12 prep. The single highest-leverage unblock
+for Phase 2 is getting 013–017 from `trackpoli-db-tests` into the repo — a TP2-01 / Giuliana action.
 
 ## 5. Changelog
 - **2026-12-18** — Created. Per-ticket DoD / Do-now / Blocked-on for TP2-01…12; two gates; shared
   assets; fastest unblocked wins.
+- **2026-12-21** — Shipped TP2-02 (AG Grid guard, ADR-0075) and TP2-11 (`safeFetch`, ADR-0074); marked
+  both ◐ in §1. Added **gate 3** (§0): the Record-Framework SQL (013–017, `records`/`tags`/
+  `set_record_tags`/enums) is not in the repo or on `origin` — verified via `git fetch --all`; it lives
+  only in the external `trackpoli-db-tests` source, and `origin/feat/core-schema` is the ADR-0051-rejected
+  Model-B ERD, not the Record Framework. Corrected §4 and §2 TP2-06: items 3–5 are **blocked on gate 3**,
+  not unblocked wins; the real unblock is bringing 013–017 into the repo (TP2-01 / Giuliana).
