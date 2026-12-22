@@ -47,6 +47,26 @@ describe("decideMfaGate — unauthenticated", () => {
     ).toEqual({ action: "allow" });
   });
 
+  it("treats the public consumer surface (/app) as reachable without a session (ADR-0036/0037)", () => {
+    // An anonymous visitor to the public Party app must NOT be bounced to /admin/sign-in — the /app segment
+    // is the public surface. Whether the screens are published is the PUBLIC_APP_ENABLED flag's job, not the
+    // sign-in guard's. The admin's own /parties lives directly under the basePath (not /app/parties), so it
+    // is unaffected by this allowance.
+    for (const path of ["/app", "/app/parties", "/app/parties/apc"]) {
+      expect(
+        decideMfaGate(input({ authenticated: false, path, currentLevel: null, nextLevel: null })),
+        `${path} must be reachable without a session`,
+      ).toEqual({ action: "allow" });
+    }
+  });
+
+  it("still guards the admin's own /parties (it is NOT under the public /app prefix)", () => {
+    // Disconfirming case for the public-path widening: the admin segment must stay protected.
+    expect(
+      decideMfaGate(input({ authenticated: false, path: "/parties", currentLevel: null, nextLevel: null })),
+    ).toEqual({ action: "sign-in" });
+  });
+
   it("treats the account-deactivated screen as public (reachable with or without a session)", () => {
     // TP1-09 follow-up: a deactivated session is redirected to /deactivated and the screen destroys the
     // session on mount, so the two-factor funnel must not catch it — at aal1 it stays an "allow", not "enrol".

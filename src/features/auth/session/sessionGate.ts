@@ -7,7 +7,7 @@
 // cookie is a UX + defense-in-depth timeout, and the RLS aal2 gate is the real authorization boundary, so a
 // missing reading must never lock an administrator out — it just means "no timeout opinion this request".
 
-import { matchesAny, MFA_PUBLIC_PATHS } from "@/features/auth/requireMfa";
+import { matchesAny, MFA_PUBLIC_PATHS, PUBLIC_APP_PATHS } from "@/features/auth/requireMfa";
 import type { ActivityState } from "@/lib/sessionActivity";
 
 // Paths the idle/absolute check must not fire on: the expired screen itself, and the session-management
@@ -34,7 +34,13 @@ export type SessionGateDecision =
 export function decideSessionGate(input: SessionGateInput): SessionGateDecision {
   if (!input.authenticated) return { action: "allow" };
   if (input.activityState === null || input.activityState === "active") return { action: "allow" };
-  if (matchesAny(input.path, MFA_PUBLIC_PATHS) || matchesAny(input.path, SESSION_MANAGEMENT_PATHS)) {
+  if (
+    matchesAny(input.path, MFA_PUBLIC_PATHS) ||
+    matchesAny(input.path, PUBLIC_APP_PATHS) ||
+    matchesAny(input.path, SESSION_MANAGEMENT_PATHS)
+  ) {
+    // The public consumer surface (/app) has no session to time out; an authenticated admin who views it is
+    // not subject to the admin idle/absolute routing there (their admin session still times out elsewhere).
     return { action: "allow" };
   }
   return { action: "expired", cause: input.activityState === "absolute-expired" ? "absolute" : "idle" };
