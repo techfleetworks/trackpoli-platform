@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { AlertTriangle, Sparkles } from "lucide-react";
 
 import { RecordStatusTag } from "@/components/ui/status-tag";
@@ -112,7 +113,12 @@ export function PoliticiansTable({ politicians }: { politicians: readonly Politi
               <td className={td}>
                 <div className="flex flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-medium text-foreground">{p.fullName}</span>
+                    <Link
+                      href={`/politicians/${p.slug}`}
+                      className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                    >
+                      {p.fullName}
+                    </Link>
                     {p.aiPopulated ? (
                       <Marker tone="accent" icon={<Sparkles size={14} />}>
                         {POLITICIANS_LIST.aiPopulated}

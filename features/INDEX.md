@@ -209,6 +209,14 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
 | parties/party-directory.feature | The public app is released, and can be hidden again, by the launch flag alone | parties | maintainer | launch-gate-kill-switch | edge | release-safety | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
+| politicians/politician-detail.feature | A complete, sourced, verified record reports that nothing needs attention | politicians | administrator | politician-detail-clean | boundary | functional | medium | covered |
+| politicians/politician-detail.feature | A missing last-checked date is shown as "Unavailable", never blank | politicians | administrator | politician-detail-unavailable | boundary | functional | low | covered |
+| politicians/politician-detail.feature | An unknown record is a 404, not a broken or empty page | politicians | administrator | politician-detail-unknown | negative | functional | high | covered |
+| politicians/politician-detail.feature | Opening a record from the list shows its detail with the grouped IA | politicians | administrator | politician-detail-open | happy | functional | high | covered |
+| politicians/politician-detail.feature | Reader flags are shown separately from the editor's task list | politicians | administrator | politician-detail-reader-flags | edge | functional | medium | covered |
+| politicians/politician-detail.feature | Sections that have no editor yet say so plainly, with no fake controls | politicians | administrator | politician-detail-sections | edge | functional | medium | covered |
+| politicians/politician-detail.feature | The grouped navigation is operable by keyboard and screen reader | politicians | assistive-tech | politician-detail-tabs | edge | accessibility | high | covered |
+| politicians/politician-detail.feature | The Overview lists the fixable items that need an editor's attention | politicians | administrator | politician-detail-overview | happy | functional | high | covered |
 | politicians/politicians-list.feature | A missing value is shown as "unavailable", never invented or blank | politicians | administrator | politicians-unavailable | boundary | functional | low | covered |
 | politicians/politicians-list.feature | A search that matches nothing shows a helpful empty state, not an error | politicians | administrator | politicians-search-empty | negative | functional | medium | covered |
 | politicians/politicians-list.feature | Clearing the filters from the empty state restores the full list | politicians | administrator | politicians-clear-filters | edge | functional | medium | covered |
