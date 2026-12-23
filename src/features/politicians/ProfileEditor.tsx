@@ -8,6 +8,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   saveProfileDraft,
@@ -71,7 +72,7 @@ function FieldRow({
       {copy.multiline ? (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={bioId}>{copy.label}</Label>
-          <textarea
+          <Textarea
             id={bioId}
             value={value}
             onChange={(e) => onValue(e.target.value)}
@@ -80,12 +81,6 @@ function FieldRow({
             placeholder={copy.placeholder}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${bioId}-error` : undefined}
-            className={cn(
-              "w-full rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none",
-              "focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-              "disabled:cursor-not-allowed disabled:opacity-60",
-              error && "border-destructive",
-            )}
           />
           {error ? (
             <p id={`${bioId}-error`} className={cn(bodySmall, "text-destructive")}>
