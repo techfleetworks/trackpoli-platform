@@ -81,6 +81,21 @@
         "(?<![.\\w])redirect\\(\\s*[`\"']/admin(?!\\w)"
       ],
       "message": "A literal /admin in a Next-aware nav API double-prefixes: Next adds the basePath automatically, producing /admin/admin/... (404, ADR-0014). This covers /admin written inline on a <Link href>/push/replace/redirect() AND /admin carried in a nav-data object literal (href: \"/admin/...\" in breadcrumb crumbs or nav items) that is later handed to a Next <Link> (ADR-0018). Use a basePath-relative path (e.g. href: \"/admins\", which the (?!\\w) boundary deliberately allows - only /admin as a whole path segment is a violation). Keep /admin ONLY in raw APIs (window.location, plain <a href>, apiFetch, new URL(..., request.url) in middleware/route handlers, cookie path, absolute OAuth redirectTo)."
+    },
+    {
+      "name": "AG Grid Enterprise is forbidden (Community only)",
+      "include": ["src/**/*.{ts,tsx}"],
+      "exclude": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "**/AGENTS.md"],
+      "forbid": [
+        "from\\s+['\"]ag-grid-enterprise",
+        "from\\s+['\"]@ag-grid-enterprise/",
+        "import\\s+['\"]ag-grid-enterprise",
+        "import\\s+['\"]@ag-grid-enterprise/",
+        "(require|import)\\s*\\(\\s*['\"`]ag-grid-enterprise",
+        "(require|import)\\s*\\(\\s*['\"`]@ag-grid-enterprise/",
+        "\\bLicenseManager\\s*\\.\\s*setLicenseKey\\b"
+      ],
+      "message": "AG Grid Enterprise is forbidden: TrackPoli uses AG Grid Community only (Q-C-05, ADR-0075). Enterprise is a paid, licence-keyed product and must never ship in this free, public-good platform. This flags any import of ag-grid-enterprise / @ag-grid-enterprise/* and the LicenseManager.setLicenseKey activation call. Build the feature with Community (free, MIT) features; if a grid need genuinely cannot be met in Community, raise it as a decision rather than importing Enterprise."
     }
   ]
 }
