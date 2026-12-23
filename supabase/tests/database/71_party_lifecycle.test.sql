@@ -1,7 +1,7 @@
--- Phase 2: a Party from creation to publication (functions of migrations 012 and 013), as people.
+-- Phase 2: a Party from creation to publication (functions of migrations 014 and 015), as people.
 -- Abe and Bea are Administrators, Mia is a Manager. Everything is rolled back at the end.
 begin;
-select plan(118);
+select plan(119);
 
 -- ============ create and edit ======================================================================================
 select alike(tests.goval('abe', $$select public.create_party('{"name":"Party A","abbreviation":"PA","logo_url":"https://ex.org/l.png","ideology":"Centrist","founding_date":"1999-01-01","registration_number":"R-1","registration_status":"registered"}')$$, 'pa'), 'val:%'::text, 'an Administrator creates a Party'::text);
@@ -105,6 +105,7 @@ select tests.q(tests.go('abe', format($$select public.submit_for_review('{pa}', 
 select tests.q(tests.go('abe', format($$select public.tick_field('{pa}', %s, %L)$$, tests.ver('{pa}'), k))) from unnest(array['name','founding_date','registration_number','registration_status','manifestos']) k;
 select is(tests.go('abe', format($$select public.verify_record('{pa}', %s)$$, tests.ver('{pa}'))), 'ok', 'a record can be verified by the person who wrote it (Q-2-02)');
 select is((select status::text from public.records where id = tests.subst('{pa}')::uuid), 'verified', 'status is Verified');
+select ok((select verified_at is not null from public.records where id = tests.subst('{pa}')::uuid), 'and verify_record stamps verified_at, the independent facts-confirmed axis (ADR-0077)');
 
 -- ============ checklist and publish ===============================================================================
 select is(tests.go('abe', $$select public.publish_checklist(gen_random_uuid())$$), 'err:not_found', 'the checklist of an unknown record is not found');
