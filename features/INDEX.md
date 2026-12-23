@@ -209,6 +209,13 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
 | parties/party-directory.feature | The public app is released, and can be hidden again, by the launch flag alone | parties | maintainer | launch-gate-kill-switch | edge | release-safety | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
+| politicians/politicians-list.feature | A missing value is shown as "unavailable", never invented or blank | politicians | administrator | politicians-unavailable | boundary | functional | low | covered |
+| politicians/politicians-list.feature | A search that matches nothing shows a helpful empty state, not an error | politicians | administrator | politicians-search-empty | negative | functional | medium | covered |
+| politicians/politicians-list.feature | Clearing the filters from the empty state restores the full list | politicians | administrator | politicians-clear-filters | edge | functional | medium | covered |
+| politicians/politicians-list.feature | Live search narrows the list by name, office or constituency | politicians | administrator | politicians-search | happy | functional | high | covered |
+| politicians/politicians-list.feature | The list shows every politician record across all statuses on first load | politicians | administrator | politicians-list | happy | functional | high | covered |
+| politicians/politicians-list.feature | The status quick filter keeps only records in the chosen status | politicians | administrator | politicians-status-filter | happy | functional | medium | covered |
+| politicians/politicians-list.feature | Trust signals are conveyed as text, not by colour or a mouse-only tooltip | politicians | assistive-tech | politicians-trust-signals | edge | accessibility | high | covered |
 | records/source-link-safe-fetch.feature | A link that never responds is abandoned | records | administrator | safe-fetch-timeout | adverse | security | high | covered |
 | records/source-link-safe-fetch.feature | A non-https link is refused | records | administrator | safe-fetch-https-only | negative | security | high | covered |
 | records/source-link-safe-fetch.feature | A redirect to a private address is refused even when the first host was public | records | anonymous | safe-fetch-rechecks-redirect-target | adverse | security | critical | covered |

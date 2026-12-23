@@ -1,0 +1,74 @@
+// Admin politician-record domain types (Epic 6 / ADMIN_BUILD_SPEC §2, §4.1). Unlike the public Party
+// Directory types in ../parties (which describe the *published projection* a public reader sees), these
+// describe the **admin record** as the Politicians management list shows it: records in EVERY workflow
+// status, with the verify-before-publish lifecycle and the per-record trust signals the list surfaces.
+// The fixture reader in this folder stands in for the Supabase admin view until it lands; the type is the
+// seam, so the data source changes behind it with no UI change. Types live beside the service (services
+// AGENTS.md: "Own your types… never imported from a component"); the UI depends down onto this, never up.
+
+/**
+ * Subject pronoun. Drives public gendered copy and is **never inferred** (CLAUDE.md / §2): it is set from
+ * the subject's own/official usage, defaulting to they/them until an editor sets it from a source.
+ */
+export type Pronoun = "she_her" | "he_him" | "they_them";
+
+/** Tier of office. Drives the level facet and the constituency labelling (§2 `politicians.level`). */
+export type PoliticianLevel = "federal" | "state" | "lga";
+
+/**
+ * The record lifecycle status (ADR-0051, closed decision Q-2-05). SIX statuses: `verify` and `publish`
+ * are distinct human steps (§1). A public reader only ever sees `published`; the admin list sees them all,
+ * which is exactly why this is a separate admin type, not the public projection.
+ */
+export type RecordStatus =
+  | "draft"
+  | "awaiting_review"
+  | "verified"
+  | "published"
+  | "needs_correction"
+  | "rejected";
+
+/**
+ * One politician as the admin Politicians list shows it. This is the denormalized *list projection*: the
+ * party is carried as its abbreviation/name (the DB holds `party_id fk`), and the trust signals the list
+ * renders (source count, source problem, missing fields, AI-populated) are summarized here rather than
+ * joined in the component. The full per-claim record (promises, positions, bills, …) belongs to the detail
+ * screen and its own services (PR 2+), not this list reader.
+ */
+export interface PoliticianRecord {
+  /** URL-safe stable id; also the detail route segment. */
+  readonly slug: string;
+  /** Full name as published/entered, e.g. "Amara Okonkwo". Matched by search. */
+  readonly fullName: string;
+  /** Subject pronoun; defaults to they/them, never inferred. */
+  readonly pronoun: Pronoun;
+  /** Office held or sought, e.g. "Senator, Anambra Central". Matched by search. */
+  readonly office: string;
+  readonly level: PoliticianLevel;
+  /** Constituency/seat, e.g. "Anambra Central". Matched by search. */
+  readonly constituency: string;
+  /** State of the office (always present for federal/state/lga records). */
+  readonly state: string;
+  /** Local Government Area — present for lga-level records, omitted otherwise. */
+  readonly lga?: string;
+  /** Party abbreviation, e.g. "APC" (denormalized from `party_id` for the list row). */
+  readonly partyAbbreviation: string;
+  /** Full party name, e.g. "All Progressives Congress". */
+  readonly partyName: string;
+  /** Current lifecycle status; drives the status chip and the status filter. */
+  readonly status: RecordStatus;
+  /** Whether the record's facts carry a completed verification (distinct from being published). */
+  readonly verified: boolean;
+  /** ISO date (YYYY-MM-DD) the record was last checked, or `undefined` → shown as "unavailable". */
+  readonly lastCheckedAt?: string;
+  /** ISO date the live version was published, or `undefined` when it has never been published. */
+  readonly publishedAt?: string;
+  /** Number of cited sources attached. `0` drives the "no sources" tooltip (P21–P22). */
+  readonly sourceCount: number;
+  /** A source conflict or broken-link flag on this record; drives the source-issue tooltip (P21). */
+  readonly hasSourceProblem: boolean;
+  /** Required fields still missing; a non-empty list drives the missing-fields banner (P23). */
+  readonly missingFields: readonly string[];
+  /** Whether any field on this record was AI-populated; drives the ✦ AI-populated badge (§4.11). */
+  readonly aiPopulated: boolean;
+}

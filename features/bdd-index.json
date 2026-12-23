@@ -2255,6 +2255,83 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/politicians-list.feature",
+    "scenario": "A missing value is shown as \"unavailable\", never invented or blank",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politicians-unavailable",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politicians-list.feature",
+    "scenario": "A search that matches nothing shows a helpful empty state, not an error",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politicians-search-empty",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politicians-list.feature",
+    "scenario": "Clearing the filters from the empty state restores the full list",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politicians-clear-filters",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politicians-list.feature",
+    "scenario": "Live search narrows the list by name, office or constituency",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politicians-search",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politicians-list.feature",
+    "scenario": "The list shows every politician record across all statuses on first load",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politicians-list",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politicians-list.feature",
+    "scenario": "The status quick filter keeps only records in the chosen status",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politicians-status-filter",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politicians-list.feature",
+    "scenario": "Trust signals are conveyed as text, not by colour or a mouse-only tooltip",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "politicians-trust-signals",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "records/source-link-safe-fetch.feature",
     "scenario": "A link that never responds is abandoned",
     "domain": "records",
