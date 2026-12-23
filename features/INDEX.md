@@ -209,6 +209,12 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
 | parties/party-directory.feature | The public app is released, and can be hidden again, by the launch flag alone | parties | maintainer | launch-gate-kill-switch | edge | release-safety | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
+| records/source-link-safe-fetch.feature | A link that never responds is abandoned | records | administrator | safe-fetch-timeout | adverse | security | high | covered |
+| records/source-link-safe-fetch.feature | A non-https link is refused | records | administrator | safe-fetch-https-only | negative | security | high | covered |
+| records/source-link-safe-fetch.feature | A redirect to a private address is refused even when the first host was public | records | anonymous | safe-fetch-rechecks-redirect-target | adverse | security | critical | covered |
+| records/source-link-safe-fetch.feature | A Source URL that resolves to a private address is refused and never fetched | records | anonymous | safe-fetch-blocks-private-address | adverse | security | critical | covered |
+| records/source-link-safe-fetch.feature | Redirects are followed up to the cap and then refused | records | administrator | safe-fetch-redirect-budget | boundary | security | high | covered |
+| records/source-link-safe-fetch.feature | The check sends no cookies and a fixed user agent | records | administrator | safe-fetch-no-credentials | happy | security | medium | covered |
 | settings/profile-and-security.feature | A Google-only account has no password to change | settings | administrator | change-password-google-only | negative | security | medium | covered |
 | settings/profile-and-security.feature | A new password shorter than the minimum is refused after the current one is proven | settings | administrator | change-password-weak-new | boundary | security | medium | covered |
 | settings/profile-and-security.feature | A wrong current password is rejected and throttled, changing nothing | settings | administrator | change-password-wrong-current | adverse | security | high | covered |
