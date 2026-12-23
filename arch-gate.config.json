@@ -2,7 +2,7 @@
   "_preset": "trackpoli (adapted from react-supabase)",
   "_comment": "Mechanical architecture gate for TrackPoli: Next.js (App Router) + Supabase (facts, workflow, auth) + Sanity (editorial prose). Encodes the layering UI -> data hooks -> services/domain -> lib/integrations, exactly one client per backend, edge functions composing a shared layer, and the Supabase/Sanity data-ownership boundary from decisions.md. Rule names are stable ids: a waiver's 'rule' must match one exactly. Greenfield repo, so these are clean-invariant rules enforced blocking from the first commit; no baseline waivers.",
   "_ignore_note": "The vendored engine (.claude, always-on) is the upstream standard, governed by its own CI, not TrackPoli's gate; this gate scans TrackPoli's own code (src, supabase/functions, sanity). discriminate-fixtures/vendor/worktrees are intentionally-bad or generated trees.",
-  "ignore": ["public", "docs", "scripts", "e2e", "tests", "test", ".next", "node_modules", ".claude", "always-on", "discriminate-fixtures", "vendor", "worktrees", "supabase/functions/_shared"],
+  "ignore": ["public", "docs", "scripts", "e2e", "tests", "test", "k6", ".next", "node_modules", ".claude", "always-on", "discriminate-fixtures", "vendor", "worktrees", "supabase/functions/_shared"],
   "_builtins_note": "ON because TrackPoli is new: emptyCatch/swallowReturn catch a catch that neither recovers, retries nor reports; keepInSync catches the duplicated-fact 'kept in sync' smell, which is the Supabase/Sanity mirror risk.",
   "builtins": { "emptyCatch": true, "swallowReturn": true, "keepInSync": true },
   "rules": [
