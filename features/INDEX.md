@@ -209,6 +209,15 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
 | parties/party-directory.feature | The public app is released, and can be hidden again, by the launch flag alone | parties | maintainer | launch-gate-kill-switch | edge | release-safety | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
+| politicians/politician-create.feature | A likely duplicate is detected before saving and offers a comparison | politicians | administrator | politician-create-duplicate | adverse | functional | high | covered |
+| politicians/politician-create.feature | A primary source is required and must be a valid http(s) URL | politicians | administrator | politician-create-source | boundary | functional | high | covered |
+| politicians/politician-create.feature | A validated record reports that it is not yet saved, rather than faking a success | politicians | administrator | politician-create-honest | boundary | functional | high | covered |
+| politicians/politician-create.feature | Every field has a visible, associated label and errors are announced | politicians | assistive-tech | politician-create-a11y | edge | accessibility | high | covered |
+| politicians/politician-create.feature | Submitting an incomplete form shows a clear error on each missing field | politicians | administrator | politician-create-validation | negative | functional | high | covered |
+| politicians/politician-create.feature | The administrator can create anyway when the match is a genuinely different person | politicians | administrator | politician-create-anyway | edge | functional | medium | covered |
+| politicians/politician-create.feature | The create form collects the required fields with visible labels | politicians | administrator | politician-create-open | happy | functional | high | covered |
+| politicians/politician-create.feature | The LGA is required only for an LGA-level office | politicians | administrator | politician-create-lga | edge | functional | medium | covered |
+| politicians/politician-create.feature | The primary source is constrained to an http or https URL | politicians | administrator | politician-create-url-safety | negative | security | medium | covered |
 | politicians/politician-detail.feature | A complete, sourced, verified record reports that nothing needs attention | politicians | administrator | politician-detail-clean | boundary | functional | medium | covered |
 | politicians/politician-detail.feature | A missing last-checked date is shown as "Unavailable", never blank | politicians | administrator | politician-detail-unavailable | boundary | functional | low | covered |
 | politicians/politician-detail.feature | An unknown record is a 404, not a broken or empty page | politicians | administrator | politician-detail-unknown | negative | functional | high | covered |

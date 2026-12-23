@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,9 @@ export function PoliticiansList() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className={cn(titleLarge, "text-foreground")}>{POLITICIANS_LIST.title}</h1>
+        <Button asChild>
+          <Link href="/politicians/new">{POLITICIANS_LIST.addPolitician}</Link>
+        </Button>
       </header>
 
       <div className="flex flex-col gap-4">
@@ -114,7 +118,11 @@ export function PoliticiansList() {
                 >
                   {POLITICIANS_LIST.empty.clear}
                 </Button>
-              ) : undefined
+              ) : (
+                <Button asChild>
+                  <Link href="/politicians/new">{POLITICIANS_LIST.empty.addFirst}</Link>
+                </Button>
+              )
             }
           />
         ) : (

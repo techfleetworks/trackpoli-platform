@@ -2255,6 +2255,105 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "A likely duplicate is detected before saving and offers a comparison",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-duplicate",
+    "category": "adverse",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "A primary source is required and must be a valid http(s) URL",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-source",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "A validated record reports that it is not yet saved, rather than faking a success",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-honest",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "Every field has a visible, associated label and errors are announced",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "politician-create-a11y",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "Submitting an incomplete form shows a clear error on each missing field",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-validation",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "The administrator can create anyway when the match is a genuinely different person",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-anyway",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "The create form collects the required fields with visible labels",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-open",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "The LGA is required only for an LGA-level office",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-lga",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
+    "scenario": "The primary source is constrained to an http or https URL",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-url-safety",
+    "category": "negative",
+    "quality": "security",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/politician-detail.feature",
     "scenario": "A complete, sourced, verified record reports that nothing needs attention",
     "domain": "politicians",
