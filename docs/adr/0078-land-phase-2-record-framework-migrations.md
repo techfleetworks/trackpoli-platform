@@ -69,8 +69,13 @@ the SQL bodies reference no migration numbers). On top of the verbatim port:
   real DB behind its existing seam signatures (a later change); `verified_at` lands as a real second axis.
 - **Negative / cost:** the suites have **not** run on real Supabase — this PR's CI is their first real run,
   and first-run fixups (roles, `auth` schema, RLS, the `session_replication_role` owner for the Phase-3
-  `80` suite when it lands) are expected. `gen:types` must be regenerated in an environment with the
-  Supabase CLI (none in the authoring environment) before any code consumes the new tables.
+  `80` suite when it lands) are expected. **Update (first CI run):** all 9 pgTAP suites passed on real
+  Supabase (831 tests, `Result: PASS`); the only `db-tests` failure was the `gen:types` drift check, since
+  the new tables made `src/lib/database.types.ts` stale. It was regenerated from the CI-produced diff (no
+  local Supabase CLI) and committed. Committing that generated `src/**/*.ts` file brought it under the
+  `behavior-change` receipt coupling and the `source-change-needs-test` routing rule; the behaviours it
+  mirrors are covered by the activated pgTAP suites `70`/`71`/`72`, so the routing rule was refined to
+  recognise this repo's DB-test convention (`supabase/tests/**/*.test.sql`) rather than waived.
 - **Residual / follow-up:** the freshness window for `verified_at` (consequence 2) is still owed; the
   Phase-3 migrations (`018`–`022`, politicians + audit chain + known devices) and the seam rewire remain.
   `022_known_devices` will unblock the TP1-05 idle-session cap. Builds on ADR-0051 and ADR-0077.
