@@ -2310,6 +2310,94 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "A proposed empty value is never stored",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-no-blank",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "A proposed value with no source is not applied",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-no-source",
+    "category": "error",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "AI population never publishes a record",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-draft",
+    "category": "adverse",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "An already AI-populated field shows its source",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-provenance",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "Requesting population of a descriptive field is a draft-only, honest deferral",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-request",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "Requesting population with no field chosen asks for a selection",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-empty",
+    "category": "empty-overflow",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "The pronoun is never offered for AI population",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-pronoun",
+    "category": "negative",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/ai-populate.feature",
+    "scenario": "The record's identity is never offered for AI population",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "ai-populate-identity",
+    "category": "negative",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/channels-editor.feature",
     "scenario": "A channel can be added and removed",
     "domain": "politicians",

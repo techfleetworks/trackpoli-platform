@@ -214,6 +214,14 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | platform/url-safety.feature | A non-http(s) scheme is rejected by allowlist, with no blocklist needed | platform | administrator | url-safety-reject-non-http | negative | security | high | covered |
 | platform/url-safety.feature | A service may not re-implement URL parsing or a scheme check | platform | developer | url-safety-single-owner | boundary | functional | medium | covered |
 | platform/url-safety.feature | An absolute http(s) URL is accepted as a source link | platform | administrator | url-safety-http-allowlist | happy | security | high | covered |
+| politicians/ai-populate.feature | A proposed empty value is never stored | politicians | administrator | ai-populate-no-blank | boundary | functional | medium | covered |
+| politicians/ai-populate.feature | A proposed value with no source is not applied | politicians | administrator | ai-populate-no-source | error | functional | high | covered |
+| politicians/ai-populate.feature | AI population never publishes a record | politicians | administrator | ai-populate-draft | adverse | compliance | high | covered |
+| politicians/ai-populate.feature | An already AI-populated field shows its source | politicians | administrator | ai-populate-provenance | happy | functional | high | covered |
+| politicians/ai-populate.feature | Requesting population of a descriptive field is a draft-only, honest deferral | politicians | administrator | ai-populate-request | happy | functional | high | covered |
+| politicians/ai-populate.feature | Requesting population with no field chosen asks for a selection | politicians | administrator | ai-populate-empty | empty-overflow | functional | low | covered |
+| politicians/ai-populate.feature | The pronoun is never offered for AI population | politicians | administrator | ai-populate-pronoun | negative | security | high | covered |
+| politicians/ai-populate.feature | The record's identity is never offered for AI population | politicians | administrator | ai-populate-identity | negative | security | high | covered |
 | politicians/channels-editor.feature | A channel can be added and removed | politicians | administrator | channels-editor-crud | happy | functional | high | covered |
 | politicians/channels-editor.feature | A channel handle is constrained against unsafe schemes | politicians | administrator | channels-editor-url-safety | negative | security | high | covered |
 | politicians/channels-editor.feature | A channel is blocked from publishing until it has a handle and is verified | politicians | administrator | channels-editor-verified-gate | boundary | functional | high | covered |

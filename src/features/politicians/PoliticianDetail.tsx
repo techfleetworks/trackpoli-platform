@@ -15,6 +15,7 @@ import { PromisesEditor } from "./PromisesEditor";
 import { PositionsEditor } from "./PositionsEditor";
 import { TimelineEditor } from "./TimelineEditor";
 import { ChannelsEditor } from "./ChannelsEditor";
+import { AiPopulateDialog } from "./AiPopulateDialog";
 import {
   IDENTITY_SECTIONS,
   POLITICIAN_DETAIL,
@@ -159,6 +160,9 @@ export function PoliticianDetail({ record }: { record: PoliticianRecord }) {
               {record.lastCheckedAt ?? POLITICIAN_DETAIL.unavailable}
             </span>
           </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <AiPopulateDialog record={record} />
+          </div>
         </header>
       </div>
 
