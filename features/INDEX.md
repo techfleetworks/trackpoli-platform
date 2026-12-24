@@ -209,6 +209,17 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | parties/party-directory.feature | The directory lists every registered party on first load | parties | end-user | directory-list | happy | functional | high | covered |
 | parties/party-directory.feature | The public app is released, and can be hidden again, by the launch flag alone | parties | maintainer | launch-gate-kill-switch | edge | release-safety | high | covered |
 | parties/party-directory.feature | The Registered quick filter keeps only registered parties | parties | end-user | directory-quick-filter | happy | functional | medium | covered |
+| politicians/channels-editor.feature | A channel can be added and removed | politicians | administrator | channels-editor-crud | happy | functional | high | covered |
+| politicians/channels-editor.feature | A channel handle is constrained against unsafe schemes | politicians | administrator | channels-editor-url-safety | negative | security | high | covered |
+| politicians/channels-editor.feature | A channel is blocked from publishing until it has a handle and is verified | politicians | administrator | channels-editor-verified-gate | boundary | functional | high | covered |
+| politicians/channels-editor.feature | A valid save reports the changes are not yet saved, rather than faking a success | politicians | administrator | channels-editor-honest | boundary | functional | high | covered |
+| politicians/channels-editor.feature | A website kind must be a full http(s) URL | politicians | administrator | channels-editor-website-url | negative | functional | high | covered |
+| politicians/channels-editor.feature | An unsafe scheme obfuscated with a tab, newline or control character is still rejected | politicians | attacker | channels-editor-url-obfuscation | adversarial | security | high | covered |
+| politicians/channels-editor.feature | An unverified channel is held back, never shown as official | politicians | administrator | channels-editor-unverified-held | edge | functional | high | covered |
+| politicians/channels-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | channels-editor-a11y | edge | accessibility | high | covered |
+| politicians/channels-editor.feature | Saving is blocked when a channel has no handle | politicians | administrator | channels-editor-required | negative | functional | high | covered |
+| politicians/channels-editor.feature | The editor nudges for a how-we-verify note once there is a channel | politicians | administrator | channels-editor-how-we-verify | edge | functional | medium | covered |
+| politicians/channels-editor.feature | The editor starts empty, with an add control and the how-we-verify block | politicians | administrator | channels-editor-open | happy | functional | high | covered |
 | politicians/politician-create.feature | A likely duplicate is detected before saving and offers a comparison | politicians | administrator | politician-create-duplicate | adverse | functional | high | covered |
 | politicians/politician-create.feature | A primary source is required and must be a valid http(s) URL | politicians | administrator | politician-create-source | boundary | functional | high | covered |
 | politicians/politician-create.feature | A validated record reports that it is not yet saved, rather than faking a success | politicians | administrator | politician-create-honest | boundary | functional | high | covered |

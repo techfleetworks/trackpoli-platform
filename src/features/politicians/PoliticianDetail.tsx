@@ -14,6 +14,7 @@ import { ProfileEditor } from "./ProfileEditor";
 import { PromisesEditor } from "./PromisesEditor";
 import { PositionsEditor } from "./PositionsEditor";
 import { TimelineEditor } from "./TimelineEditor";
+import { ChannelsEditor } from "./ChannelsEditor";
 import {
   IDENTITY_SECTIONS,
   POLITICIAN_DETAIL,
@@ -82,6 +83,8 @@ function SectionGroup({
             <ProfileEditor record={record} />
           ) : s.key === "timeline" && record ? (
             <TimelineEditor record={record} />
+          ) : s.key === "channels" && record ? (
+            <ChannelsEditor record={record} />
           ) : s.key === "promises" && record ? (
             <PromisesEditor record={record} />
           ) : s.key === "positions" && record ? (
