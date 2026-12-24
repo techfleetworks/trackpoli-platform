@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   emptyPositionRow,
@@ -37,12 +38,6 @@ const titleMedium =
   "text-[length:var(--md-title-medium-size)] font-medium leading-[var(--md-title-medium-line)] tracking-[var(--md-title-medium-tracking)]";
 const bodySmall =
   "text-[length:var(--md-body-small-size)] leading-[var(--md-body-small-line)] tracking-[var(--md-body-small-tracking)]";
-
-const textareaClass = cn(
-  "w-full rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none",
-  "focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-  "disabled:cursor-not-allowed disabled:opacity-60",
-);
 
 function QuoteRow({
   quote,
@@ -82,7 +77,7 @@ function QuoteRow({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={quoteId}>{POSITIONS_EDITOR.quotes.fields.quote.label}</Label>
-        <textarea
+        <Textarea
           id={quoteId}
           value={quote.quote}
           onChange={(e) => set("quote", e.target.value)}
@@ -91,7 +86,6 @@ function QuoteRow({
           placeholder={POSITIONS_EDITOR.quotes.fields.quote.placeholder}
           aria-invalid={errors.quote ? true : undefined}
           aria-describedby={errors.quote ? `${quoteId}-error` : undefined}
-          className={cn(textareaClass, errors.quote && "border-destructive")}
         />
         {errors.quote ? (
           <p id={`${quoteId}-error`} className={cn(bodySmall, "text-destructive")}>
@@ -182,7 +176,7 @@ function PositionRowCard({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={stanceId}>{POSITIONS_EDITOR.fields.stancePlain.label}</Label>
-        <textarea
+        <Textarea
           id={stanceId}
           value={row.stancePlain}
           onChange={(e) => set("stancePlain", e.target.value)}
@@ -191,7 +185,6 @@ function PositionRowCard({
           placeholder={POSITIONS_EDITOR.fields.stancePlain.placeholder}
           aria-invalid={errors.stancePlain ? true : undefined}
           aria-describedby={errors.stancePlain ? `${stanceId}-error` : undefined}
-          className={cn(textareaClass, errors.stancePlain && "border-destructive")}
         />
         {errors.stancePlain ? (
           <p id={`${stanceId}-error`} className={cn(bodySmall, "text-destructive")}>
