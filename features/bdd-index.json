@@ -2607,6 +2607,116 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "A malformed source URL is rejected on save",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-bad-source",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "A promise can be added and removed",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-crud",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "A promise is blocked from publishing until it has text and a dated source",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-publish-rules",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "A promise marked unavailable is withheld, not published blank",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-unavailable",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "A promise source is constrained to an http or https URL",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-url-safety",
+    "category": "negative",
+    "quality": "security",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "A source without a date does not satisfy the dated-source rule",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-dated-source",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "A valid save reports the changes are not yet saved, rather than faking a success",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-honest",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "Every field and control has a visible, associated label and errors are text",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "promises-editor-a11y",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "Status definitions are interim and a reason is always captured",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-status-rubric",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/promises-editor.feature",
+    "scenario": "The editor starts empty and can add a promise",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "promises-editor-open",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "records/source-link-safe-fetch.feature",
     "scenario": "A link that never responds is abandoned",
     "domain": "records",

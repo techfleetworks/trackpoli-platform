@@ -210,6 +210,7 @@ export function ProfileEditor({ record }: { record: PoliticianRecord }) {
 
       <form
         className="flex flex-col gap-4"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void submit();

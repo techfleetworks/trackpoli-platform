@@ -241,6 +241,16 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/profile-editor.feature | The LGA field is required only for an LGA-level office | politicians | administrator | profile-editor-lga | edge | functional | medium | covered |
 | politicians/profile-editor.feature | The Profile editor opens seeded from the record, with visible labels | politicians | administrator | profile-editor-open | happy | functional | high | covered |
 | politicians/profile-editor.feature | The pronoun is always one of the recorded values and defaults to they/them | politicians | administrator | profile-editor-pronoun | edge | functional | high | covered |
+| politicians/promises-editor.feature | A malformed source URL is rejected on save | politicians | administrator | promises-editor-bad-source | negative | functional | high | covered |
+| politicians/promises-editor.feature | A promise can be added and removed | politicians | administrator | promises-editor-crud | happy | functional | high | covered |
+| politicians/promises-editor.feature | A promise is blocked from publishing until it has text and a dated source | politicians | administrator | promises-editor-publish-rules | boundary | functional | high | covered |
+| politicians/promises-editor.feature | A promise marked unavailable is withheld, not published blank | politicians | administrator | promises-editor-unavailable | edge | functional | medium | covered |
+| politicians/promises-editor.feature | A promise source is constrained to an http or https URL | politicians | administrator | promises-editor-url-safety | negative | security | medium | covered |
+| politicians/promises-editor.feature | A source without a date does not satisfy the dated-source rule | politicians | administrator | promises-editor-dated-source | boundary | functional | high | covered |
+| politicians/promises-editor.feature | A valid save reports the changes are not yet saved, rather than faking a success | politicians | administrator | promises-editor-honest | boundary | functional | high | covered |
+| politicians/promises-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | promises-editor-a11y | edge | accessibility | high | covered |
+| politicians/promises-editor.feature | Status definitions are interim and a reason is always captured | politicians | administrator | promises-editor-status-rubric | edge | functional | medium | covered |
+| politicians/promises-editor.feature | The editor starts empty and can add a promise | politicians | administrator | promises-editor-open | happy | functional | high | covered |
 | records/source-link-safe-fetch.feature | A link that never responds is abandoned | records | administrator | safe-fetch-timeout | adverse | security | high | covered |
 | records/source-link-safe-fetch.feature | A non-https link is refused | records | administrator | safe-fetch-https-only | negative | security | high | covered |
 | records/source-link-safe-fetch.feature | A redirect to a private address is refused even when the first host was public | records | anonymous | safe-fetch-rechecks-redirect-target | adverse | security | critical | covered |
