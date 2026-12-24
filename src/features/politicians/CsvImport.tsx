@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -98,7 +99,7 @@ export function CsvImport() {
         </h2>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="csv-file">{CSV_IMPORT.fileLabel}</Label>
-          <input
+          <Input
             ref={inputRef}
             id="csv-file"
             type="file"
@@ -107,9 +108,7 @@ export function CsvImport() {
             aria-describedby="csv-file-hint"
             className={cn(
               bodySmall,
-              "block w-full rounded-[8px] border border-border bg-card px-3 py-2 text-foreground",
               "file:mr-3 file:rounded-[6px] file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-secondary-foreground",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             )}
           />
           <p id="csv-file-hint" className={cn(bodySmall, "text-muted-foreground")}>
