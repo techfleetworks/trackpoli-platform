@@ -16,6 +16,15 @@ export type Pronoun = "she_her" | "he_him" | "they_them";
 export type PoliticianLevel = "federal" | "state" | "lga";
 
 /**
+ * The fact-vs-opinion marker every published claim carries (§5 cross-cutting; surfaced in the public per-claim
+ * trust layer, 2.3.1). It is a cross-cutting domain primitive, not owned by any single editor — the claim
+ * editors (promises, positions, …) all read it from here, so there is ONE owner (services AGENTS.md: "one
+ * owner per fact"). `fact` = a verifiable record (e.g. a sourced, dated quote of what the subject stated);
+ * `opinion` = an editorial characterisation.
+ */
+export type FactOrOpinion = "fact" | "opinion";
+
+/**
  * The record lifecycle status (ADR-0051, closed decision Q-2-05). SIX statuses: `verify` and `publish`
  * are distinct human steps (§1). A public reader only ever sees `published`; the admin list sees them all,
  * which is exactly why this is a separate admin type, not the public projection.
