@@ -298,6 +298,15 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/promises-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | promises-editor-a11y | edge | accessibility | high | covered |
 | politicians/promises-editor.feature | Status definitions are interim and a reason is always captured | politicians | administrator | promises-editor-status-rubric | edge | functional | medium | covered |
 | politicians/promises-editor.feature | The editor starts empty and can add a promise | politicians | administrator | promises-editor-open | happy | functional | high | covered |
+| politicians/reviewer-workspace.feature | A missing dated source blocks verifying | politicians | administrator-manager | review-source-missing | boundary | functional | high | covered |
+| politicians/reviewer-workspace.feature | A review requires a signed-in reviewer whose identity is captured | politicians | administrator-manager | review-identity | permission | security | high | covered |
+| politicians/reviewer-workspace.feature | A reviewer returns a record for correction with a reason | politicians | administrator-manager | review-return | happy | functional | medium | covered |
+| politicians/reviewer-workspace.feature | A reviewer verifies a clean record, moving it to verified (not published) | politicians | administrator-manager | review-verify | happy | functional | critical | covered |
+| politicians/reviewer-workspace.feature | An unresolved source conflict blocks verifying | politicians | administrator-manager | review-conflict | adverse | compliance | critical | covered |
+| politicians/reviewer-workspace.feature | Only a record awaiting review can be reviewed | politicians | administrator-manager | review-wrong-status | negative | functional | medium | covered |
+| politicians/reviewer-workspace.feature | Returning a record for correction requires a reason | politicians | administrator-manager | review-return-reason | error | functional | medium | covered |
+| politicians/reviewer-workspace.feature | The workspace never claims a save that did not happen | politicians | administrator-manager | review-honest | edge | reliability | high | covered |
+| politicians/reviewer-workspace.feature | Verify is refused until every checklist item passes | politicians | administrator-manager | review-verify-gate | negative | functional | high | covered |
 | politicians/timeline-editor.feature | A source without a date does not satisfy the dated-source rule | politicians | administrator | timeline-editor-dated-source | boundary | functional | high | covered |
 | politicians/timeline-editor.feature | A timeline source is constrained to an http or https URL | politicians | administrator | timeline-editor-url-safety | negative | security | medium | covered |
 | politicians/timeline-editor.feature | A valid save reports the changes are not yet saved, rather than faking a success | politicians | administrator | timeline-editor-honest | boundary | functional | high | covered |

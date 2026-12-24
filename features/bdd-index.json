@@ -3234,6 +3234,105 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "A missing dated source blocks verifying",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-source-missing",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "A review requires a signed-in reviewer whose identity is captured",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-identity",
+    "category": "permission",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "A reviewer returns a record for correction with a reason",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-return",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "A reviewer verifies a clean record, moving it to verified (not published)",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-verify",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "An unresolved source conflict blocks verifying",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-conflict",
+    "category": "adverse",
+    "quality": "compliance",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "Only a record awaiting review can be reviewed",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-wrong-status",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "Returning a record for correction requires a reason",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-return-reason",
+    "category": "error",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "The workspace never claims a save that did not happen",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-honest",
+    "category": "edge",
+    "quality": "reliability",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "Verify is refused until every checklist item passes",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-verify-gate",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/timeline-editor.feature",
     "scenario": "A source without a date does not satisfy the dated-source rule",
     "domain": "politicians",
