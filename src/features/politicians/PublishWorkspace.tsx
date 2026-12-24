@@ -207,19 +207,20 @@ export function PublishWorkspace({
             <ul className="flex flex-col gap-1">
               {records.map((r) => (
                 <li key={r.slug}>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="inline"
                     onClick={() => setSelectedSlug(r.slug)}
                     aria-current={r.slug === selectedSlug ? "true" : undefined}
                     className={cn(
-                      "w-full rounded-[8px] border border-border p-3 text-left outline-none",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                      "block w-full whitespace-normal rounded-[8px] border border-border p-3 text-left",
                       r.slug === selectedSlug ? "bg-secondary text-secondary-foreground" : "bg-card hover:bg-muted",
                     )}
                   >
                     <span className="block font-medium text-foreground">{r.fullName}</span>
                     <span className={cn(bodySmall, "block text-muted-foreground")}>{r.office}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
