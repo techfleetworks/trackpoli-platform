@@ -225,6 +225,18 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/channels-editor.feature | Saving is blocked when a channel has no handle | politicians | administrator | channels-editor-required | negative | functional | high | covered |
 | politicians/channels-editor.feature | The editor nudges for a how-we-verify note once there is a channel | politicians | administrator | channels-editor-how-we-verify | edge | functional | medium | covered |
 | politicians/channels-editor.feature | The editor starts empty, with an add control and the how-we-verify block | politicians | administrator | channels-editor-open | happy | functional | high | covered |
+| politicians/csv-import.feature | A cell that looks like a spreadsheet formula is flagged (CSV injection) | politicians | anonymous | csv-import-formula-injection | adverse | security | high | covered |
+| politicians/csv-import.feature | A clean row that matches nothing is imported as a New draft | politicians | administrator | csv-import-new | happy | functional | high | covered |
+| politicians/csv-import.feature | A clean row that strongly matches an existing record is labelled Update | politicians | administrator | csv-import-update | happy | functional | high | covered |
+| politicians/csv-import.feature | A file missing a required column fails with a clear message | politicians | administrator | csv-import-missing-column | error | functional | medium | covered |
+| politicians/csv-import.feature | A file over the row limit is rejected whole, not processed partway | politicians | administrator | csv-import-too-many-rows | empty-overflow | reliability | medium | covered |
+| politicians/csv-import.feature | A pronoun is never guessed from the name | politicians | administrator | csv-import-pronoun-not-inferred | edge | functional | high | covered |
+| politicians/csv-import.feature | A row whose source is not an http(s) URL is flagged | politicians | administrator | csv-import-flag-bad-source | negative | security | high | covered |
+| politicians/csv-import.feature | A row with no primary source is flagged and held back | politicians | administrator | csv-import-flag-no-source | negative | security | high | covered |
+| politicians/csv-import.feature | An ambiguous possible duplicate is flagged for a human, but a strong match is not | politicians | administrator | csv-import-flag-possible-duplicate | adverse | functional | medium | covered |
+| politicians/csv-import.feature | Committing says plainly that nothing is saved yet | politicians | administrator | csv-import-not-saved-yet | happy | functional | high | covered |
+| politicians/csv-import.feature | The screen is operable and understandable with assistive technology | politicians | assistive-tech | csv-import-a11y | edge | accessibility | high | covered |
+| politicians/csv-import.feature | Two rows describing the same person in one file are flagged | politicians | administrator | csv-import-flag-within-file-duplicate | adverse | functional | medium | covered |
 | politicians/politician-create.feature | A likely duplicate is detected before saving and offers a comparison | politicians | administrator | politician-create-duplicate | adverse | functional | high | covered |
 | politicians/politician-create.feature | A primary source is required and must be a valid http(s) URL | politicians | administrator | politician-create-source | boundary | functional | high | covered |
 | politicians/politician-create.feature | A validated record reports that it is not yet saved, rather than faking a success | politicians | administrator | politician-create-honest | boundary | functional | high | covered |
