@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RecordStatusTag } from "@/components/ui/status-tag";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 import {
@@ -149,7 +150,7 @@ function ReviewPanel({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={noteId}>{REVIEW_WORKSPACE.noteLabel}</Label>
-        <textarea
+        <Textarea
           id={noteId}
           value={note}
           onChange={(e) => {
@@ -157,10 +158,6 @@ function ReviewPanel({
             setNote(e.target.value);
           }}
           rows={3}
-          className={cn(
-            "w-full rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none",
-            "focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-          )}
         />
         <p className={cn(bodySmall, "text-muted-foreground")}>{REVIEW_WORKSPACE.noteHintReturn}</p>
       </div>
@@ -231,19 +228,20 @@ export function ReviewWorkspace({
             <ul className="flex flex-col gap-1">
               {records.map((r) => (
                 <li key={r.slug}>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="inline"
                     onClick={() => setSelectedSlug(r.slug)}
                     aria-current={r.slug === selectedSlug ? "true" : undefined}
                     className={cn(
-                      "w-full rounded-[8px] border border-border p-3 text-left outline-none",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                      "block w-full whitespace-normal rounded-[8px] border border-border p-3 text-left",
                       r.slug === selectedSlug ? "bg-secondary text-secondary-foreground" : "bg-card hover:bg-muted",
                     )}
                   >
                     <span className="block font-medium text-foreground">{r.fullName}</span>
                     <span className={cn(bodySmall, "block text-muted-foreground")}>{r.office}</span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
