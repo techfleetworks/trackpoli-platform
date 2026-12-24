@@ -13,6 +13,11 @@
 // kind may be a handle, but any value carrying a URL scheme must be http(s) (rejects javascript:/data:/ftp:).
 //
 // All of this is encoded HERE, not in the view; the UI depends down onto this service, never up.
+//
+// URL-safety primitives (the parser-normalized scheme guard, the http(s) allowlist, the dangerous-scheme set)
+// are owned by @/lib/urlSafety so this editor and the four claim editors cannot drift apart (ADR-0060).
+
+import { parseUrl, isHttpProtocol, DANGEROUS_SCHEMES } from "@/lib/urlSafety";
 
 /** The kind of official channel (§2 `channels.kind`). A closed enum; `website` is the default. */
 export type ChannelKind = "website" | "x" | "facebook" | "other";
@@ -62,27 +67,6 @@ export function emptyChannelRow(makeId: () => string = defaultId): ChannelRow {
   return { id: makeId(), kind: "website", handleOrUrl: "", verified: false };
 }
 
-/** Href schemes that can execute or exfiltrate if a value reaches a rendered link. Rejected for EVERY kind. The
- *  set is detected via the URL parser's normalized `protocol` (below), not a raw-string match, so obfuscation
- *  like "java\tscript:" cannot hide a dangerous scheme. (The Phase-2 public renderer should additionally
- *  linkify only http(s) and render anything else as text — defense in depth.) */
-const DANGEROUS_SCHEMES: ReadonlySet<string> = new Set(["javascript:", "data:", "vbscript:"]);
-
-/** Parse a value as a URL and return its normalized protocol + host, or undefined if it is not a URL (a bare
- *  handle like "@okonkwo"). Parse-guard (an unparseable string is simply not a URL), not an error swallow: the
- *  catch records the unparseable outcome instead of bare-returning. Crucially, the WHATWG URL parser strips
- *  ASCII tab/newline/CR and leading control chars exactly as a browser does when resolving an href, so the
- *  scheme we test is the scheme a browser would act on — closing the "java\tscript:" style blocklist bypass. */
-function parseUrl(value: string): { readonly protocol: string; readonly host: string } | undefined {
-  let url: URL | undefined;
-  try {
-    url = new URL(value);
-  } catch {
-    url = undefined;
-  }
-  return url === undefined ? undefined : { protocol: url.protocol, host: url.host };
-}
-
 /**
  * Validate a channel's handle/URL for its kind. A `website` must be a full http(s) URL. A social/other kind may
  * be a bare handle (e.g. "@okonkwo") or a non-authority contact scheme (e.g. "WhatsApp: 0800…", "tel:…"), but a
@@ -94,7 +78,7 @@ export function channelHandleError(kind: ChannelKind, handleOrUrl: string): "req
   const value = handleOrUrl.trim();
   if (value === "") return "required";
   const parsed = parseUrl(value);
-  const isHttp = parsed !== undefined && (parsed.protocol === "http:" || parsed.protocol === "https:");
+  const isHttp = parsed !== undefined && isHttpProtocol(parsed.protocol);
   // Dangerous href schemes are rejected for every kind (parser-normalized, so "java\tscript:" cannot hide one).
   if (parsed !== undefined && DANGEROUS_SCHEMES.has(parsed.protocol)) return "bad-url";
   if (kind === "website") {

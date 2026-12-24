@@ -96,6 +96,16 @@
         "\\bLicenseManager\\s*\\.\\s*setLicenseKey\\b"
       ],
       "message": "AG Grid Enterprise is forbidden: TrackPoli uses AG Grid Community only (Q-C-05, ADR-0075). Enterprise is a paid, licence-keyed product and must never ship in this free, public-good platform. This flags any import of ag-grid-enterprise / @ag-grid-enterprise/* and the LicenseManager.setLicenseKey activation call. Build the feature with Community (free, MIT) features; if a grid need genuinely cannot be met in Community, raise it as a decision rather than importing Enterprise."
+    },
+    {
+      "name": "Services and domain must not hand-roll URL parsing or scheme checks",
+      "include": ["src/services/**/*.{ts,tsx}", "src/domain/**/*.{ts,tsx}"],
+      "exclude": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "**/AGENTS.md"],
+      "forbid": [
+        "\\bnew URL\\(",
+        "(function\\s+|const\\s+)(isHttpUrl|parseUrl|isHttpProtocol)\\b"
+      ],
+      "message": "A service/domain file is parsing a URL or checking a scheme inline. URL safety is owned by one module: import isHttpUrl / parseUrl / isHttpProtocol / DANGEROUS_SCHEMES from @/lib/urlSafety (ADR-0060). A local `new URL(...)` or a re-defined isHttpUrl/parseUrl is how the parser-normalized dangerous-scheme guard drifts between editors — the exact duplication this rule was added to stop. If a new URL-safety primitive is genuinely needed, add it to @/lib/urlSafety with its own tests, not inline here."
     }
   ]
 }

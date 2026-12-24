@@ -15,6 +15,7 @@
 // The fact/opinion marker is the shared cross-cutting primitive from politicianTypes (one owner per fact); the
 // UI depends down onto this service, never up.
 
+import { isHttpUrl } from "@/lib/urlSafety";
 import type { FactOrOpinion } from "./politicianTypes";
 // Re-export the shared fact/opinion primitive so the Positions feature layer imports it from its own service
 // (owner is politicianTypes — one owner per fact).
@@ -102,17 +103,6 @@ export function emptyPositionRow(
   };
 }
 
-/** Whether a URL is an http(s) URL. Parse-guard (an unparseable string is simply not a source), not an error
- *  swallow: the catch records the unparseable outcome instead of bare-returning. */
-function isHttpUrl(value: string): boolean {
-  let url: URL | undefined;
-  try {
-    url = new URL(value.trim());
-  } catch {
-    url = undefined;
-  }
-  return url !== undefined && (url.protocol === "http:" || url.protocol === "https:");
-}
 
 /** A quote is a usable dated source only when it is BOTH sourced (valid http(s) URL) and dated. Pure. */
 export function isSourcedDatedQuote(quote: PositionQuote): boolean {

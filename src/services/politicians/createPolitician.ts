@@ -1,3 +1,4 @@
+import { isHttpUrl } from "@/lib/urlSafety";
 import { findLikelyDuplicates, type DuplicateMatch } from "./duplicateDetection";
 import { listPoliticians } from "./listPoliticians";
 import type { PoliticianLevel, Pronoun } from "./politicianTypes";
@@ -41,19 +42,6 @@ export type CreateResult =
   | { readonly status: "duplicate"; readonly matches: readonly DuplicateMatch[] }
   | { readonly status: "write-path-pending"; readonly input: CreatePoliticianInput }
   | { readonly status: "error"; readonly message: string };
-
-function isHttpUrl(value: string): boolean {
-  // Parse-guard, not an error swallow: `new URL` throws only when the string is not a URL, which is
-  // exactly the "invalid source" we are testing for. The catch records that outcome (unparseable) instead
-  // of bare-returning, so the result is computed in one place and no operational failure is hidden.
-  let url: URL | undefined;
-  try {
-    url = new URL(value.trim());
-  } catch {
-    url = undefined;
-  }
-  return url !== undefined && (url.protocol === "http:" || url.protocol === "https:");
-}
 
 /**
  * Validate the create input. Pure and non-mutating. Required: full_name, office, level, constituency, state,
