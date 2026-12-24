@@ -4,10 +4,20 @@ import * as React from "react";
 import Link from "next/link";
 import { AlertTriangle, Sparkles } from "lucide-react";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { RecordStatusTag } from "@/components/ui/status-tag";
 import { cn } from "@/lib/utils";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 import { POLITICIANS_LIST } from "./politicianListMessages";
+import { BULK_ACTIONS } from "./bulkActionsMessages";
+
+/** Optional row-selection wiring (§4.13, P2). When present, a leading checkbox column is rendered; when absent,
+ *  the table is read-only exactly as before. */
+export interface TableSelection {
+  readonly selectedSlugs: ReadonlySet<string>;
+  readonly onToggle: (slug: string) => void;
+  readonly onToggleAll: (checked: boolean) => void;
+}
 
 // The admin Politicians list table (§4.1, Figma P1). A semantic <table> so screen readers get the
 // header/row/cell relationships for free (universal-accessibility-wcag); scope="col" headers label every
@@ -77,16 +87,33 @@ function SourcesCell({ record }: { record: PoliticianRecord }) {
   );
 }
 
-export function PoliticiansTable({ politicians }: { politicians: readonly PoliticianRecord[] }) {
+export function PoliticiansTable({
+  politicians,
+  selection,
+}: {
+  politicians: readonly PoliticianRecord[];
+  selection?: TableSelection;
+}) {
   const cols = POLITICIANS_LIST.columns;
   const th = cn("px-4 py-3 text-left whitespace-nowrap text-muted-foreground", labelMedium);
   const td = cn("px-4 py-3 align-top", bodyMedium, "text-foreground");
+  const allSelected =
+    selection !== undefined && politicians.length > 0 && politicians.every((p) => selection.selectedSlugs.has(p.slug));
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[820px] border-collapse">
         <caption className="sr-only">{POLITICIANS_LIST.title}</caption>
         <thead>
           <tr className="border-b border-border">
+            {selection ? (
+              <th scope="col" className={cn(th, "w-10")}>
+                <Checkbox
+                  checked={allSelected}
+                  onCheckedChange={(c) => selection.onToggleAll(c === true)}
+                  aria-label={BULK_ACTIONS.selectAllLabel}
+                />
+              </th>
+            ) : null}
             <th scope="col" className={th}>
               {cols.name}
             </th>
@@ -110,6 +137,15 @@ export function PoliticiansTable({ politicians }: { politicians: readonly Politi
         <tbody>
           {politicians.map((p) => (
             <tr key={p.slug} className="border-b border-border last:border-0 hover:bg-muted/40">
+              {selection ? (
+                <td className={cn(td, "w-10")}>
+                  <Checkbox
+                    checked={selection.selectedSlugs.has(p.slug)}
+                    onCheckedChange={() => selection.onToggle(p.slug)}
+                    aria-label={BULK_ACTIONS.selectRowLabel(p.fullName)}
+                  />
+                </td>
+              ) : null}
               <td className={td}>
                 <div className="flex flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

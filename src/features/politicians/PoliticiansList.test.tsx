@@ -64,4 +64,25 @@ describe("PoliticiansList", () => {
     expect(screen.getAllByText(/AI-populated/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Unavailable/i).length).toBeGreaterThan(0);
   });
+
+  it("reveals the bulk actions bar once a row is selected (§4.13)", () => {
+    render(<PoliticiansList />);
+    // No bar until something is selected.
+    expect(screen.queryByRole("region", { name: /Bulk actions/i })).not.toBeInTheDocument();
+    // Select one data row's checkbox (exclude the header "Select all records").
+    const rowCheckboxes = screen
+      .getAllByRole("checkbox", { name: /^Select / })
+      .filter((c) => c.getAttribute("aria-label") !== "Select all records");
+    fireEvent.click(rowCheckboxes[0]);
+    const bar = screen.getByRole("region", { name: /Bulk actions/i });
+    expect(within(bar).getByText(/1 selected/)).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: /Send to review/i })).toBeInTheDocument();
+  });
+
+  it("select-all selects every filtered row and powers a bulk send-to-review", () => {
+    render(<PoliticiansList />);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Select all records/i }));
+    const bar = screen.getByRole("region", { name: /Bulk actions/i });
+    expect(within(bar).getByText(new RegExp(`${POLITICIAN_FIXTURES.length} selected`))).toBeInTheDocument();
+  });
 });

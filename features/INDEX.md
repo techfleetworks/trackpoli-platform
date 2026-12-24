@@ -222,6 +222,15 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/ai-populate.feature | Requesting population with no field chosen asks for a selection | politicians | administrator | ai-populate-empty | empty-overflow | functional | low | covered |
 | politicians/ai-populate.feature | The pronoun is never offered for AI population | politicians | administrator | ai-populate-pronoun | negative | security | high | covered |
 | politicians/ai-populate.feature | The record's identity is never offered for AI population | politicians | administrator | ai-populate-identity | negative | security | high | covered |
+| politicians/bulk-operations.feature | A bulk action on no selection cannot run | politicians | administrator | bulk-empty | empty-overflow | functional | low | covered |
+| politicians/bulk-operations.feature | A bulk change touches only the selected records | politicians | administrator | bulk-only-intended | negative | functional | high | covered |
+| politicians/bulk-operations.feature | A bulk party change couples a dated, sourced timeline event | politicians | administrator | bulk-change-party-timeline | happy | compliance | high | covered |
+| politicians/bulk-operations.feature | A party change needs a valid http(s) source and a date | politicians | administrator | bulk-change-party-source | error | security | high | covered |
+| politicians/bulk-operations.feature | A published record cannot be bulk-deleted | politicians | administrator | bulk-delete-published | adverse | compliance | high | covered |
+| politicians/bulk-operations.feature | A record already in the target party is skipped | politicians | administrator | bulk-change-party-skip | boundary | functional | medium | covered |
+| politicians/bulk-operations.feature | A run reports per-record outcomes and offers only failures for retry | politicians | administrator | bulk-partial-failure | concurrency | reliability | high | covered |
+| politicians/bulk-operations.feature | Deleted records are recoverable | politicians | administrator | bulk-delete-recoverable | happy | functional | medium | covered |
+| politicians/bulk-operations.feature | Send to review skips records that are not drafts | politicians | administrator | bulk-send-review | happy | functional | high | covered |
 | politicians/channels-editor.feature | A channel can be added and removed | politicians | administrator | channels-editor-crud | happy | functional | high | covered |
 | politicians/channels-editor.feature | A channel handle is constrained against unsafe schemes | politicians | administrator | channels-editor-url-safety | negative | security | high | covered |
 | politicians/channels-editor.feature | A channel is blocked from publishing until it has a handle and is verified | politicians | administrator | channels-editor-verified-gate | boundary | functional | high | covered |

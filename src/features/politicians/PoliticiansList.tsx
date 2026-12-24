@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
 import { listPoliticians, type StatusFilter } from "@/services/politicians/listPoliticians";
 import { PoliticiansTable } from "./PoliticiansTable";
+import { BulkActionsBar } from "./BulkActionsBar";
 import { POLITICIANS_LIST } from "./politicianListMessages";
 
 // The admin Politicians list screen (§4.1, Figma P1). All filtering/search lives in the listPoliticians
@@ -36,6 +37,7 @@ const FILTERS: { value: StatusFilter; label: string }[] = [
 export function PoliticiansList() {
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState<StatusFilter>("all");
+  const [selectedSlugs, setSelectedSlugs] = React.useState<ReadonlySet<string>>(new Set());
 
   // The whole projection, for the total and the per-status tab counts.
   const all = React.useMemo(() => listPoliticians(), []);
@@ -54,6 +56,24 @@ export function PoliticiansList() {
   );
 
   const filtersActive = query.trim() !== "" || status !== "all";
+
+  // Selection operates over the currently filtered rows (you can only act on what you can see).
+  const selectedRecords = React.useMemo(
+    () => filtered.filter((p) => selectedSlugs.has(p.slug)),
+    [filtered, selectedSlugs],
+  );
+  function toggle(slug: string) {
+    setSelectedSlugs((prev) => {
+      const next = new Set(prev);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+  }
+  function toggleAll(checked: boolean) {
+    setSelectedSlugs(checked ? new Set(filtered.map((p) => p.slug)) : new Set());
+  }
+  const clearSelection = React.useCallback(() => setSelectedSlugs(new Set()), []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -127,7 +147,13 @@ export function PoliticiansList() {
           />
         ) : (
           <div className="flex flex-col gap-2">
-            <PoliticiansTable politicians={filtered} />
+            {selectedRecords.length > 0 ? (
+              <BulkActionsBar records={selectedRecords} onClear={clearSelection} />
+            ) : null}
+            <PoliticiansTable
+              politicians={filtered}
+              selection={{ selectedSlugs, onToggle: toggle, onToggleAll: toggleAll }}
+            />
             <p className={cn(bodySmall, "text-muted-foreground")} aria-live="polite">
               {POLITICIANS_LIST.count(filtered.length, all.length)}
             </p>
