@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   emptyPromiseRow,
@@ -40,12 +41,6 @@ const titleMedium =
   "text-[length:var(--md-title-medium-size)] font-medium leading-[var(--md-title-medium-line)] tracking-[var(--md-title-medium-tracking)]";
 const bodySmall =
   "text-[length:var(--md-body-small-size)] leading-[var(--md-body-small-line)] tracking-[var(--md-body-small-tracking)]";
-
-const textareaClass = cn(
-  "w-full rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none",
-  "focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-  "disabled:cursor-not-allowed disabled:opacity-60",
-);
 
 function PromiseRowCard({
   row,
@@ -81,7 +76,7 @@ function PromiseRowCard({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={textId}>{PROMISES_EDITOR.fields.text.label}</Label>
-        <textarea
+        <Textarea
           id={textId}
           value={row.text}
           onChange={(e) => set("text", e.target.value)}
@@ -90,7 +85,6 @@ function PromiseRowCard({
           placeholder={PROMISES_EDITOR.fields.text.placeholder}
           aria-invalid={errors.text ? true : undefined}
           aria-describedby={errors.text ? `${textId}-error` : undefined}
-          className={cn(textareaClass, errors.text && "border-destructive")}
         />
         {errors.text ? (
           <p id={`${textId}-error`} className={cn(bodySmall, "text-destructive")}>
@@ -157,14 +151,13 @@ function PromiseRowCard({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={rationaleId}>{PROMISES_EDITOR.fields.statusRationale.label}</Label>
-        <textarea
+        <Textarea
           id={rationaleId}
           value={row.statusRationale}
           onChange={(e) => set("statusRationale", e.target.value)}
           disabled={disabled}
           rows={2}
           placeholder={PROMISES_EDITOR.fields.statusRationale.placeholder}
-          className={textareaClass}
         />
       </div>
 
