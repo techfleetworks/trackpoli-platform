@@ -63,7 +63,8 @@ describe("BulkActionsBar", () => {
     fireEvent.click(screen.getByRole("button", { name: BULK_ACTIONS.actions.changeParty }));
     // Choose a party but leave the source empty → fatal error.
     const other = listParties().find((p) => p.abbreviation !== "APC")!;
-    fireEvent.change(screen.getByLabelText(BULK_ACTIONS.changePartyForm.partyLabel), { target: { value: other.slug } });
+    fireEvent.keyDown(screen.getByLabelText(BULK_ACTIONS.changePartyForm.partyLabel), { key: "ArrowDown" });
+    fireEvent.click(screen.getByRole("option", { name: `${other.abbreviation} — ${other.name}` }));
     fireEvent.change(screen.getByLabelText(BULK_ACTIONS.changePartyForm.dateLabel), { target: { value: "2026-10-01" } });
     fireEvent.click(screen.getByRole("button", { name: BULK_ACTIONS.changePartyForm.next }));
     expect(screen.getByRole("alert").textContent).toMatch(/source/i);
@@ -73,7 +74,8 @@ describe("BulkActionsBar", () => {
     renderBar([make({ partyAbbreviation: "APC" })]);
     fireEvent.click(screen.getByRole("button", { name: BULK_ACTIONS.actions.changeParty }));
     const other = listParties().find((p) => p.abbreviation !== "APC")!;
-    fireEvent.change(screen.getByLabelText(BULK_ACTIONS.changePartyForm.partyLabel), { target: { value: other.slug } });
+    fireEvent.keyDown(screen.getByLabelText(BULK_ACTIONS.changePartyForm.partyLabel), { key: "ArrowDown" });
+    fireEvent.click(screen.getByRole("option", { name: `${other.abbreviation} — ${other.name}` }));
     fireEvent.change(screen.getByLabelText(BULK_ACTIONS.changePartyForm.sourceLabel), { target: { value: "https://inec.gov.ng/x" } });
     fireEvent.change(screen.getByLabelText(BULK_ACTIONS.changePartyForm.dateLabel), { target: { value: "2026-10-01" } });
     fireEvent.click(screen.getByRole("button", { name: BULK_ACTIONS.changePartyForm.next }));

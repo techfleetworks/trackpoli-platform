@@ -3,7 +3,9 @@
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 import { listParties } from "@/services/parties/listParties";
@@ -129,30 +131,29 @@ export function BulkActionsBar({
           <h3 className={cn(titleMedium)}>{BULK_ACTIONS.changePartyForm.heading}</h3>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="bulk-party">{BULK_ACTIONS.changePartyForm.partyLabel}</Label>
-            <select
-              id="bulk-party"
-              value={partySlug}
-              onChange={(e) => setPartySlug(e.target.value)}
-              className="w-full max-w-sm rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            >
-              <option value="">{BULK_ACTIONS.changePartyForm.partyPlaceholder}</option>
-              {parties.map((p) => (
-                <option key={p.slug} value={p.slug}>
-                  {p.abbreviation} — {p.name}
-                </option>
-              ))}
-            </select>
+            <Select value={partySlug} onValueChange={setPartySlug}>
+              <SelectTrigger id="bulk-party" className="w-full max-w-sm">
+                <SelectValue placeholder={BULK_ACTIONS.changePartyForm.partyPlaceholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {parties.map((p) => (
+                  <SelectItem key={p.slug} value={p.slug}>
+                    {p.abbreviation} — {p.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="bulk-source">{BULK_ACTIONS.changePartyForm.sourceLabel}</Label>
-            <input
+            <Input
               id="bulk-source"
               type="url"
               inputMode="url"
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
               aria-describedby="bulk-source-hint"
-              className="w-full max-w-sm rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="max-w-sm"
             />
             <p id="bulk-source-hint" className={cn(bodySmall, "max-w-sm text-muted-foreground")}>
               {BULK_ACTIONS.changePartyForm.sourceHint}
@@ -160,12 +161,12 @@ export function BulkActionsBar({
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="bulk-date">{BULK_ACTIONS.changePartyForm.dateLabel}</Label>
-            <input
+            <Input
               id="bulk-date"
               type="date"
               value={effectiveDate}
               onChange={(e) => setEffectiveDate(e.target.value)}
-              className="w-full max-w-[12rem] rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="max-w-[12rem]"
             />
           </div>
           {formError ? (
