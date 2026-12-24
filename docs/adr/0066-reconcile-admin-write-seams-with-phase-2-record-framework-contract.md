@@ -12,7 +12,7 @@ flags what must be confirmed before any seam code changes. Builds on
 Framework) and [ADR-0052](0052-admin-record-projection-distinct-from-public-projection.md) (admin vs
 public projection).
 
-Source of the Phase 2 contract: `~/Projects/TrackPoli working files/docs/admin-build-plan/phase-2-plan-record-framework-parties-sources.md`
+Source of the Phase 2 contract: `~/Projects/TrackPoli working files/docs/admin-build-plan/phase-2-plan-record-framework-parties-sources.md` <!-- link-check:ignore -->
 (Giuliana, updated 2026-12-07) — §8.3 function contracts, §8.4 error codes, and key design rules 1–10.
 
 ## Context
