@@ -66,7 +66,7 @@ Feature: Channels editor (Epic 6, §4.8)
     When they save
     Then the handle is rejected and only safe http(s) URLs or plain handles are accepted
 
-  @audience:attacker @usecase:channels-editor-url-obfuscation @category:adversarial @quality:security @severity:high @security
+  @audience:anonymous @usecase:channels-editor-url-obfuscation @category:adverse @quality:security @severity:high @security
   Scenario: An unsafe scheme obfuscated with a tab, newline or control character is still rejected
     Given an attacker enters a handle like "java<TAB>script:alert(1)" that a browser would normalize to "javascript:"
     When they save
