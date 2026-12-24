@@ -2519,6 +2519,94 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "A valid save reports that the changes are not yet saved, rather than faking a success",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-honest",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "An optional field can be marked unavailable instead of left blank",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-unavailable",
+    "category": "boundary",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "Clearing a required identity field blocks the save with a per-field error",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-required",
+    "category": "negative",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "Every field and trust control has a visible, associated label and errors are text",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "profile-editor-a11y",
+    "category": "edge",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "The AI-populated badge shows only when the record was AI-populated",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-ai-badge",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "The LGA field is required only for an LGA-level office",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-lga",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "The Profile editor opens seeded from the record, with visible labels",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-open",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "The pronoun is always one of the recorded values and defaults to they/them",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-pronoun",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
     "feature": "records/source-link-safe-fetch.feature",
     "scenario": "A link that never responds is abandoned",
     "domain": "records",

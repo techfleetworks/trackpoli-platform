@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { deriveNeedsAttention } from "@/services/politicians/politicianOverview";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
+import { ProfileEditor } from "./ProfileEditor";
 import {
   IDENTITY_SECTIONS,
   POLITICIAN_DETAIL,
@@ -49,8 +50,20 @@ function SectionPlaceholderCard({ section }: { section: SectionEntry }) {
   );
 }
 
-/** A nested set of sub-section placeholders under a primary tab (Identity & career / Stances & record). */
-function SectionGroup({ sections, groupLabel }: { sections: readonly SectionEntry[]; groupLabel: string }) {
+/**
+ * A nested set of sub-sections under a primary tab (Identity & career / Stances & record). Sections that have a
+ * built editor render it; the rest still show the honest "not yet available" placeholder. The Profile editor
+ * (§4.4) is the first such editor — it needs the record to seed its fields, so the record is passed in.
+ */
+function SectionGroup({
+  sections,
+  groupLabel,
+  record,
+}: {
+  sections: readonly SectionEntry[];
+  groupLabel: string;
+  record?: PoliticianRecord;
+}) {
   return (
     <Tabs defaultValue={sections[0].key} className="gap-6">
       <TabsList aria-label={groupLabel} className="overflow-x-auto border-b border-border">
@@ -62,7 +75,11 @@ function SectionGroup({ sections, groupLabel }: { sections: readonly SectionEntr
       </TabsList>
       {sections.map((s) => (
         <TabsContent key={s.key} value={s.key}>
-          <SectionPlaceholderCard section={s} />
+          {s.key === "profile" && record ? (
+            <ProfileEditor record={record} />
+          ) : (
+            <SectionPlaceholderCard section={s} />
+          )}
         </TabsContent>
       ))}
     </Tabs>
@@ -163,7 +180,11 @@ export function PoliticianDetail({ record }: { record: PoliticianRecord }) {
         </TabsContent>
 
         <TabsContent value="identity">
-          <SectionGroup sections={IDENTITY_SECTIONS} groupLabel={POLITICIAN_DETAIL.tabs.identity} />
+          <SectionGroup
+            sections={IDENTITY_SECTIONS}
+            groupLabel={POLITICIAN_DETAIL.tabs.identity}
+            record={record}
+          />
         </TabsContent>
 
         <TabsContent value="record">
