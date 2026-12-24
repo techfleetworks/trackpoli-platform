@@ -3333,6 +3333,105 @@
     "status": "covered"
   },
   {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "A citizen opens a published politician's profile",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-profile-view",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "A draft record is not reachable on the public surface",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-profile-draft",
+    "category": "negative",
+    "quality": "security",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "A source link opens safely in a new tab",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-profile-safe-link",
+    "category": "adverse",
+    "quality": "security",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "A verified-but-held record is not reachable on the public surface",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-profile-unpublished",
+    "category": "negative",
+    "quality": "security",
+    "severity": "critical",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "A worth-checking item is shown calmly, not as a verdict",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-profile-worth-checking",
+    "category": "edge",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "Every published claim shows its source",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-profile-sources",
+    "category": "happy",
+    "quality": "compliance",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "Sections are collapsible with no JavaScript",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "public-profile-accordion",
+    "category": "happy",
+    "quality": "accessibility",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "The directory lists published politicians and filters by search",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-directory-search",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/public-profile.feature",
+    "scenario": "The directory shows an empty state when nothing matches",
+    "domain": "politicians",
+    "audience": "anonymous",
+    "usecase": "public-directory-empty",
+    "category": "empty-overflow",
+    "quality": "functional",
+    "severity": "low",
+    "status": "covered"
+  },
+  {
     "feature": "politicians/reviewer-workspace.feature",
     "scenario": "A missing dated source blocks verifying",
     "domain": "politicians",
