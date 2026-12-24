@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   emptyTimelineRow,
@@ -40,12 +41,6 @@ const titleMedium =
   "text-[length:var(--md-title-medium-size)] font-medium leading-[var(--md-title-medium-line)] tracking-[var(--md-title-medium-tracking)]";
 const bodySmall =
   "text-[length:var(--md-body-small-size)] leading-[var(--md-body-small-line)] tracking-[var(--md-body-small-tracking)]";
-
-const textareaClass = cn(
-  "w-full rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none",
-  "focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-  "disabled:cursor-not-allowed disabled:opacity-60",
-);
 
 function TimelineRowCard({
   row,
@@ -104,7 +99,7 @@ function TimelineRowCard({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={eventId}>{TIMELINE_EDITOR.fields.event.label}</Label>
-        <textarea
+        <Textarea
           id={eventId}
           value={row.event}
           onChange={(e) => set("event", e.target.value)}
@@ -112,7 +107,6 @@ function TimelineRowCard({
           placeholder={TIMELINE_EDITOR.fields.event.placeholder}
           aria-invalid={errors.event ? true : undefined}
           aria-describedby={errors.event ? `${eventId}-error` : undefined}
-          className={cn(textareaClass, errors.event && "border-destructive")}
         />
         {errors.event ? (
           <p id={`${eventId}-error`} className={cn(bodySmall, "text-destructive")}>
