@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   emptyChannelRow,
@@ -36,12 +37,6 @@ const titleMedium =
   "text-[length:var(--md-title-medium-size)] font-medium leading-[var(--md-title-medium-line)] tracking-[var(--md-title-medium-tracking)]";
 const bodySmall =
   "text-[length:var(--md-body-small-size)] leading-[var(--md-body-small-line)] tracking-[var(--md-body-small-tracking)]";
-
-const textareaClass = cn(
-  "w-full rounded-[8px] border border-ring bg-background px-3 py-2 text-foreground outline-none",
-  "focus-visible:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-  "disabled:cursor-not-allowed disabled:opacity-60",
-);
 
 function ChannelRowCard({
   row,
@@ -242,7 +237,7 @@ export function ChannelsEditor({ record: _record }: { record: PoliticianRecord }
         <div className="flex flex-col gap-1.5 border-t border-border pt-5">
           <Label htmlFor={howWeVerifyId}>{CHANNELS_EDITOR.howWeVerify.label}</Label>
           <p className={cn(bodySmall, "text-muted-foreground")}>{CHANNELS_EDITOR.howWeVerify.hint}</p>
-          <textarea
+          <Textarea
             id={howWeVerifyId}
             value={howWeVerify}
             onChange={(e) => {
@@ -251,7 +246,6 @@ export function ChannelsEditor({ record: _record }: { record: PoliticianRecord }
             }}
             rows={3}
             placeholder={CHANNELS_EDITOR.howWeVerify.placeholder}
-            className={textareaClass}
           />
           {howWeVerifyMissing ? (
             <p aria-live="polite" className={cn(bodySmall, "text-muted-foreground")}>
