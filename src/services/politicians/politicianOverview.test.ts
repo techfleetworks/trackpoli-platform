@@ -17,7 +17,7 @@ const CLEAN: PoliticianRecord = {
   partyAbbreviation: "EX",
   partyName: "Example Party",
   status: "published",
-  verified: true,
+  verifiedAt: "2026-12-01T00:00:00Z",
   lastCheckedAt: "2026-12-01",
   publishedAt: "2026-12-01",
   sourceCount: 4,
@@ -52,19 +52,19 @@ describe("deriveNeedsAttention", () => {
 
   it("flags a reviewer correction request", () => {
     const items = deriveNeedsAttention(
-      make({ status: "needs_correction", verified: false }),
+      make({ status: "needs_correction", verifiedAt: undefined }),
     );
     expect(items).toContainEqual({ kind: "needs_correction" });
   });
 
   it("flags an unverified record that is still in the verify path", () => {
-    const items = deriveNeedsAttention(make({ status: "awaiting_review", verified: false }));
+    const items = deriveNeedsAttention(make({ status: "awaiting_review", verifiedAt: undefined }));
     expect(items).toContainEqual({ kind: "unverified" });
   });
 
   it("does NOT flag a rejected record as unverified (it is parked, not a task)", () => {
     const items = deriveNeedsAttention(
-      make({ status: "rejected", verified: false, sourceCount: 2 }),
+      make({ status: "rejected", verifiedAt: undefined, sourceCount: 2 }),
     );
     expect(items.some((i) => i.kind === "unverified")).toBe(false);
   });
@@ -73,7 +73,7 @@ describe("deriveNeedsAttention", () => {
     const items = deriveNeedsAttention(
       make({
         status: "needs_correction",
-        verified: false,
+        verifiedAt: undefined,
         sourceCount: 0,
         hasSourceProblem: true,
         missingFields: ["office"],

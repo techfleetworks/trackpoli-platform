@@ -23,7 +23,6 @@ const make = (over: Partial<PoliticianRecord> = {}): PoliticianRecord => ({
   partyAbbreviation: "APC",
   partyName: "All Progressives Congress",
   status: "draft",
-  verified: false,
   sourceCount: 2,
   hasSourceProblem: false,
   missingFields: [],

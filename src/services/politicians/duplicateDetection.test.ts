@@ -22,7 +22,7 @@ function rec(overrides: Partial<PoliticianRecord>): PoliticianRecord {
     partyAbbreviation: "LP",
     partyName: "Labour Party",
     status: "published",
-    verified: true,
+    verifiedAt: "2026-12-01T00:00:00Z",
     sourceCount: 3,
     hasSourceProblem: false,
     missingFields: [],

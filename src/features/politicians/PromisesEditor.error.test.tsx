@@ -23,7 +23,6 @@ const RECORD: PoliticianRecord = {
   partyAbbreviation: "APC",
   partyName: "All Progressives Congress",
   status: "draft",
-  verified: false,
   sourceCount: 0,
   hasSourceProblem: false,
   missingFields: [],

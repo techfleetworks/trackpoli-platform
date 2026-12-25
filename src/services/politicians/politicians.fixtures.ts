@@ -25,7 +25,8 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "LP",
     partyName: "Labour Party",
     status: "published",
-    verified: true,
+    // Verified before it was published, and still current (ADR-0077: the facts-confirmed axis).
+    verifiedAt: "2026-09-28T10:00:00Z",
     lastCheckedAt: "2026-11-28",
     publishedAt: "2026-10-02",
     sourceCount: 7,
@@ -45,7 +46,9 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "NNPP",
     partyName: "New Nigeria Peoples Party",
     status: "published",
-    verified: true,
+    // ADR-0077 divergent row: live and published, but NOT currently verified — its sources went stale
+    // (hasSourceProblem below), so verification lapsed while the record stayed public. `verifiedAt` omitted
+    // = never/no-longer verified. This is the case the boolean could never express and `status` cannot imply.
     lastCheckedAt: "2026-09-15",
     publishedAt: "2026-08-20",
     // A published record can still carry an open source problem flagged after publication (§4.1 P21).
@@ -66,7 +69,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "PDP",
     partyName: "Peoples Democratic Party",
     status: "awaiting_review",
-    verified: false,
+    // awaiting_review → not yet verified (verifiedAt omitted).
     lastCheckedAt: "2026-12-01",
     // never published yet — publishedAt omitted
     sourceCount: 3,
@@ -86,7 +89,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "APC",
     partyName: "All Progressives Congress",
     status: "verified",
-    verified: true,
+    verifiedAt: "2026-12-05T09:30:00Z",
     lastCheckedAt: "2026-12-05",
     // verified but held back from publishing (a valid resting state, §4.12)
     sourceCount: 4,
@@ -107,7 +110,6 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "LP",
     partyName: "Labour Party",
     status: "draft",
-    verified: false,
     // last-checked unknown on a fresh draft → surfaces as "unavailable"
     sourceCount: 1,
     hasSourceProblem: false,
@@ -126,7 +128,6 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "APC",
     partyName: "All Progressives Congress",
     status: "draft",
-    verified: false,
     sourceCount: 0,
     hasSourceProblem: false,
     missingFields: ["primary_source", "office_dates"],
@@ -144,7 +145,6 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "SDP",
     partyName: "Social Democratic Party",
     status: "needs_correction",
-    verified: false,
     lastCheckedAt: "2026-11-10",
     sourceCount: 2,
     hasSourceProblem: true,
@@ -163,7 +163,6 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     partyAbbreviation: "APGA",
     partyName: "All Progressives Grand Alliance",
     status: "rejected",
-    verified: false,
     lastCheckedAt: "2026-10-30",
     sourceCount: 1,
     hasSourceProblem: false,

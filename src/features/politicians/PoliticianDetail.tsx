@@ -9,6 +9,7 @@ import { RecordStatusTag } from "@/components/ui/status-tag";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { deriveNeedsAttention } from "@/services/politicians/politicianOverview";
+import { isVerified } from "@/services/politicians/recordVerification";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 import { ProfileEditor } from "./ProfileEditor";
 import { PromisesEditor } from "./PromisesEditor";
@@ -151,7 +152,7 @@ export function PoliticianDetail({ record }: { record: PoliticianRecord }) {
             {record.office} · {record.partyAbbreviation} ({record.partyName}) · {location}
           </p>
           <p className={cn(bodySmall, "flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground")}>
-            <span>{record.verified ? POLITICIAN_DETAIL.verified : POLITICIAN_DETAIL.notVerified}</span>
+            <span>{isVerified(record.verifiedAt) ? POLITICIAN_DETAIL.verified : POLITICIAN_DETAIL.notVerified}</span>
             <span>
               {record.publishedAt ? POLITICIAN_DETAIL.published : POLITICIAN_DETAIL.notPublished}
             </span>

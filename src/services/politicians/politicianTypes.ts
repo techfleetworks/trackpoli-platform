@@ -76,8 +76,13 @@ export interface PoliticianRecord {
   readonly partyName: string;
   /** Current lifecycle status; drives the status chip and the status filter. */
   readonly status: RecordStatus;
-  /** Whether the record's facts carry a completed verification (distinct from being published). */
-  readonly verified: boolean;
+  /**
+   * When the record's facts were last confirmed (`records.verified_at`, ADR-0077), ISO-8601, or `undefined`
+   * → never verified. An axis INDEPENDENT of `status`: a `published` record can be unverified if its sources
+   * went stale. Read it through [isVerified] in [recordVerification.ts] — never compare to `status`, and
+   * never treat it as a boolean mirror of the `"verified"` status.
+   */
+  readonly verifiedAt?: string;
   /** ISO date (YYYY-MM-DD) the record was last checked, or `undefined` → shown as "unavailable". */
   readonly lastCheckedAt?: string;
   /** ISO date the live version was published, or `undefined` when it has never been published. */

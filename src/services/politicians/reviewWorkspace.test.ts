@@ -24,7 +24,6 @@ const RECORD: PoliticianRecord = {
   partyAbbreviation: "APC",
   partyName: "All Progressives Congress",
   status: "awaiting_review",
-  verified: false,
   lastCheckedAt: "2026-11-01",
   sourceCount: 3,
   hasSourceProblem: false,
