@@ -311,6 +311,7 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/promises-editor.feature | A promise source is constrained to an http or https URL | politicians | administrator | promises-editor-url-safety | negative | security | medium | covered |
 | politicians/promises-editor.feature | A source without a date does not satisfy the dated-source rule | politicians | administrator | promises-editor-dated-source | boundary | functional | high | covered |
 | politicians/promises-editor.feature | A valid save reports the changes are not yet saved, rather than faking a success | politicians | administrator | promises-editor-honest | boundary | functional | high | covered |
+| politicians/promises-editor.feature | A write-path failure shows the shared sentence for its §8.4 code, never a raw code | politicians | administrator | promises-editor-error-code | error | functional | high | covered |
 | politicians/promises-editor.feature | Every field and control has a visible, associated label and errors are text | politicians | assistive-tech | promises-editor-a11y | edge | accessibility | high | covered |
 | politicians/promises-editor.feature | Status definitions are interim and a reason is always captured | politicians | administrator | promises-editor-status-rubric | edge | functional | medium | covered |
 | politicians/promises-editor.feature | The editor starts empty and can add a promise | politicians | administrator | promises-editor-open | happy | functional | high | covered |

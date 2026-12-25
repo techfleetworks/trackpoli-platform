@@ -22,6 +22,7 @@ import {
   type FactOrOpinion,
 } from "@/services/politicians/promisesEditor";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
+import { errorSentence } from "./recordErrorMessages";
 import {
   PROMISES_EDITOR,
   PUBLISH_BLOCKER_COPY,
@@ -247,7 +248,8 @@ export function PromisesEditor({ record: _record }: { record: PoliticianRecord }
         return;
       }
       if (outcome.status === "error") {
-        setFormError(outcome.message || PROMISES_EDITOR.error);
+        // A §8.4 code mapped to the shared sentence (ADR-0069) — never a raw code or backend string.
+        setFormError(errorSentence(outcome.code));
         return;
       }
       setSaved(true);
