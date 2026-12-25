@@ -7,6 +7,7 @@ import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
 
 const RECORD: PoliticianRecord = {
   slug: "amara-okonkwo",
+  version: 1,
   fullName: "Amara Okonkwo",
   pronoun: "she_her",
   office: "Senator, Anambra Central",

@@ -8,6 +8,7 @@ import type { AiPopulatedMap } from "@/services/politicians/aiPopulate";
 
 const BASE: PoliticianRecord = {
   slug: "amara-okonkwo",
+  version: 1,
   fullName: "Amara Okonkwo",
   pronoun: "she_her",
   office: "Senator, Anambra Central",

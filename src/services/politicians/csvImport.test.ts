@@ -11,6 +11,7 @@ import type { PoliticianRecord } from "./politicianTypes";
 
 function makeRecord(over: Partial<PoliticianRecord> & Pick<PoliticianRecord, "slug" | "fullName" | "office" | "constituency">): PoliticianRecord {
   return {
+    version: 1,
     pronoun: "they_them",
     level: "federal",
     state: "Anambra",

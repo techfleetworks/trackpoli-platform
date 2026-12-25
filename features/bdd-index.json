@@ -3136,6 +3136,28 @@
   },
   {
     "feature": "politicians/profile-editor.feature",
+    "scenario": "A save against a stale version is refused as a conflict, overwriting nothing",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-conflict",
+    "category": "concurrency",
+    "quality": "reliability",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "A valid save carries the version it read and the version a write will store",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-version",
+    "category": "happy",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
     "scenario": "A valid save reports that the changes are not yet saved, rather than faking a success",
     "domain": "politicians",
     "audience": "administrator",
@@ -3143,6 +3165,17 @@
     "category": "boundary",
     "quality": "functional",
     "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "An invalid draft is rejected on its fields before any version conflict is considered",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-conflict-order",
+    "category": "edge",
+    "quality": "functional",
+    "severity": "medium",
     "status": "covered"
   },
   {
@@ -3219,6 +3252,17 @@
     "usecase": "profile-editor-pronoun",
     "category": "edge",
     "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
+    "scenario": "The version-conflict notice is announced assertively as text",
+    "domain": "politicians",
+    "audience": "assistive-tech",
+    "usecase": "profile-editor-conflict-a11y",
+    "category": "edge",
+    "quality": "accessibility",
     "severity": "high",
     "status": "covered"
   },

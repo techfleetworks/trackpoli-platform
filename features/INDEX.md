@@ -289,7 +289,10 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/positions-editor.feature | Quotes can be added to and removed from a position | politicians | administrator | positions-editor-nested-quotes | happy | functional | high | covered |
 | politicians/positions-editor.feature | Saving is blocked when a position has no issue | politicians | administrator | positions-editor-issue-required | negative | functional | high | covered |
 | politicians/positions-editor.feature | The editor starts empty and can add a position | politicians | administrator | positions-editor-open | happy | functional | high | covered |
+| politicians/profile-editor.feature | A save against a stale version is refused as a conflict, overwriting nothing | politicians | administrator | profile-editor-conflict | concurrency | reliability | high | covered |
+| politicians/profile-editor.feature | A valid save carries the version it read and the version a write will store | politicians | administrator | profile-editor-version | happy | functional | high | covered |
 | politicians/profile-editor.feature | A valid save reports that the changes are not yet saved, rather than faking a success | politicians | administrator | profile-editor-honest | boundary | functional | high | covered |
+| politicians/profile-editor.feature | An invalid draft is rejected on its fields before any version conflict is considered | politicians | administrator | profile-editor-conflict-order | edge | functional | medium | covered |
 | politicians/profile-editor.feature | An optional field can be marked unavailable instead of left blank | politicians | administrator | profile-editor-unavailable | boundary | functional | high | covered |
 | politicians/profile-editor.feature | Clearing a required identity field blocks the save with a per-field error | politicians | administrator | profile-editor-required | negative | functional | high | covered |
 | politicians/profile-editor.feature | Every field and trust control has a visible, associated label and errors are text | politicians | assistive-tech | profile-editor-a11y | edge | accessibility | high | covered |
@@ -297,6 +300,7 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/profile-editor.feature | The LGA field is required only for an LGA-level office | politicians | administrator | profile-editor-lga | edge | functional | medium | covered |
 | politicians/profile-editor.feature | The Profile editor opens seeded from the record, with visible labels | politicians | administrator | profile-editor-open | happy | functional | high | covered |
 | politicians/profile-editor.feature | The pronoun is always one of the recorded values and defaults to they/them | politicians | administrator | profile-editor-pronoun | edge | functional | high | covered |
+| politicians/profile-editor.feature | The version-conflict notice is announced assertively as text | politicians | assistive-tech | profile-editor-conflict-a11y | edge | accessibility | high | covered |
 | politicians/promises-editor.feature | A malformed source URL is rejected on save | politicians | administrator | promises-editor-bad-source | negative | functional | high | covered |
 | politicians/promises-editor.feature | A promise can be added and removed | politicians | administrator | promises-editor-crud | happy | functional | high | covered |
 | politicians/promises-editor.feature | A promise is blocked from publishing until it has text and a dated source | politicians | administrator | promises-editor-publish-rules | boundary | functional | high | covered |

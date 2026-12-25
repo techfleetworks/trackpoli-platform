@@ -43,6 +43,10 @@ export const PROFILE_EDITOR = {
   pending: "Saving…",
   cancel: "Cancel",
   error: "Something went wrong and the changes could not be processed. Please try again.",
+  versionConflict: {
+    heading: "Someone else changed this record",
+    body: "Another editor saved changes while you were editing. Nothing you entered has been saved, and nothing of theirs has been overwritten. The side-by-side review to compare and merge the two versions is built with the Phase 2 write path.",
+  },
   pendingWritePath: {
     heading: "Changes validated — not saved yet",
     body: "These edits passed validation. Saving them to the database is the next step: it re-enters the record into review (verify, then publish are separate human steps). That write path is built in Phase 2.",

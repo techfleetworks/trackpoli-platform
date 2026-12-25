@@ -29,6 +29,7 @@ function draft(overrides: Partial<ProfileDraftInput> = {}): ProfileDraftInput {
 
 const RECORD: PoliticianRecord = {
   slug: "amara-okonkwo",
+  version: 1,
   fullName: "Amara Okonkwo",
   pronoun: "she_her",
   office: "Senator, Anambra Central",
@@ -104,19 +105,32 @@ describe("isPublishReady (unavailable, not blank)", () => {
 
 describe("saveProfileDraft (write seam, no persistence)", () => {
   it("returns invalid with the field errors when required fields are missing", async () => {
-    const out = await saveProfileDraft(draft({ values: { ...draft().values, office: "" } }));
+    const out = await saveProfileDraft(draft({ values: { ...draft().values, office: "" } }), 4);
     expect(out.status).toBe("invalid");
     if (out.status === "invalid") expect(out.errors.office).toBe("required");
   });
 
-  it("returns write-path-pending on a clean draft and does NOT persist", async () => {
-    const out = await saveProfileDraft(draft());
+  it("returns write-path-pending on a clean draft, carrying the version, and does NOT persist", async () => {
+    const out = await saveProfileDraft(draft(), 4);
     expect(out.status).toBe("write-path-pending");
-    if (out.status === "write-path-pending") expect(out.input.values.fullName).toBe("Amara Okonkwo");
+    if (out.status === "write-path-pending") {
+      expect(out.input.values.fullName).toBe("Amara Okonkwo");
+      expect(out.baseVersion).toBe(4);
+      expect(out.nextVersion).toBe(5);
+    }
   });
 
-  it("validates before anything else", async () => {
-    const out = await saveProfileDraft(draft({ values: { ...draft().values, fullName: "" } }));
+  it("returns version_conflict when the stored version moved on since the screen read it", async () => {
+    const out = await saveProfileDraft(draft(), 4, 5);
+    expect(out.status).toBe("version_conflict");
+    if (out.status === "version_conflict") {
+      expect(out.baseVersion).toBe(4);
+      expect(out.latestVersion).toBe(5);
+    }
+  });
+
+  it("validates before checking the version — an invalid draft never reports a conflict", async () => {
+    const out = await saveProfileDraft(draft({ values: { ...draft().values, fullName: "" } }), 4, 5);
     expect(out.status).toBe("invalid");
   });
 });

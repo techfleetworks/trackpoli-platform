@@ -6,6 +6,8 @@
 // seam, so the data source changes behind it with no UI change. Types live beside the service (services
 // AGENTS.md: "Own your types… never imported from a component"); the UI depends down onto this, never up.
 
+import type { RecordVersion } from "./recordVersion";
+
 /**
  * Subject pronoun. Drives public gendered copy and is **never inferred** (CLAUDE.md / §2): it is set from
  * the subject's own/official usage, defaulting to they/them until an editor sets it from a source.
@@ -47,6 +49,13 @@ export type RecordStatus =
 export interface PoliticianRecord {
   /** URL-safe stable id; also the detail route segment. */
   readonly slug: string;
+  /**
+   * Optimistic-locking version (`records.version`, ADR-0051). Monotonic, +1 on every content/status change
+   * (never on ticks/flags). Every edit/transition sends the version it read; a save against a stale version
+   * is a `version_conflict` and nothing is overwritten (ADR-0066 G1 / ADR-0067, the one owner of the rule is
+   * [recordVersion.ts]). The public projection does not carry it — only the admin edit path needs it.
+   */
+  readonly version: RecordVersion;
   /** Full name as published/entered, e.g. "Amara Okonkwo". Matched by search. */
   readonly fullName: string;
   /** Subject pronoun; defaults to they/them, never inferred. */

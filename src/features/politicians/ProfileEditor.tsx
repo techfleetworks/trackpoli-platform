@@ -143,6 +143,7 @@ export function ProfileEditor({ record }: { record: PoliticianRecord }) {
   const [errors, setErrors] = React.useState<ProfileFieldErrors>({});
   const [saved, setSaved] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
+  const [conflict, setConflict] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const pronounId = React.useId();
 
@@ -156,11 +157,18 @@ export function ProfileEditor({ record }: { record: PoliticianRecord }) {
     setPending(true);
     setErrors({});
     setFormError(null);
+    setConflict(false);
     setSaved(false);
     try {
-      const outcome = await saveProfileDraft(currentInput());
+      // The version the screen read (record.version) is sent with the save; a stale version comes back as
+      // version_conflict and nothing is overwritten (ADR-0067 / §8.4).
+      const outcome = await saveProfileDraft(currentInput(), record.version);
       if (outcome.status === "invalid") {
         setErrors(outcome.errors);
+        return;
+      }
+      if (outcome.status === "version_conflict") {
+        setConflict(true);
         return;
       }
       if (outcome.status === "error") {
@@ -198,6 +206,13 @@ export function ProfileEditor({ record }: { record: PoliticianRecord }) {
       {formError ? (
         <Alert variant="destructive">
           <AlertDescription>{formError}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      {conflict ? (
+        <Alert variant="destructive">
+          <AlertTitle>{PROFILE_EDITOR.versionConflict.heading}</AlertTitle>
+          <AlertDescription>{PROFILE_EDITOR.versionConflict.body}</AlertDescription>
         </Alert>
       ) : null}
 

@@ -1,12 +1,22 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
 import { ProfileEditor } from "./ProfileEditor";
 import { PROFILE_EDITOR, PROFILE_FIELDS } from "./profileEditorMessages";
+import { saveProfileDraft } from "@/services/politicians/profileEditor";
 import type { PoliticianRecord } from "@/services/politicians/politicianTypes";
+
+// Keep the real seam for every test, but allow one test to force the version_conflict arm the component
+// could not otherwise reach (the component sends only the version it read, so a real conflict needs a
+// differing latest version the fixture world never has).
+vi.mock("@/services/politicians/profileEditor", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/services/politicians/profileEditor")>();
+  return { ...actual, saveProfileDraft: vi.fn(actual.saveProfileDraft) };
+});
 
 const BASE: PoliticianRecord = {
   slug: "amara-okonkwo",
+  version: 1,
   fullName: "Amara Okonkwo",
   pronoun: "she_her",
   office: "Senator, Anambra Central",
@@ -75,6 +85,23 @@ describe("ProfileEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: PROFILE_EDITOR.save }));
     expect(await screen.findByText(PROFILE_EDITOR.pendingWritePath.heading)).toBeInTheDocument();
     expect(screen.getByText(PROFILE_EDITOR.pendingWritePath.body)).toBeInTheDocument();
+  });
+
+  it("surfaces the version-conflict notice when another editor changed the record first", async () => {
+    vi.mocked(saveProfileDraft).mockResolvedValueOnce({
+      status: "version_conflict",
+      baseVersion: 1,
+      latestVersion: 2,
+    });
+    renderEditor();
+    fireEvent.change(screen.getByLabelText(PROFILE_FIELDS.shortBio.label), {
+      target: { value: "Two-term senator for Anambra Central." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: PROFILE_EDITOR.save }));
+    expect(await screen.findByText(PROFILE_EDITOR.versionConflict.heading)).toBeInTheDocument();
+    expect(screen.getByText(PROFILE_EDITOR.versionConflict.body)).toBeInTheDocument();
+    // It is NOT reported as a fake success.
+    expect(screen.queryByText(PROFILE_EDITOR.pendingWritePath.heading)).not.toBeInTheDocument();
   });
 
   it("shows the AI-populated badge only when the record was AI-populated", () => {
