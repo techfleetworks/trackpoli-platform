@@ -1,4 +1,5 @@
 import type { PoliticianRecord } from "./politicianTypes";
+import { isVerified } from "./recordVerification";
 
 // Overview derivation for the admin politician detail screen (§4.3). Pure (no React, no DOM — services
 // AGENTS.md), so it is unit-testable in Node and the detail component stays presentation-only. It answers one
@@ -41,7 +42,7 @@ export function deriveNeedsAttention(record: PoliticianRecord): AttentionItem[] 
     items.push({ kind: "missing_fields", fields: record.missingFields });
   }
   if (record.status === "needs_correction") items.push({ kind: "needs_correction" });
-  if (!record.verified && record.status !== "rejected") items.push({ kind: "unverified" });
+  if (!isVerified(record.verifiedAt) && record.status !== "rejected") items.push({ kind: "unverified" });
 
   return items;
 }

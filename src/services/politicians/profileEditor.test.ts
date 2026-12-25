@@ -39,7 +39,7 @@ const RECORD: PoliticianRecord = {
   partyAbbreviation: "APC",
   partyName: "All Progressives Congress",
   status: "published",
-  verified: true,
+  verifiedAt: "2026-12-01T00:00:00Z",
   lastCheckedAt: "2026-11-01",
   publishedAt: "2026-11-02",
   sourceCount: 3,

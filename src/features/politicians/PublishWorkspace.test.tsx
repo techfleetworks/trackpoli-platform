@@ -17,7 +17,7 @@ const BASE: PoliticianRecord = {
   partyAbbreviation: "APC",
   partyName: "All Progressives Congress",
   status: "verified",
-  verified: true,
+  verifiedAt: "2026-12-01T00:00:00Z",
   lastCheckedAt: "2026-11-01",
   sourceCount: 3,
   hasSourceProblem: false,

@@ -18,7 +18,7 @@ function makeRecord(over: Partial<PoliticianRecord> & Pick<PoliticianRecord, "sl
     partyAbbreviation: "APC",
     partyName: "All Progressives Congress",
     status: "published",
-    verified: true,
+    verifiedAt: "2026-12-01T00:00:00Z",
     sourceCount: 1,
     hasSourceProblem: false,
     missingFields: [],
