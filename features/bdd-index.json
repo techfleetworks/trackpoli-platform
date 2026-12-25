@@ -2784,6 +2784,17 @@
   },
   {
     "feature": "politicians/politician-create.feature",
+    "scenario": "A write-path failure shows the shared sentence for its §8.4 code, never a raw code",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "politician-create-error-code",
+    "category": "error",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/politician-create.feature",
     "scenario": "Every field has a visible, associated label and errors are announced",
     "domain": "politicians",
     "audience": "assistive-tech",

@@ -19,6 +19,7 @@ import {
 } from "@/services/politicians/createPolitician";
 import type { DuplicateMatch } from "@/services/politicians/duplicateDetection";
 import type { PoliticianLevel, Pronoun } from "@/services/politicians/politicianTypes";
+import { errorSentence } from "./recordErrorMessages";
 import { CREATE_POLITICIAN, LEVEL_OPTIONS, PRONOUN_OPTIONS } from "./createPoliticianMessages";
 
 // The Create politician screen (§4.2). A controlled form (the repo's form pattern: useState per field +
@@ -84,7 +85,8 @@ export function CreatePolitician() {
         return;
       }
       if (outcome.status === "error") {
-        setFormError(outcome.message || CREATE_POLITICIAN.error);
+        // A §8.4 code mapped to the shared sentence (ADR-0069) — never a raw code or backend string.
+        setFormError(errorSentence(outcome.code));
         return;
       }
       setResult({ status: "write-path-pending" });
