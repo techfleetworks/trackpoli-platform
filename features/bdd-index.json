@@ -3169,6 +3169,17 @@
   },
   {
     "feature": "politicians/profile-editor.feature",
+    "scenario": "A write failure is shown as a plain sentence, never a raw error code",
+    "domain": "politicians",
+    "audience": "administrator",
+    "usecase": "profile-editor-error-code",
+    "category": "error",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/profile-editor.feature",
     "scenario": "An invalid draft is rejected on its fields before any version conflict is considered",
     "domain": "politicians",
     "audience": "administrator",

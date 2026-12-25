@@ -10,6 +10,7 @@
 
 import type { Pronoun, PoliticianLevel, PoliticianRecord } from "./politicianTypes";
 import type { ValueOrigin } from "./recordOrigin";
+import type { ErrorCode } from "./recordErrorCodes";
 import {
   hasVersionConflict,
   nextVersion,
@@ -55,8 +56,10 @@ export type ProfileFieldErrors = Partial<Record<ProfileFieldKey, string>>;
 
 /** Result of attempting to save a profile draft. A discriminated union so every outcome is handled explicitly.
  *  The `error` arm is part of the contract from day one though today's body cannot fail: when the Phase 2
- *  Supabase write replaces the body, a write/network failure returns `error` and the caller already handles it,
- *  so the swap needs no caller change ("every failure recovers, retries or reports" — services AGENTS.md). */
+ *  Supabase write replaces the body, a write/transition failure returns `error` with a FIXED §8.4 `code`
+ *  (ADR-0069), which the UI maps to a sentence — the caller already handles it, so the swap needs no caller
+ *  change ("every failure recovers, retries or reports" — services AGENTS.md). The code is from the closed
+ *  set, not a raw string, so the browser never shows an unmapped message. */
 export type SaveProfileResult =
   | { readonly status: "invalid"; readonly errors: ProfileFieldErrors }
   | VersionConflict
@@ -68,7 +71,7 @@ export type SaveProfileResult =
       /** The version a successful write will store (baseVersion + 1). */
       readonly nextVersion: RecordVersion;
     }
-  | { readonly status: "error"; readonly message: string };
+  | { readonly status: "error"; readonly code: ErrorCode };
 
 /** Required identity fields — these structurally identify the record, so they can never be "unavailable" and
  *  the editor does not offer that control for them. `lga` is required only for an LGA-level office. */

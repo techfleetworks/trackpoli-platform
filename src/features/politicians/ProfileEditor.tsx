@@ -23,6 +23,7 @@ import {
 } from "@/services/politicians/profileEditor";
 import type { PoliticianRecord, Pronoun } from "@/services/politicians/politicianTypes";
 import { isAiOrigin } from "@/services/politicians/recordOrigin";
+import { errorSentence } from "./recordErrorMessages";
 import { PRONOUN_OPTIONS } from "./createPoliticianMessages";
 import { PROFILE_EDITOR, PROFILE_FIELDS } from "./profileEditorMessages";
 
@@ -173,7 +174,8 @@ export function ProfileEditor({ record }: { record: PoliticianRecord }) {
         return;
       }
       if (outcome.status === "error") {
-        setFormError(outcome.message || PROFILE_EDITOR.error);
+        // A fixed §8.4 code → its plain-language sentence (ADR-0069); the browser never sees a raw code.
+        setFormError(errorSentence(outcome.code));
         return;
       }
       setSaved(true);

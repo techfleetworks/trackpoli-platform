@@ -53,6 +53,13 @@ Feature: Profile editor (Epic 6, §4.4)
     And a human-entered ("admin") or bulk-imported ("imported") record shows no AI-populated badge
     And when shown it states that AI-populated values are drafts and are never published without a human check
 
+  @audience:administrator @usecase:profile-editor-error-code @category:error @quality:functional @severity:high
+  Scenario: A write failure is shown as a plain sentence, never a raw error code
+    Given a save fails with a fixed error code from the record framework's closed set
+    Then the editor shows the plain-language sentence that code maps to
+    And the raw code is never shown to the administrator
+    And an unknown code could never reach the screen as if it were a known failure
+
   @audience:administrator @usecase:profile-editor-origin @category:boundary @quality:functional @severity:medium
   Scenario: Every record carries a provenance origin of admin, ai, or imported
     Given a politician record in the admin projection
