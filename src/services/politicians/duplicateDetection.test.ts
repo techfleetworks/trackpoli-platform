@@ -26,7 +26,7 @@ function rec(overrides: Partial<PoliticianRecord>): PoliticianRecord {
     sourceCount: 3,
     hasSourceProblem: false,
     missingFields: [],
-    aiPopulated: false,
+    origin: "admin",
     ...overrides,
   };
 }

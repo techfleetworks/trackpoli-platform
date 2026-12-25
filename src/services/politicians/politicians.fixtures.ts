@@ -31,7 +31,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 7,
     hasSourceProblem: false,
     missingFields: [],
-    aiPopulated: false,
+    origin: "admin",
   },
   {
     slug: "bello-danjuma",
@@ -52,7 +52,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 5,
     hasSourceProblem: true,
     missingFields: [],
-    aiPopulated: false,
+    origin: "admin",
   },
   {
     slug: "chidinma-eze",
@@ -72,7 +72,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 3,
     hasSourceProblem: false,
     missingFields: [],
-    aiPopulated: true,
+    origin: "ai",
   },
   {
     slug: "taiwo-adeyemi",
@@ -92,7 +92,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 4,
     hasSourceProblem: false,
     missingFields: [],
-    aiPopulated: false,
+    origin: "admin",
   },
   {
     slug: "ngozi-ibekwe",
@@ -112,7 +112,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 1,
     hasSourceProblem: false,
     missingFields: ["short_bio", "photo"],
-    aiPopulated: true,
+    origin: "ai",
   },
   {
     slug: "usman-garba",
@@ -130,7 +130,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 0,
     hasSourceProblem: false,
     missingFields: ["primary_source", "office_dates"],
-    aiPopulated: false,
+    origin: "admin",
   },
   {
     slug: "folake-adewale",
@@ -149,7 +149,7 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 2,
     hasSourceProblem: true,
     missingFields: ["constituency_source"],
-    aiPopulated: false,
+    origin: "admin",
   },
   {
     slug: "emeka-nwosu",
@@ -168,6 +168,6 @@ export const POLITICIAN_FIXTURES: readonly PoliticianRecord[] = [
     sourceCount: 1,
     hasSourceProblem: false,
     missingFields: [],
-    aiPopulated: true,
+    origin: "ai",
   },
 ];

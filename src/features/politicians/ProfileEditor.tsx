@@ -22,6 +22,7 @@ import {
   type FieldMeta,
 } from "@/services/politicians/profileEditor";
 import type { PoliticianRecord, Pronoun } from "@/services/politicians/politicianTypes";
+import { isAiOrigin } from "@/services/politicians/recordOrigin";
 import { PRONOUN_OPTIONS } from "./createPoliticianMessages";
 import { PROFILE_EDITOR, PROFILE_FIELDS } from "./profileEditorMessages";
 
@@ -191,14 +192,14 @@ export function ProfileEditor({ record }: { record: PoliticianRecord }) {
           <h3 id="profile-editor-heading" className={cn(titleMedium, "text-foreground")}>
             {PROFILE_EDITOR.heading}
           </h3>
-          {record.aiPopulated ? (
+          {isAiOrigin(record.origin) ? (
             <span className={cn(bodySmall, "rounded-full border border-border px-2 py-0.5 text-muted-foreground")}>
               {PROFILE_EDITOR.aiPopulatedBadge}
             </span>
           ) : null}
         </div>
         <p className="text-muted-foreground">{PROFILE_EDITOR.description}</p>
-        {record.aiPopulated ? (
+        {isAiOrigin(record.origin) ? (
           <p className={cn(bodySmall, "text-muted-foreground")}>{PROFILE_EDITOR.aiPopulatedNote}</p>
         ) : null}
       </div>

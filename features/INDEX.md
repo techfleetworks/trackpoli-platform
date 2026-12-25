@@ -296,7 +296,8 @@ Generated from the feature files by `bdd-index-generate.mjs` - do not edit by ha
 | politicians/profile-editor.feature | An optional field can be marked unavailable instead of left blank | politicians | administrator | profile-editor-unavailable | boundary | functional | high | covered |
 | politicians/profile-editor.feature | Clearing a required identity field blocks the save with a per-field error | politicians | administrator | profile-editor-required | negative | functional | high | covered |
 | politicians/profile-editor.feature | Every field and trust control has a visible, associated label and errors are text | politicians | assistive-tech | profile-editor-a11y | edge | accessibility | high | covered |
-| politicians/profile-editor.feature | The AI-populated badge shows only when the record was AI-populated | politicians | administrator | profile-editor-ai-badge | edge | functional | low | covered |
+| politicians/profile-editor.feature | Every record carries a provenance origin of admin, ai, or imported | politicians | administrator | profile-editor-origin | boundary | functional | medium | covered |
+| politicians/profile-editor.feature | The AI-populated badge shows only for an AI origin, not an admin or imported one | politicians | administrator | profile-editor-ai-badge | edge | functional | low | covered |
 | politicians/profile-editor.feature | The LGA field is required only for an LGA-level office | politicians | administrator | profile-editor-lga | edge | functional | medium | covered |
 | politicians/profile-editor.feature | The Profile editor opens seeded from the record, with visible labels | politicians | administrator | profile-editor-open | happy | functional | high | covered |
 | politicians/profile-editor.feature | The pronoun is always one of the recorded values and defaults to they/them | politicians | administrator | profile-editor-pronoun | edge | functional | high | covered |

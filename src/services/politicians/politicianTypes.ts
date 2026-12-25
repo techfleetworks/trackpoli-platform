@@ -7,6 +7,7 @@
 // AGENTS.md: "Own your types… never imported from a component"); the UI depends down onto this, never up.
 
 import type { RecordVersion } from "./recordVersion";
+import type { ValueOrigin } from "./recordOrigin";
 
 /**
  * Subject pronoun. Drives public gendered copy and is **never inferred** (CLAUDE.md / §2): it is set from
@@ -87,6 +88,11 @@ export interface PoliticianRecord {
   readonly hasSourceProblem: boolean;
   /** Required fields still missing; a non-empty list drives the missing-fields banner (P23). */
   readonly missingFields: readonly string[];
-  /** Whether any field on this record was AI-populated; drives the ✦ AI-populated badge (§4.11). */
-  readonly aiPopulated: boolean;
+  /**
+   * How this record's content was predominantly sourced (`origin`, plan rule 9): `admin` for a human-entered
+   * record, `ai` when it was populated by AI-populate (drives the ✦ AI-populated badge, §4.11), `imported`
+   * when it came from a bulk import (Phase 6). A denormalized projection rollup of the per-value origins —
+   * the full per-field origin map arrives with the Phase 2 record. One owner of the enum is [recordOrigin.ts].
+   */
+  readonly origin: ValueOrigin;
 }

@@ -9,6 +9,7 @@
 // service (services AGENTS.md); the UI depends down onto this, never up.
 
 import type { Pronoun, PoliticianLevel, PoliticianRecord } from "./politicianTypes";
+import type { ValueOrigin } from "./recordOrigin";
 import {
   hasVersionConflict,
   nextVersion,
@@ -30,13 +31,14 @@ export type ProfileFieldKey =
 /**
  * Per-field trust metadata (§2 trust layer, §4.4). `lastCheckedAt` is the per-field "last verified" date;
  * `isUnavailable` marks a field that is deliberately empty so it publishes as "unavailable" rather than blank
- * (§5 "unavailable, not blank"); `aiPopulated` drives the ✦ badge (§4.11 / 6.4.2). All optional: a field with
- * no metadata is an ordinary, human-entered, not-yet-checked value.
+ * (§5 "unavailable, not blank"); `origin` is the value's provenance (plan rule 9) — `origin === "ai"` drives
+ * the ✦ badge (§4.11 / 6.4.2). All optional: a field with no metadata is an ordinary, not-yet-checked value
+ * whose origin defaults to `admin` (human-entered).
  */
 export interface FieldMeta {
   readonly lastCheckedAt?: string;
   readonly isUnavailable?: boolean;
-  readonly aiPopulated?: boolean;
+  readonly origin?: ValueOrigin;
 }
 
 /** The draft the editor submits: the pronoun (always one of three, never empty — never inferred, §5), the text
@@ -145,7 +147,7 @@ export async function saveProfileDraft(
 }
 
 /** Seed an editable draft from the record the detail page resolved. The list projection carries the identity
- *  fields and a record-level `aiPopulated` flag (the per-field `ai_populated` map arrives with the full record
+ *  fields and a record-level `origin` rollup (the per-field origin map arrives with the full record
  *  in Phase 2), and does not carry `shortBio`, so bio seeds empty. Pure; builds a fresh object. */
 export function draftFromRecord(record: PoliticianRecord): ProfileDraftInput {
   return {

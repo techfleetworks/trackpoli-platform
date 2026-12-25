@@ -22,7 +22,7 @@ const BASE: PoliticianRecord = {
   sourceCount: 3,
   hasSourceProblem: false,
   missingFields: [],
-  aiPopulated: false,
+  origin: "admin",
 };
 
 const reviewer = { id: "rev-1", name: "Ngozi (reviewer)" };
