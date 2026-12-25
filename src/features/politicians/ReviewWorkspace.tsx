@@ -22,6 +22,7 @@ import {
   type Reviewer,
   type SubmitReviewResult,
 } from "@/services/politicians/reviewWorkspace";
+import { errorSentence } from "./recordErrorMessages";
 import { REVIEW_WORKSPACE, REVIEW_CHECKLIST_COPY } from "./reviewWorkspaceMessages";
 
 // The reviewer workspace (§4.12, 6.6). A queue of records awaiting review on the left; the selected record's
@@ -52,6 +53,9 @@ function ReviewPanel({
   const [checklist, setChecklist] = React.useState<ChecklistState>(EMPTY_CHECKLIST);
   const [note, setNote] = React.useState("");
   const [result, setResult] = React.useState<SubmitReviewResult | null>(null);
+  // An unexpected thrown failure is tracked separately from the typed SubmitReviewResult: an exception is not a
+  // known §8.4 outcome, so it is shown as a neutral sentence rather than coerced into a specific (wrong) code.
+  const [threw, setThrew] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const noteId = React.useId();
   // Local state (checklist/note/result) is reset when the selected record changes by remounting this panel
@@ -63,12 +67,14 @@ function ReviewPanel({
 
   function toggle(key: ReviewChecklistKey, checked: boolean) {
     setResult(null);
+    setThrew(false);
     setChecklist((prev) => ({ ...prev, [key]: checked }));
   }
 
   async function decide(decision: ReviewDecision) {
     setPending(true);
     setResult(null);
+    setThrew(false);
     try {
       const outcome = await submitReview(record, {
         slug: record.slug,
@@ -80,19 +86,21 @@ function ReviewPanel({
       });
       setResult(outcome);
     } catch {
-      setResult({ status: "error", message: "The review could not be recorded. Please try again." });
+      // An unexpected throw is not a known §8.4 outcome — show a neutral sentence, never a specific code.
+      setThrew(true);
     } finally {
       setPending(false);
     }
   }
 
-  const resultText =
-    result === null
+  const resultText = threw
+    ? REVIEW_WORKSPACE.result.unexpected
+    : result === null
       ? null
       : result.status === "write-path-pending"
         ? REVIEW_WORKSPACE.result.pending(result.review.resultingStatus)
         : result.status === "error"
-          ? REVIEW_WORKSPACE.result.errorPrefix + result.message
+          ? errorSentence(result.code)
           : (result.errors.checklist
               ? REVIEW_WORKSPACE.result.invalidChecklist
               : result.errors.note
@@ -100,7 +108,7 @@ function ReviewPanel({
                 : result.errors.status
                   ? REVIEW_WORKSPACE.result.invalidStatus
                   : REVIEW_WORKSPACE.result.invalidReviewer);
-  const resultIsError = result !== null && result.status !== "write-path-pending";
+  const resultIsError = threw || (result !== null && result.status !== "write-path-pending");
 
   return (
     <div className="flex flex-col gap-5">
@@ -155,6 +163,7 @@ function ReviewPanel({
           value={note}
           onChange={(e) => {
             setResult(null);
+            setThrew(false);
             setNote(e.target.value);
           }}
           rows={3}

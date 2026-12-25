@@ -3675,6 +3675,28 @@
   },
   {
     "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "A write-path failure shows the shared sentence for its §8.4 code, never a raw code",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-error-code",
+    "category": "error",
+    "quality": "functional",
+    "severity": "high",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
+    "scenario": "An unexpected failure shows a neutral message, not a fabricated code",
+    "domain": "politicians",
+    "audience": "administrator-manager",
+    "usecase": "review-unexpected",
+    "category": "adverse",
+    "quality": "reliability",
+    "severity": "medium",
+    "status": "covered"
+  },
+  {
+    "feature": "politicians/reviewer-workspace.feature",
     "scenario": "An unresolved source conflict blocks verifying",
     "domain": "politicians",
     "audience": "administrator-manager",
