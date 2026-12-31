@@ -31,7 +31,7 @@
       "description": "Production source should not change without a test moving with it (bdd-comprehensive-testing + comprehensive-test-strategy).",
       "when": { "changed": ["src/**/*.ts", "src/**/*.tsx"] },
       "requires": [
-        { "artifact": "test", "changed": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "features/**/*.feature", "tests/**"], "ownerGate": "comprehensive-test-strategy", "hint": "add or update the test (or feature scenario) covering the changed behavior" }
+        { "artifact": "test", "changed": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "features/**/*.feature", "tests/**", "supabase/tests/**/*.test.sql"], "ownerGate": "comprehensive-test-strategy", "hint": "add or update the test (or feature scenario) covering the changed behavior" }
       ]
     }
   ],

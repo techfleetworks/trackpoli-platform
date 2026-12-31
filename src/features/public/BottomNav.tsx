@@ -22,7 +22,7 @@ interface NavItem {
 const ITEMS: readonly NavItem[] = [
   { key: "home", label: "Home", icon: Home },
   { key: "parties", label: "Parties", icon: Landmark, href: "/app/parties" },
-  { key: "reps", label: "Reps", icon: Users },
+  { key: "reps", label: "Reps", icon: Users, href: "/app/politicians" },
   { key: "policies", label: "Policies", icon: FileText },
   { key: "more", label: "More", icon: Menu },
 ];

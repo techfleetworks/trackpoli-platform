@@ -545,3 +545,31 @@ Merging to `main` now auto-deploys to Vercel production and migrates Supabase (A
       Actions workflow is the single deploy path (it also runs the Supabase migration + Edge Function deploy);
       Vercel's built-in Git production deploy would double-deploy and would skip the schema half. **Needs:**
       confirm in the Vercel project's Git settings.
+
+## From the Phase 2 record framework (merged 2026-12-23, PR #135) — the Phase 3 migrations
+
+Phase 2 (migrations `013`–`015`, the record framework + ADR-0077 `verified_at`) is on `main`. The **Phase 3**
+database migrations are ported-and-proven in the harness but deliberately **not built yet**: TrackPoli ships
+one phase at a time (`decisions.md`), and Phase 3 has **no data-model ADR** (the ADR-0044 ERD is a Phase 3–5
+*roadmap*, not a finalized schema). Building them early would bake a table shape in before the decision —
+the opposite of how Phase 2 waited for ADR-0051/0077. The parked material is in
+`supabase/tests/_phase2-3-parked/` (Phase 3 grant rows + the two Phase 3 pgTAP suites, 229 checks) with its
+activation steps in that folder's README.
+
+- [ ] **PR B — port the Phase 3 politician migrations.** Port harness `018_politician_type`,
+      `019_politician_tables`, `020_politician_functions` into the repo on the same port-and-renumber path
+      PR #135 proved (rename off the harness `010` baseline to the planned repo numbers `018`–`020`, bodies
+      verbatim), then regenerate `src/lib/database.types.ts` and un-park the Phase 3 grant rows into the
+      `30_functions_and_grants` `set_eq` lists. Additive and isolated from the Phase 2 tables. **Needs:** a
+      Phase 3 data-model ADR finalizing the politician shape (the ADR-0044 roadmap concepts — said/did split,
+      shared ISSUES taxonomy, valid-time history) **first**, so the tables are not committed before the
+      decision; plus the Phase-2 seam rewire + the ADR-0066 seam reconciliation to settle the contract these
+      tables interact with.
+- [ ] **PR C — port the Phase 3 audit-chain + known-devices migrations.** Port harness
+      `021_activity_viewer_audit_chain`, `manual/021b_audit_indexes`, `022_known_devices` (same port-and-renumber
+      path), then un-park the remaining Phase 3 grant rows and activate the Phase 3 pgTAP suites (`80`/`81`,
+      229 checks). **Needs:** the same Phase 3 ADR as PR B. **Narrow exception worth splitting out early:**
+      `022_known_devices` is self-contained (not entangled with the said/did / ISSUES modeling) and it
+      **unblocks the TP1-05 idle-session cap** — the server-side activity store / session registry the TP1-05
+      item above is blocked on. If its shape is agreed, it can ship as a small, decision-light PR ahead of the
+      rest of Phase 3.

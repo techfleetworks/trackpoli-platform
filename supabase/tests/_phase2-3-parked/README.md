@@ -1,58 +1,50 @@
-# Parked Phase 2 / Phase 3 test material (do NOT wire into CI yet)
+# Parked Phase 3 test material (do NOT wire into CI yet)
 
 TrackPoli ships one phase at a time (see the build plan and `decisions.md`: "don't build for a
 future you don't have"). The database-test harness in `trackpoli-db-tests` was written against the
-**complete** schema (migrations 001–020). Ticket **TP1‑01** lands **Phase 1 only** (migrations
-001–010, tests `10…60`).
+**complete** schema (migrations 001–020). Ticket **TP1‑01** landed **Phase 1** (migrations 001–012,
+tests `10…60`); the **Phase 2 record framework** then landed on branch `feat/records-engine-013-015`
+(migrations `013_records` / `014_record_lifecycle` / `015_publish_delete_sources`, with ADR-0077's
+`verified_at` axis). What remains here is **Phase 3 only**.
 
-Two pieces of the Phase 1 test files assumed Phase 2/3 objects that do not exist yet on a
-Phase‑1‑only database. Rather than delete them, they are **parked here verbatim** and must be merged
-back when the owning migrations land:
+## Already landed (Phase 2 — branch `feat/records-engine-013-015`)
+
+Moved out of this folder when the record framework landed, so they are no longer parked:
+
+| Was parked | Now lives in |
+| --- | --- |
+| `database/70_records_access.test.sql.txt` | `../database/70_records_access.test.sql` (active) |
+| `database/71_party_lifecycle.test.sql.txt` | `../database/71_party_lifecycle.test.sql` (active; +1 assertion for `verified_at`, ADR-0077) |
+| `database/72_sources_delete_links.test.sql.txt` | `../database/72_sources_delete_links.test.sql` (active) |
+| `race/concurrent_save_race.sh` | `../race/concurrent_save_race.sh` |
+| `seed-helpers.phase2-3.sql.txt` | restored in full at the end of `../../seed.sql` (incl. the Phase 3 `zz_*` helpers) |
+| the **Phase 2** rows of `30_grants.phase2-3-additions.sql.txt` | the two `set_eq` lists in `../database/30_functions_and_grants.test.sql` |
+
+## Still parked (Phase 3 — lands when migrations 018–022 are ported)
 
 | Parked file | Restore when | Goes back into |
 | --- | --- | --- |
-| `30_grants.phase2-3-additions.sql.txt` | Phase 2 record framework (011–013) and Phase 3 tables (016–020) land | the two `set_eq` expected lists in `../database/30_functions_and_grants.test.sql` |
-| `seed-helpers.phase2-3.sql.txt` | the Phase 2/3 tests (`70…81`) land | the helper section at the end of `../../seed.sql` |
+| `30_grants.phase2-3-additions.sql.txt` (Phase 3 rows only) | Phase 3 tables/functions (018–022) land | the two `set_eq` lists in `../database/30_functions_and_grants.test.sql` |
+| `database/80_politicians_activity.test.sql.txt` (162 checks) | 018–022 land | `../database/` (rename `.test.sql.txt` → `.test.sql`) |
+| `database/81_phase3_grants.test.sql.txt` (67 checks) | 018–022 land | `../database/` |
+| `race/concurrent_seal_race.sh` | 018–022 land | `../race/` |
 
-Files here use a `.sql.txt` extension on purpose, so `supabase test db` / `pg_prove` never run
-them. Nothing in this folder is active. See ADR `docs/adr/0004-*` for the decision.
+Files here use a `.sql.txt` extension on purpose, so `supabase test db` / `pg_prove` never run them.
+Nothing in this folder is active. See ADR `docs/adr/0004-*` for the parking decision.
 
-## The full Phase 2 / 3 pgTAP suites (added 2026-12-21)
+> The suites are the **source of truth for the Phase 2/3 schema contract** (1043 pgTAP checks total
+> across all phases; the three Phase 2 suites above are 472 of them — the harness's 471 plus one
+> `verified_at` assertion added to `71` for ADR-0077 — the two Phase 3 suites 229). They
+> pass on plain PostgreSQL 16 with a Supabase stub; they have **not** yet run on real Supabase.
 
-The complete, proven Phase 2 and Phase 3 test suites from the `trackpoli-db-tests` harness are now parked
-here too, so whoever builds Phase 2 can run them without hunting down the external project. They are the
-**source of truth for the Phase 2/3 schema contract** (1043 pgTAP checks total across all phases; 700 of
-them in the five suites below). As of this writing they pass on plain PostgreSQL 16 with a Supabase stub;
-they have **not** yet run on real Supabase.
+### How to activate the Phase 3 material (when 018–022 land)
 
-`database/*.test.sql.txt` — rename to `.test.sql` and move up into `../database/` to activate:
+Port the Phase 3 migrations first — the harness numbers them from an `010` baseline, so each needs a
+**`+2` rename** (`016_politician_type` → `018`, … `020_known_devices` → `022`, plus the manual `019b`
+audit-index script → `manual/021b`). The full file-by-file plan lives at the root of the
+`trackpoli-db-tests` harness (external project, not in this repo), in **`PHASE-2-3-LANDING-MAP.md`**. <!-- link-check:ignore -->
 
-| Parked suite | Checks | Phase | Proves |
-| --- | --- | --- | --- |
-| `database/70_records_access.test.sql.txt` | 269 | 2 | record tables read/write by person; who may call each function |
-| `database/71_party_lifecycle.test.sql.txt` | 118 | 2 | a Party from creation to publication |
-| `database/72_sources_delete_links.test.sql.txt` | 84 | 2 | Sources, duplicates, delete/restore/purge, link checker |
-| `database/80_politicians_activity.test.sql.txt` | 162 | 3 | Politician rows, checklist, publish/discard/delete, access, the audit hash chain, the Activity screen, known devices |
-| `database/81_phase3_grants.test.sql.txt` | 67 | 3 | who may call each new function; no direct writes to the new tables |
-
-`race/*.sh` — two-connection race scripts (manual; `supabase test db` never runs `.sh`). Run against a
-disposable local DB: `DB_URL=<local db url> ./concurrent_save_race.sh`.
-
-| Parked race script | Phase | Proves |
-| --- | --- | --- |
-| `race/concurrent_save_race.sh` | 2 | two simultaneous saves at the same version: exactly one wins |
-| `race/concurrent_seal_race.sh` | 3 | two sealing jobs at once: every entry sealed once, chain verifies |
-
-### How to activate (when the Phase 2/3 migrations land)
-
-These suites need the record-framework migrations, which are **not** in this repo yet (migrations stop at
-`012`). Land them first — the harness numbers them from an `010` baseline, so each needs a **`+2` rename**
-to clear this repo's `011`/`012` (`011_records` → `013_records`, … `020_known_devices` → `022`, plus the
-manual `019b` audit-index script). The full file-by-file plan is **`PHASE-2-3-LANDING-MAP.md`** at the root of the `trackpoli-db-tests` harness (external project, not in this repo). <!-- link-check:ignore -->
-
-
-Then, to activate the tests: (1) un-park the two snippets in the table above; (2) `80_politicians_activity`
-clears the audit/error logs at start and needs an owner that can set `session_replication_role` (run as
-`supabase_admin` if the `postgres` role cannot); (3) re-run `supabase test db` on the real stack — the
-harness proved these on a `001–010` base, **not** this repo's `001–012` (which adds the lockout-threshold
-and `session_started_at` migrations), so confirm nothing interacts.
+Then: (1) un-park the Phase 3 grant rows into `../database/30_functions_and_grants.test.sql`; (2) rename
+`80`/`81` to `.test.sql` and move them into `../database/`; (3) `80_politicians_activity` clears the
+audit/error logs at start and needs an owner that can set `session_replication_role` (run as
+`supabase_admin` if the `postgres` role cannot); (4) re-run `supabase test db` on the real stack.

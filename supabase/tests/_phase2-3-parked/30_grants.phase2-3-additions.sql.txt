@@ -1,5 +1,10 @@
--- PARKED — Phase 2/3 additions removed from ../database/30_functions_and_grants.test.sql for TP1-01.
--- Restore by merging these rows back into the two set_eq expected lists noted below.
+-- PARKED — Phase 3 grant additions for ../database/30_functions_and_grants.test.sql.
+-- The PHASE 2 rows (tables records…record_tags; functions create_party…record_visible) ALREADY LANDED in
+-- 30_functions_and_grants.test.sql on branch feat/records-engine-013-015. What remains below are the
+-- PHASE 3 rows — add them when migrations 018–022 land: the tables politicians, politician_roles,
+-- party_memberships, politician_education, politician_social_accounts, politician_current_party,
+-- audit_integrity_runs, activity_feed, known_devices; and the functions create_politician, save_row,
+-- remove_row, error_summary, request_trace. (The Phase 2 rows are kept listed below for continuity.)
 -- Do NOT rename to .sql: that would make pg_prove try to run this fragment.
 
 -- (1) Into the "authenticated table grants" set_eq (currently the Phase 1 tables only),

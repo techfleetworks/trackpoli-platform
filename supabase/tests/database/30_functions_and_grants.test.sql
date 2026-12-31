@@ -20,8 +20,21 @@ select set_eq($$select table_name::text, privilege_type::text from information_s
                        ('policy_acceptances', 'SELECT'),
                        ('policy_versions', 'SELECT'),
                        ('notification_preferences', 'SELECT'), ('notification_preferences', 'INSERT'),
-                       ('notification_preferences', 'UPDATE'), ('notification_preferences', 'DELETE')$$,
-              -- Phase 2/3 table grants are parked in ../_phase2-3-parked/30_grants.phase2-3-additions.sql.txt (TP1-01, Option 3)
+                       ('notification_preferences', 'UPDATE'), ('notification_preferences', 'DELETE'),
+                       -- Phase 2 record framework (migration 013). Phase 3 table grants stay parked until 018–022 land.
+                       ('records', 'SELECT'),
+                       ('parties', 'SELECT'),
+                       ('sources', 'SELECT'),
+                       ('party_manifestos', 'SELECT'),
+                       ('citations', 'SELECT'),
+                       ('record_history', 'SELECT'),
+                       ('must_tick_fields', 'SELECT'),
+                       ('field_ticks', 'SELECT'),
+                       ('field_flags', 'SELECT'),
+                       ('acknowledged_warnings', 'SELECT'),
+                       ('published_snapshots', 'SELECT'),
+                       ('tags', 'SELECT'),
+                       ('record_tags', 'SELECT')$$,
               'signed-in people hold exactly the table privileges the plan gives them (no TRUNCATE, REFERENCES or TRIGGER anywhere)');
 
 select set_eq($$select table_name::text || '.' || column_name::text, privilege_type::text from information_schema.role_column_grants
@@ -63,9 +76,10 @@ from (values ('anon'), ('authenticated'), ('service_role'), ('supabase_auth_admi
 select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                 where n.nspname = 'public' and p.prorettype <> 'trigger'::regtype
                   and has_function_privilege('authenticated', p.oid, 'execute')$$,
-              $$values ('current_admin_role'), ('is_manager'), ('is_aal2'), ('has_accepted_current_policies')$$,
-              -- Phase 2/3 application functions are parked in ../_phase2-3-parked/30_grants.phase2-3-additions.sql.txt (TP1-01, Option 3)
-              'signed-in people can call only the four read-only helpers that row-level security needs (Phase 1)');
+              -- The four read-only helpers (Phase 1) + the Phase 2 application functions (migrations 013–015).
+              -- Phase 3 application functions (create_politician, save_row, remove_row, error_summary, request_trace) stay parked until 018–022 land.
+              $$values ('current_admin_role'), ('is_manager'), ('is_aal2'), ('has_accepted_current_policies'), ('create_party'), ('create_source'), ('save_record'), ('submit_for_review'), ('tick_field'), ('unticked_fields'), ('raise_flag'), ('resolve_flag'), ('verify_record'), ('request_correction'), ('reject_record'), ('add_citation'), ('remove_citation'), ('add_manifesto'), ('remove_manifesto'), ('publish_checklist'), ('publish_record'), ('unpublish_record'), ('discard_changes'), ('delete_record'), ('restore_record'), ('recently_deleted'), ('source_used_by'), ('source_replace'), ('source_retire'), ('is_active_admin'), ('record_visible')$$,
+              'signed-in people can call only the four read-only helpers and the Phase 2 application functions');
 select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                 where n.nspname = 'public' and p.prorettype <> 'trigger'::regtype
                   and has_function_privilege('anon', p.oid, 'execute')$$,
