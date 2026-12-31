@@ -5,6 +5,7 @@ import { Search, Info, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
 import { listParties, type RegistrationFilter } from "@/services/parties/listParties";
 import { PartyCard } from "./PartyCard";
@@ -29,6 +30,12 @@ export function PartyDirectory() {
   );
   const count = parties.length;
 
+  // Is the published register populated at all? This decides between the "no data yet" caveat — the live
+  // app built before any party is published, or the Supabase published view returning nothing — and the
+  // "no match for this search" message below. The unfiltered read is the source of truth for "has data";
+  // filtering still lives in the service (boundary rule), so this adds a presentation choice, not logic.
+  const hasAnyData = useMemo(() => listParties().length > 0, []);
+
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       {/* Header */}
@@ -51,6 +58,17 @@ export function PartyDirectory() {
 
       {/* Scrollable content */}
       <div className="flex flex-1 flex-col overflow-y-auto">
+        {!hasAnyData ? (
+          // No published register yet (the live app built before any party is published, or the published
+          // view returning nothing): a clear caveat, not a misleading "0 parties / no match" shown over
+          // search and filter controls that have nothing to act on.
+          <EmptyState
+            className="flex-1"
+            title="No party data available"
+            body="The party register has not been published yet. Please check back soon."
+          />
+        ) : (
+          <>
         {/* Search */}
         <div className="px-4 pt-3 pb-2">
           <label htmlFor={searchId} className="sr-only">
@@ -140,6 +158,8 @@ export function PartyDirectory() {
               </li>
             ))}
           </ul>
+        )}
+          </>
         )}
       </div>
 
