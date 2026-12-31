@@ -1,8 +1,24 @@
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { PartyDirectory } from "./PartyDirectory";
 import { PARTY_FIXTURES } from "@/services/parties/parties.fixtures";
+import { listParties } from "@/services/parties/listParties";
+
+// Mock the directory reader so one test can simulate an EMPTY published register (the live app built
+// before any party is published, or the published view returning nothing). The factory defaults to the
+// real implementation and beforeEach restores it, so every other test still runs against the real fixtures.
+vi.mock("@/services/parties/listParties", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/services/parties/listParties")>();
+  return { ...actual, listParties: vi.fn(actual.listParties) };
+});
+
+beforeEach(async () => {
+  const actual = await vi.importActual<typeof import("@/services/parties/listParties")>(
+    "@/services/parties/listParties",
+  );
+  vi.mocked(listParties).mockImplementation(actual.listParties);
+});
 
 function searchFor(text: string) {
   fireEvent.change(screen.getByLabelText(/Search parties/i), { target: { value: text } });
@@ -31,6 +47,19 @@ describe("PartyDirectory", () => {
     searchFor("no-such-party");
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
     expect(screen.getByText(/No parties match/i)).toBeInTheDocument();
+  });
+
+  it("shows a 'no data available' caveat (not a search-miss) when the whole register is empty", () => {
+    vi.mocked(listParties).mockReturnValue([]); // the live app built before any party is published
+    render(<PartyDirectory />);
+
+    // The distinct no-data state, announced as a heading so it reads in the page outline…
+    expect(
+      screen.getByRole("heading", { name: /No party data available/i }),
+    ).toBeInTheDocument();
+    // …never the misleading search-miss copy, and no search/filter controls over an empty register.
+    expect(screen.queryByText(/No parties match/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Search parties/i)).not.toBeInTheDocument();
   });
 
   it("the Registered quick filter is a pressable toggle that keeps only registered parties", () => {
